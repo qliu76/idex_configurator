@@ -1,0 +1,155 @@
+import json
+import logging
+import os
+import shutil
+import sys
+import csv
+import PySide6.QtCore as qtc
+
+log = logging.getLogger(__name__)
+
+
+class SystemPara:
+    """
+    class to define system parameters, as well as define the file path
+    """
+
+    popup_info = qtc.Signal(str, str)
+
+    def __init__(self) -> None:
+        super(SystemPara, self).__init__()
+        self.threadpool = qtc.QThreadPool()  # thread setting
+        log.info("start SystemPara")
+        self.create_file_path()
+        self.Conn_Flag: bool = False  # flag whether the hardware is connected
+
+    def create_file_path(self) -> None:
+        """
+        create the folder structure to save config file
+        and result
+        """
+
+        if getattr(sys, "frozen", False):
+            self.APP_DIR = sys._MEIPASS
+            path = os.path.dirname(sys.executable)
+            self.system_config_path = os.path.join(path, "config")
+            os.makedirs(self.system_config_path, exist_ok=True)
+            old_config_path = os.path.join(self.APP_DIR, "src//config")
+            for file in os.listdir(old_config_path):
+                dst_file = os.path.join(self.system_config_path, file)
+                if not os.path.isfile(dst_file):
+                    src_file = os.path.join(old_config_path, file)
+                    shutil.copy(src_file, dst_file)
+        else:
+            self.APP_DIR = os.path.dirname(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            )
+            self.system_config_path = os.path.join(self.APP_DIR, "src//config")
+            os.makedirs(self.system_config_path, exist_ok=True)
+
+        self.icon_file_path = os.path.join(self.system_config_path, "icon.ico")
+
+    def read_json(self) -> None:
+        """
+        read config json file and initialize variables
+        """
+        with open(self.config_file_path, "r", encoding="utf-8") as f:
+            configure = json.load(f)
+        self.com_ports: dict = configure["COMport"]
+        self.valves: dict = configure["hardware"]["valve"]
+        self.liquid_pumps: dict = configure["hardware"]["liquid_pump"]
+        self.degassers: dict = configure["hardware"]["degasser"]
+        self.PS200s: dict = configure["hardware"]["PS200"]
+        self.uvs: dict = configure["hardware"]["UV"]
+        self.com_ports_list: list = list(self.com_ports.keys())
+        self.valve_list: list = list(self.valves.keys())
+        self.liquid_pump_list: list = list(self.liquid_pumps.keys())
+        self.degasser_list: list = list(self.degassers.keys())
+        self.PS200_list: list = list(self.PS200s.keys())
+        self.uv_list: list = list(self.uvs.keys())
+        self.hardware_list: list = configure["hardware"].keys()
+        self.all_items = [
+            self.valves,
+            self.liquid_pumps,
+            self.degassers,
+            self.PS200s,
+            self.uvs
+        ]
+        self.item_list = (
+            self.valve_list
+            + self.liquid_pump_list
+            + self.degasser_list
+            + self.PS200_list
+            + self.uv_list
+        )
+        self.project_name: str = configure["project name"]
+
+    def blank_json(self, name) -> None:
+        self.com_ports = {}
+        self.valves = {}
+        self.liquid_pumps = {}
+        self.degassers = {}
+        self.PS200s = {}
+        self.uvs = {}
+        self.project_name = ""
+        self.save_json()
+        self.list_methods = {}
+        self.save_method_json()
+
+    def save_json(self) -> None:
+        """
+        save variables to config.json
+        """
+        data = {}
+        data["COMport"] = self.com_ports
+        data["hardware"] = {
+            "valve": self.valves,
+            "liquid_pump": self.liquid_pumps,
+            "degasser": self.degassers,
+            "PS200": self.PS200s,
+            "UV": self.uvs
+        }
+        data["project name"] = self.project_name
+        # data["method"] = self.list_methods
+
+        try:
+            with open(self.config_file_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except Exception as e:
+            self.popup_info.emit("Error", e)
+
+    def save_data(self, file_path: str, data: dict, fieldname: list) -> None:
+        """
+        method to save pressure, uv, uv_raw data
+
+        Parameters
+        ----------
+        file_path : str
+            save file into this file path
+        data : dict
+            data specified in Instrument.data_update method
+        fieldname : str
+            the field name in the data structure
+        """
+        with open(file_path, mode="a", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fieldname)
+            if os.path.getsize(file_path) == 0:
+                writer.writeheader()
+            writer.writerow(data)  # write data to file
+
+    def read_method_json(self) -> None:
+        """
+        read config json file and initialize variables
+        """
+        with open(self.method_file_path, "r", encoding="utf-8") as f:
+            self.list_methods = json.load(f)
+
+    def save_method_json(self) -> None:
+        """
+        save variables to config.json
+        """
+        try:
+            with open(self.method_file_path, "w", encoding="utf-8") as f:
+                json.dump(self.list_methods, f, indent=2)
+        except Exception as e:
+            self.popup_info.emit("Error", e)

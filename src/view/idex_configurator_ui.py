@@ -1,0 +1,2147 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'idex_configurator.ui'
+##
+## Created by: Qt User Interface Compiler version 6.8.2
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
+    QFrame, QGraphicsView, QHBoxLayout, QLabel,
+    QLineEdit, QListView, QListWidget, QListWidgetItem,
+    QMainWindow, QPushButton, QSizePolicy, QSpacerItem,
+    QSplitter, QStatusBar, QTabWidget, QVBoxLayout,
+    QWidget)
+
+class Ui_MainWindow(object):
+    def setupUi(self, MainWindow):
+        if not MainWindow.objectName():
+            MainWindow.setObjectName(u"MainWindow")
+        MainWindow.resize(1244, 800)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(MainWindow.sizePolicy().hasHeightForWidth())
+        MainWindow.setSizePolicy(sizePolicy)
+        MainWindow.setMinimumSize(QSize(1024, 800))
+        MainWindow.setMaximumSize(QSize(16000, 10000))
+        MainWindow.setStyleSheet(u"background-color: rgb(220, 220, 220)\n"
+"")
+        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget.setObjectName(u"centralwidget")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.centralwidget.sizePolicy().hasHeightForWidth())
+        self.centralwidget.setSizePolicy(sizePolicy1)
+        self.centralwidget.setMinimumSize(QSize(1024, 0))
+        self.centralwidget.setStyleSheet(u"QPushButton{\n"
+"	font: 75 10pt \"Arial\";\n"
+"	border: 1px solid #8f8f91;\n"
+"	min-width: 20px;\n"
+"	border-radius: 10px;\n"
+"	background-color: rgb(240, 246, 255);\n"
+"}\n"
+"\n"
+"QPushButton:disabled{\n"
+"		background-color:rgb(230, 230, 230);\n"
+"}\n"
+"QPushButton:hover{\n"
+"		background-color:rgb(0, 255, 0);\n"
+"}\n"
+"QPushButton:pressed{\n"
+"		background-color:rgb(0, 255, 0);\n"
+"}\n"
+"\n"
+"QLabel{\n"
+"	\n"
+"	font: 10pt \"Arial\";\n"
+"}\n"
+"\n"
+"QTabWidget{\n"
+"	font: 75 12pt \"Arial\";\n"
+"}\n"
+"\n"
+"QTabWidget::pane{\n"
+"	border-top: 2px solid #c2c7cb;\n"
+"}\n"
+"\n"
+"QTabWidget::tab-bar{\n"
+"	left: 5px;\n"
+"	alignment: center;\n"
+"	border-right: 2px solid #c2c7cb;\n"
+"}\n"
+"\n"
+"QTabBar::tab:selected{\n"
+"\n"
+"	background-color: rgb(0, 255, 0);\n"
+"	font: Italic;\n"
+"}\n"
+"\n"
+"QTabBar::tab{\n"
+"	height: 30px;\n"
+"	border: 2px solid #c4c4c3;\n"
+"	border-bottom-color: #C2C7CB;\n"
+"	border-top-left-radius: 4px;\n"
+"	border-top-right-radius:4px;\n"
+"	min-width: 18ex;\n"
+"	background: qlineargradient(x1: 0,"
+                        " y1: 0, x2: 0, y2: 1,\n"
+"                                stop: 0 #fafafa, stop: 0.4 #f4f4f4,\n"
+"                                stop: 0.5 #e7e7e7, stop: 1.0 #fafafa);\n"
+"	/*width: 200px;*/\n"
+"}\n"
+"\n"
+"QComboBox{\n"
+"	font: 10pt \"Arial\";\n"
+"	background-color: rgb(255,255,255);\n"
+"}\n"
+"\n"
+"QLineEdit{background-color: rgb(255,255,255)}\n"
+"QLineEdit{font: 75 8pt \"MS Shell Dlg 2\";}\n"
+"\n"
+"QListWidget{\n"
+"	background-color: rgb(243, 243, 243);\n"
+"	}\n"
+"\n"
+"QListWidget::item:selected{\n"
+"	\n"
+"	background-color: rgb(106, 106, 106);\n"
+"	}\n"
+"\n"
+"QListWidget:disabled{\n"
+"	background-color: rgb(230, 230, 230)\n"
+"	}")
+        self.horizontalLayout_2 = QHBoxLayout(self.centralwidget)
+        self.horizontalLayout_2.setSpacing(0)
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.splitter = QSplitter(self.centralwidget)
+        self.splitter.setObjectName(u"splitter")
+        self.splitter.setOrientation(Qt.Horizontal)
+        self.tabWidget = QTabWidget(self.splitter)
+        self.tabWidget.setObjectName(u"tabWidget")
+        sizePolicy.setHeightForWidth(self.tabWidget.sizePolicy().hasHeightForWidth())
+        self.tabWidget.setSizePolicy(sizePolicy)
+        self.tabWidget.setStyleSheet(u"")
+        self.tabWidget.setTabShape(QTabWidget.Rounded)
+        self.tabWidget.setTabBarAutoHide(False)
+        self.start_tab = QWidget()
+        self.start_tab.setObjectName(u"start_tab")
+        self.verticalLayout_3 = QVBoxLayout(self.start_tab)
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.frame_3 = QFrame(self.start_tab)
+        self.frame_3.setObjectName(u"frame_3")
+        self.frame_3.setFrameShape(QFrame.StyledPanel)
+        self.frame_3.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_4 = QVBoxLayout(self.frame_3)
+        self.verticalLayout_4.setObjectName(u"verticalLayout_4")
+        self.label = QLabel(self.frame_3)
+        self.label.setObjectName(u"label")
+        self.label.setStyleSheet(u"font: 14pt \"MS Shell Dlg 2\";")
+        self.label.setWordWrap(True)
+
+        self.verticalLayout_4.addWidget(self.label)
+
+
+        self.verticalLayout_3.addWidget(self.frame_3)
+
+        self.set_up_system_btn = QPushButton(self.start_tab)
+        self.set_up_system_btn.setObjectName(u"set_up_system_btn")
+        self.set_up_system_btn.setMinimumSize(QSize(22, 50))
+
+        self.verticalLayout_3.addWidget(self.set_up_system_btn)
+
+        self.change_system_btn = QPushButton(self.start_tab)
+        self.change_system_btn.setObjectName(u"change_system_btn")
+        self.change_system_btn.setMinimumSize(QSize(22, 50))
+
+        self.verticalLayout_3.addWidget(self.change_system_btn)
+
+        self.load_system_btn = QPushButton(self.start_tab)
+        self.load_system_btn.setObjectName(u"load_system_btn")
+        self.load_system_btn.setMinimumSize(QSize(22, 50))
+
+        self.verticalLayout_3.addWidget(self.load_system_btn)
+
+        self.tabWidget.addTab(self.start_tab, "")
+        self.Config_tab = QWidget()
+        self.Config_tab.setObjectName(u"Config_tab")
+        self.horizontalLayout_4 = QHBoxLayout(self.Config_tab)
+        self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
+        self.frame_2 = QFrame(self.Config_tab)
+        self.frame_2.setObjectName(u"frame_2")
+        self.frame_2.setFrameShape(QFrame.StyledPanel)
+        self.frame_2.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_5 = QVBoxLayout(self.frame_2)
+        self.verticalLayout_5.setSpacing(0)
+        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
+        self.verticalLayout_5.setContentsMargins(0, 0, 0, 0)
+        self.frame_4 = QFrame(self.frame_2)
+        self.frame_4.setObjectName(u"frame_4")
+        self.frame_4.setFrameShape(QFrame.StyledPanel)
+        self.frame_4.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_7 = QVBoxLayout(self.frame_4)
+        self.verticalLayout_7.setSpacing(0)
+        self.verticalLayout_7.setObjectName(u"verticalLayout_7")
+        self.verticalLayout_7.setContentsMargins(0, 0, 0, 0)
+        self.frame_5 = QFrame(self.frame_4)
+        self.frame_5.setObjectName(u"frame_5")
+        self.frame_5.setMinimumSize(QSize(0, 75))
+        self.frame_5.setMaximumSize(QSize(16777215, 75))
+        self.frame_5.setFrameShape(QFrame.StyledPanel)
+        self.frame_5.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_8 = QHBoxLayout(self.frame_5)
+        self.horizontalLayout_8.setSpacing(20)
+        self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
+        self.horizontalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.load_existing_system_btn = QPushButton(self.frame_5)
+        self.load_existing_system_btn.setObjectName(u"load_existing_system_btn")
+        self.load_existing_system_btn.setMinimumSize(QSize(22, 60))
+
+        self.horizontalLayout_8.addWidget(self.load_existing_system_btn)
+
+        self.save_config_btn = QPushButton(self.frame_5)
+        self.save_config_btn.setObjectName(u"save_config_btn")
+        self.save_config_btn.setMinimumSize(QSize(22, 60))
+
+        self.horizontalLayout_8.addWidget(self.save_config_btn)
+
+        self.save_as_btn = QPushButton(self.frame_5)
+        self.save_as_btn.setObjectName(u"save_as_btn")
+        self.save_as_btn.setMinimumSize(QSize(22, 60))
+
+        self.horizontalLayout_8.addWidget(self.save_as_btn)
+
+
+        self.verticalLayout_7.addWidget(self.frame_5)
+
+        self.frame_9 = QFrame(self.frame_4)
+        self.frame_9.setObjectName(u"frame_9")
+        self.frame_9.setMaximumSize(QSize(16777215, 40))
+        self.frame_9.setFrameShape(QFrame.StyledPanel)
+        self.frame_9.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_10 = QHBoxLayout(self.frame_9)
+        self.horizontalLayout_10.setSpacing(0)
+        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
+        self.horizontalLayout_10.setContentsMargins(0, 0, 0, 0)
+        self.json_file_name = QLabel(self.frame_9)
+        self.json_file_name.setObjectName(u"json_file_name")
+        self.json_file_name.setMaximumSize(QSize(16777215, 40))
+        self.json_file_name.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";\n"
+"background-color: rgb(170, 255, 255);")
+        self.json_file_name.setAlignment(Qt.AlignCenter)
+
+        self.horizontalLayout_10.addWidget(self.json_file_name)
+
+
+        self.verticalLayout_7.addWidget(self.frame_9)
+
+        self.frame_6 = QFrame(self.frame_4)
+        self.frame_6.setObjectName(u"frame_6")
+        self.frame_6.setMinimumSize(QSize(0, 50))
+        self.frame_6.setMaximumSize(QSize(16777215, 50))
+        self.frame_6.setFrameShape(QFrame.StyledPanel)
+        self.frame_6.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_3 = QHBoxLayout(self.frame_6)
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.label_2 = QLabel(self.frame_6)
+        self.label_2.setObjectName(u"label_2")
+        self.label_2.setAlignment(Qt.AlignLeading|Qt.AlignLeft|Qt.AlignVCenter)
+
+        self.horizontalLayout_3.addWidget(self.label_2)
+
+        self.set_item_list_cb = QComboBox(self.frame_6)
+        self.set_item_list_cb.setObjectName(u"set_item_list_cb")
+        self.set_item_list_cb.setMinimumSize(QSize(0, 40))
+        font = QFont()
+        font.setFamilies([u"Arial"])
+        font.setPointSize(10)
+        font.setBold(False)
+        font.setItalic(False)
+        self.set_item_list_cb.setFont(font)
+
+        self.horizontalLayout_3.addWidget(self.set_item_list_cb)
+
+        self.add_component = QPushButton(self.frame_6)
+        self.add_component.setObjectName(u"add_component")
+        self.add_component.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_3.addWidget(self.add_component)
+
+
+        self.verticalLayout_7.addWidget(self.frame_6)
+
+        self.frame_7 = QFrame(self.frame_4)
+        self.frame_7.setObjectName(u"frame_7")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.frame_7.sizePolicy().hasHeightForWidth())
+        self.frame_7.setSizePolicy(sizePolicy2)
+        self.frame_7.setMinimumSize(QSize(0, 90))
+        self.frame_7.setFrameShape(QFrame.StyledPanel)
+        self.frame_7.setFrameShadow(QFrame.Raised)
+        self.verticalLayout = QVBoxLayout(self.frame_7)
+        self.verticalLayout.setSpacing(2)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.valve_fr = QFrame(self.frame_7)
+        self.valve_fr.setObjectName(u"valve_fr")
+        self.valve_fr.setFrameShape(QFrame.StyledPanel)
+        self.valve_fr.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_10 = QVBoxLayout(self.valve_fr)
+        self.verticalLayout_10.setSpacing(0)
+        self.verticalLayout_10.setObjectName(u"verticalLayout_10")
+        self.verticalLayout_10.setContentsMargins(0, 0, 0, 0)
+        self.frame_11 = QFrame(self.valve_fr)
+        self.frame_11.setObjectName(u"frame_11")
+        self.frame_11.setFrameShape(QFrame.StyledPanel)
+        self.frame_11.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_6 = QHBoxLayout(self.frame_11)
+        self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
+        self.label_3 = QLabel(self.frame_11)
+        self.label_3.setObjectName(u"label_3")
+
+        self.horizontalLayout_6.addWidget(self.label_3)
+
+        self.valve_name_le = QLineEdit(self.frame_11)
+        self.valve_name_le.setObjectName(u"valve_name_le")
+
+        self.horizontalLayout_6.addWidget(self.valve_name_le)
+
+        self.label_4 = QLabel(self.frame_11)
+        self.label_4.setObjectName(u"label_4")
+
+        self.horizontalLayout_6.addWidget(self.label_4)
+
+        self.valve_pos_le = QLineEdit(self.frame_11)
+        self.valve_pos_le.setObjectName(u"valve_pos_le")
+        self.valve_pos_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_6.addWidget(self.valve_pos_le)
+
+
+        self.verticalLayout_10.addWidget(self.frame_11)
+
+
+        self.verticalLayout.addWidget(self.valve_fr)
+
+        self.pump_fr = QFrame(self.frame_7)
+        self.pump_fr.setObjectName(u"pump_fr")
+        self.pump_fr.setFrameShape(QFrame.StyledPanel)
+        self.pump_fr.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_11 = QVBoxLayout(self.pump_fr)
+        self.verticalLayout_11.setSpacing(0)
+        self.verticalLayout_11.setObjectName(u"verticalLayout_11")
+        self.verticalLayout_11.setContentsMargins(0, 0, 0, 0)
+        self.frame_14 = QFrame(self.pump_fr)
+        self.frame_14.setObjectName(u"frame_14")
+        self.frame_14.setFrameShape(QFrame.StyledPanel)
+        self.frame_14.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_9 = QHBoxLayout(self.frame_14)
+        self.horizontalLayout_9.setObjectName(u"horizontalLayout_9")
+        self.label_8 = QLabel(self.frame_14)
+        self.label_8.setObjectName(u"label_8")
+
+        self.horizontalLayout_9.addWidget(self.label_8)
+
+        self.pump_name_le = QLineEdit(self.frame_14)
+        self.pump_name_le.setObjectName(u"pump_name_le")
+
+        self.horizontalLayout_9.addWidget(self.pump_name_le)
+
+        self.label_13 = QLabel(self.frame_14)
+        self.label_13.setObjectName(u"label_13")
+
+        self.horizontalLayout_9.addWidget(self.label_13)
+
+        self.pump_step_le = QLineEdit(self.frame_14)
+        self.pump_step_le.setObjectName(u"pump_step_le")
+        self.pump_step_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_9.addWidget(self.pump_step_le)
+
+        self.label_9 = QLabel(self.frame_14)
+        self.label_9.setObjectName(u"label_9")
+
+        self.horizontalLayout_9.addWidget(self.label_9)
+
+        self.pump_vol_le = QLineEdit(self.frame_14)
+        self.pump_vol_le.setObjectName(u"pump_vol_le")
+        self.pump_vol_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_9.addWidget(self.pump_vol_le)
+
+
+        self.verticalLayout_11.addWidget(self.frame_14)
+
+
+        self.verticalLayout.addWidget(self.pump_fr)
+
+        self.degasser_fr = QFrame(self.frame_7)
+        self.degasser_fr.setObjectName(u"degasser_fr")
+        self.degasser_fr.setFrameShape(QFrame.StyledPanel)
+        self.degasser_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_14 = QHBoxLayout(self.degasser_fr)
+        self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
+        self.label_14 = QLabel(self.degasser_fr)
+        self.label_14.setObjectName(u"label_14")
+
+        self.horizontalLayout_14.addWidget(self.label_14)
+
+        self.degasser_name_le = QLineEdit(self.degasser_fr)
+        self.degasser_name_le.setObjectName(u"degasser_name_le")
+
+        self.horizontalLayout_14.addWidget(self.degasser_name_le)
+
+
+        self.verticalLayout.addWidget(self.degasser_fr)
+
+        self.ps200_fr = QFrame(self.frame_7)
+        self.ps200_fr.setObjectName(u"ps200_fr")
+        self.ps200_fr.setFrameShape(QFrame.StyledPanel)
+        self.ps200_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_49 = QHBoxLayout(self.ps200_fr)
+        self.horizontalLayout_49.setObjectName(u"horizontalLayout_49")
+        self.label_29 = QLabel(self.ps200_fr)
+        self.label_29.setObjectName(u"label_29")
+
+        self.horizontalLayout_49.addWidget(self.label_29)
+
+        self.ps200_name_le_2 = QLineEdit(self.ps200_fr)
+        self.ps200_name_le_2.setObjectName(u"ps200_name_le_2")
+
+        self.horizontalLayout_49.addWidget(self.ps200_name_le_2)
+
+
+        self.verticalLayout.addWidget(self.ps200_fr)
+
+        self.uv_fr = QFrame(self.frame_7)
+        self.uv_fr.setObjectName(u"uv_fr")
+        self.uv_fr.setFrameShape(QFrame.StyledPanel)
+        self.uv_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_17 = QHBoxLayout(self.uv_fr)
+        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.label_15 = QLabel(self.uv_fr)
+        self.label_15.setObjectName(u"label_15")
+
+        self.horizontalLayout_17.addWidget(self.label_15)
+
+        self.uv_name_le = QLineEdit(self.uv_fr)
+        self.uv_name_le.setObjectName(u"uv_name_le")
+
+        self.horizontalLayout_17.addWidget(self.uv_name_le)
+
+
+        self.verticalLayout.addWidget(self.uv_fr)
+
+        self.com_fr = QFrame(self.frame_7)
+        self.com_fr.setObjectName(u"com_fr")
+        self.com_fr.setInputMethodHints(Qt.ImhDigitsOnly)
+        self.com_fr.setFrameShape(QFrame.StyledPanel)
+        self.com_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_18 = QHBoxLayout(self.com_fr)
+        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
+        self.label_18 = QLabel(self.com_fr)
+        self.label_18.setObjectName(u"label_18")
+
+        self.horizontalLayout_18.addWidget(self.label_18)
+
+        self.com_set_cb = QComboBox(self.com_fr)
+        self.com_set_cb.setObjectName(u"com_set_cb")
+        self.com_set_cb.setMinimumSize(QSize(150, 0))
+
+        self.horizontalLayout_18.addWidget(self.com_set_cb)
+
+        self.label_19 = QLabel(self.com_fr)
+        self.label_19.setObjectName(u"label_19")
+
+        self.horizontalLayout_18.addWidget(self.label_19)
+
+        self.i2c_address_le = QLineEdit(self.com_fr)
+        self.i2c_address_le.setObjectName(u"i2c_address_le")
+
+        self.horizontalLayout_18.addWidget(self.i2c_address_le)
+
+
+        self.verticalLayout.addWidget(self.com_fr)
+
+        self.com_fr_2 = QFrame(self.frame_7)
+        self.com_fr_2.setObjectName(u"com_fr_2")
+        self.com_fr_2.setFrameShape(QFrame.StyledPanel)
+        self.com_fr_2.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_5 = QHBoxLayout(self.com_fr_2)
+        self.horizontalLayout_5.setSpacing(15)
+        self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
+        self.horizontalLayout_5.setContentsMargins(0, 0, 0, 0)
+        self.label_5 = QLabel(self.com_fr_2)
+        self.label_5.setObjectName(u"label_5")
+
+        self.horizontalLayout_5.addWidget(self.label_5)
+
+        self.com_port_name_le = QLineEdit(self.com_fr_2)
+        self.com_port_name_le.setObjectName(u"com_port_name_le")
+
+        self.horizontalLayout_5.addWidget(self.com_port_name_le)
+
+        self.is_i2c_chk = QCheckBox(self.com_fr_2)
+        self.is_i2c_chk.setObjectName(u"is_i2c_chk")
+        self.is_i2c_chk.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_5.addWidget(self.is_i2c_chk)
+
+
+        self.verticalLayout.addWidget(self.com_fr_2)
+
+
+        self.verticalLayout_7.addWidget(self.frame_7)
+
+        self.frame_8 = QFrame(self.frame_4)
+        self.frame_8.setObjectName(u"frame_8")
+        self.frame_8.setFrameShape(QFrame.StyledPanel)
+        self.frame_8.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_6 = QVBoxLayout(self.frame_8)
+        self.verticalLayout_6.setObjectName(u"verticalLayout_6")
+        self.verticalLayout_6.setContentsMargins(0, 0, 0, 0)
+        self.line = QFrame(self.frame_8)
+        self.line.setObjectName(u"line")
+        self.line.setFrameShape(QFrame.Shape.HLine)
+        self.line.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_6.addWidget(self.line)
+
+        self.frame_21 = QFrame(self.frame_8)
+        self.frame_21.setObjectName(u"frame_21")
+        self.frame_21.setFrameShape(QFrame.StyledPanel)
+        self.frame_21.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_30 = QHBoxLayout(self.frame_21)
+        self.horizontalLayout_30.setSpacing(0)
+        self.horizontalLayout_30.setObjectName(u"horizontalLayout_30")
+        self.horizontalLayout_30.setContentsMargins(0, 0, 0, 0)
+        self.frame_22 = QFrame(self.frame_21)
+        self.frame_22.setObjectName(u"frame_22")
+        self.frame_22.setFrameShape(QFrame.StyledPanel)
+        self.frame_22.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_13 = QVBoxLayout(self.frame_22)
+        self.verticalLayout_13.setObjectName(u"verticalLayout_13")
+        self.label_6 = QLabel(self.frame_22)
+        self.label_6.setObjectName(u"label_6")
+        font1 = QFont()
+        font1.setFamilies([u"MS Shell Dlg 2"])
+        font1.setPointSize(12)
+        font1.setBold(False)
+        font1.setItalic(False)
+        self.label_6.setFont(font1)
+        self.label_6.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_13.addWidget(self.label_6)
+
+        self.items_list = QListWidget(self.frame_22)
+        self.items_list.setObjectName(u"items_list")
+        self.items_list.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_13.addWidget(self.items_list)
+
+
+        self.horizontalLayout_30.addWidget(self.frame_22)
+
+        self.frame_20 = QFrame(self.frame_21)
+        self.frame_20.setObjectName(u"frame_20")
+        self.frame_20.setMaximumSize(QSize(16777215, 200))
+        self.frame_20.setFrameShape(QFrame.StyledPanel)
+        self.frame_20.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_12 = QVBoxLayout(self.frame_20)
+        self.verticalLayout_12.setSpacing(0)
+        self.verticalLayout_12.setObjectName(u"verticalLayout_12")
+        self.verticalLayout_12.setContentsMargins(0, 0, 0, 20)
+        self.frame_23 = QFrame(self.frame_20)
+        self.frame_23.setObjectName(u"frame_23")
+        self.frame_23.setFrameShape(QFrame.StyledPanel)
+        self.frame_23.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_19 = QHBoxLayout(self.frame_23)
+        self.horizontalLayout_19.setSpacing(0)
+        self.horizontalLayout_19.setObjectName(u"horizontalLayout_19")
+        self.horizontalLayout_19.setContentsMargins(0, 0, 0, 0)
+        self.name_lbl = QLabel(self.frame_23)
+        self.name_lbl.setObjectName(u"name_lbl")
+        self.name_lbl.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_19.addWidget(self.name_lbl)
+
+        self.modify_name_le = QLineEdit(self.frame_23)
+        self.modify_name_le.setObjectName(u"modify_name_le")
+
+        self.horizontalLayout_19.addWidget(self.modify_name_le)
+
+
+        self.verticalLayout_12.addWidget(self.frame_23)
+
+        self.modify_com_fr = QFrame(self.frame_20)
+        self.modify_com_fr.setObjectName(u"modify_com_fr")
+        self.modify_com_fr.setFrameShape(QFrame.StyledPanel)
+        self.modify_com_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_29 = QHBoxLayout(self.modify_com_fr)
+        self.horizontalLayout_29.setSpacing(0)
+        self.horizontalLayout_29.setObjectName(u"horizontalLayout_29")
+        self.horizontalLayout_29.setContentsMargins(0, 0, 0, 0)
+        self.label_20 = QLabel(self.modify_com_fr)
+        self.label_20.setObjectName(u"label_20")
+        self.label_20.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_29.addWidget(self.label_20)
+
+        self.modify_com_cb = QComboBox(self.modify_com_fr)
+        self.modify_com_cb.setObjectName(u"modify_com_cb")
+
+        self.horizontalLayout_29.addWidget(self.modify_com_cb)
+
+
+        self.verticalLayout_12.addWidget(self.modify_com_fr)
+
+        self.modify_i2c_fr = QFrame(self.frame_20)
+        self.modify_i2c_fr.setObjectName(u"modify_i2c_fr")
+        self.modify_i2c_fr.setFrameShape(QFrame.StyledPanel)
+        self.modify_i2c_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_28 = QHBoxLayout(self.modify_i2c_fr)
+        self.horizontalLayout_28.setSpacing(0)
+        self.horizontalLayout_28.setObjectName(u"horizontalLayout_28")
+        self.horizontalLayout_28.setContentsMargins(0, 0, 0, 0)
+        self.label_17 = QLabel(self.modify_i2c_fr)
+        self.label_17.setObjectName(u"label_17")
+        self.label_17.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_28.addWidget(self.label_17)
+
+        self.modify_i2c_le = QLineEdit(self.modify_i2c_fr)
+        self.modify_i2c_le.setObjectName(u"modify_i2c_le")
+        self.modify_i2c_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_28.addWidget(self.modify_i2c_le)
+
+
+        self.verticalLayout_12.addWidget(self.modify_i2c_fr)
+
+        self.modify_extra1_fr = QFrame(self.frame_20)
+        self.modify_extra1_fr.setObjectName(u"modify_extra1_fr")
+        self.modify_extra1_fr.setFrameShape(QFrame.StyledPanel)
+        self.modify_extra1_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_27 = QHBoxLayout(self.modify_extra1_fr)
+        self.horizontalLayout_27.setSpacing(0)
+        self.horizontalLayout_27.setObjectName(u"horizontalLayout_27")
+        self.horizontalLayout_27.setContentsMargins(0, 0, 0, 0)
+        self.extra_name1_lbl = QLabel(self.modify_extra1_fr)
+        self.extra_name1_lbl.setObjectName(u"extra_name1_lbl")
+        self.extra_name1_lbl.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_27.addWidget(self.extra_name1_lbl)
+
+        self.extra1_le = QLineEdit(self.modify_extra1_fr)
+        self.extra1_le.setObjectName(u"extra1_le")
+        self.extra1_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_27.addWidget(self.extra1_le)
+
+
+        self.verticalLayout_12.addWidget(self.modify_extra1_fr)
+
+        self.modify_extra2_fr = QFrame(self.frame_20)
+        self.modify_extra2_fr.setObjectName(u"modify_extra2_fr")
+        self.modify_extra2_fr.setFrameShape(QFrame.StyledPanel)
+        self.modify_extra2_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_26 = QHBoxLayout(self.modify_extra2_fr)
+        self.horizontalLayout_26.setSpacing(0)
+        self.horizontalLayout_26.setObjectName(u"horizontalLayout_26")
+        self.horizontalLayout_26.setContentsMargins(0, 0, 0, 0)
+        self.extra_name2_lbl = QLabel(self.modify_extra2_fr)
+        self.extra_name2_lbl.setObjectName(u"extra_name2_lbl")
+        self.extra_name2_lbl.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_26.addWidget(self.extra_name2_lbl)
+
+        self.extra2_le = QLineEdit(self.modify_extra2_fr)
+        self.extra2_le.setObjectName(u"extra2_le")
+        self.extra2_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_26.addWidget(self.extra2_le)
+
+
+        self.verticalLayout_12.addWidget(self.modify_extra2_fr)
+
+        self.check_i2c_fr = QFrame(self.frame_20)
+        self.check_i2c_fr.setObjectName(u"check_i2c_fr")
+        self.check_i2c_fr.setFrameShape(QFrame.StyledPanel)
+        self.check_i2c_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_31 = QHBoxLayout(self.check_i2c_fr)
+        self.horizontalLayout_31.setObjectName(u"horizontalLayout_31")
+        self.modify_i2c_chb = QCheckBox(self.check_i2c_fr)
+        self.modify_i2c_chb.setObjectName(u"modify_i2c_chb")
+
+        self.horizontalLayout_31.addWidget(self.modify_i2c_chb)
+
+
+        self.verticalLayout_12.addWidget(self.check_i2c_fr)
+
+
+        self.horizontalLayout_30.addWidget(self.frame_20)
+
+
+        self.verticalLayout_6.addWidget(self.frame_21)
+
+        self.frame_13 = QFrame(self.frame_8)
+        self.frame_13.setObjectName(u"frame_13")
+        self.frame_13.setFrameShape(QFrame.StyledPanel)
+        self.frame_13.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_15 = QHBoxLayout(self.frame_13)
+        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.modify_item_btn = QPushButton(self.frame_13)
+        self.modify_item_btn.setObjectName(u"modify_item_btn")
+        self.modify_item_btn.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_15.addWidget(self.modify_item_btn)
+
+        self.delete_item_btn = QPushButton(self.frame_13)
+        self.delete_item_btn.setObjectName(u"delete_item_btn")
+        self.delete_item_btn.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_15.addWidget(self.delete_item_btn)
+
+        self.find_i2c_btn = QPushButton(self.frame_13)
+        self.find_i2c_btn.setObjectName(u"find_i2c_btn")
+        self.find_i2c_btn.setMinimumSize(QSize(22, 50))
+        self.find_i2c_btn.setMaximumSize(QSize(150, 16777215))
+
+        self.horizontalLayout_15.addWidget(self.find_i2c_btn)
+
+
+        self.verticalLayout_6.addWidget(self.frame_13)
+
+
+        self.verticalLayout_7.addWidget(self.frame_8)
+
+
+        self.verticalLayout_5.addWidget(self.frame_4)
+
+
+        self.horizontalLayout_4.addWidget(self.frame_2)
+
+        self.tabWidget.addTab(self.Config_tab, "")
+        self.Connect_tab = QWidget()
+        self.Connect_tab.setObjectName(u"Connect_tab")
+        self.verticalLayout_26 = QVBoxLayout(self.Connect_tab)
+        self.verticalLayout_26.setSpacing(0)
+        self.verticalLayout_26.setObjectName(u"verticalLayout_26")
+        self.verticalLayout_26.setContentsMargins(0, 0, 0, 0)
+        self.connect_main_frame = QFrame(self.Connect_tab)
+        self.connect_main_frame.setObjectName(u"connect_main_frame")
+        self.connect_main_frame.setFrameShape(QFrame.StyledPanel)
+        self.connect_main_frame.setFrameShadow(QFrame.Raised)
+        self.connect_main_frame.setLineWidth(0)
+        self.horizontalLayout_23 = QHBoxLayout(self.connect_main_frame)
+        self.horizontalLayout_23.setSpacing(3)
+        self.horizontalLayout_23.setObjectName(u"horizontalLayout_23")
+        self.horizontalLayout_23.setContentsMargins(0, 0, 0, 0)
+        self.com_frame = QFrame(self.connect_main_frame)
+        self.com_frame.setObjectName(u"com_frame")
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.com_frame.sizePolicy().hasHeightForWidth())
+        self.com_frame.setSizePolicy(sizePolicy3)
+        self.com_frame.setMinimumSize(QSize(200, 0))
+        self.com_frame.setMaximumSize(QSize(4000, 16777215))
+        self.com_frame.setFrameShape(QFrame.NoFrame)
+        self.com_frame.setFrameShadow(QFrame.Raised)
+        self.com_frame.setLineWidth(0)
+        self.verticalLayout_25 = QVBoxLayout(self.com_frame)
+        self.verticalLayout_25.setObjectName(u"verticalLayout_25")
+        self.verticalSpacer_7 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout_25.addItem(self.verticalSpacer_7)
+
+        self.frame_28 = QFrame(self.com_frame)
+        self.frame_28.setObjectName(u"frame_28")
+        self.frame_28.setFrameShape(QFrame.StyledPanel)
+        self.frame_28.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_41 = QHBoxLayout(self.frame_28)
+        self.horizontalLayout_41.setObjectName(u"horizontalLayout_41")
+        self.label_28 = QLabel(self.frame_28)
+        self.label_28.setObjectName(u"label_28")
+        self.label_28.setMaximumSize(QSize(150, 16777215))
+
+        self.horizontalLayout_41.addWidget(self.label_28)
+
+        self.configure_lbl = QLabel(self.frame_28)
+        self.configure_lbl.setObjectName(u"configure_lbl")
+        font2 = QFont()
+        font2.setFamilies([u"MS Shell Dlg 2"])
+        font2.setPointSize(16)
+        font2.setBold(False)
+        font2.setItalic(False)
+        self.configure_lbl.setFont(font2)
+        self.configure_lbl.setStyleSheet(u"font: 75 16pt \"MS Shell Dlg 2\";")
+        self.configure_lbl.setAlignment(Qt.AlignCenter)
+
+        self.horizontalLayout_41.addWidget(self.configure_lbl)
+
+
+        self.verticalLayout_25.addWidget(self.frame_28)
+
+        self.connect_lbl = QLabel(self.com_frame)
+        self.connect_lbl.setObjectName(u"connect_lbl")
+        self.connect_lbl.setMinimumSize(QSize(0, 50))
+        self.connect_lbl.setFont(font)
+        self.connect_lbl.setStyleSheet(u"#label{\n"
+"\n"
+"font: 14pt \"Arial\";\n"
+"\n"
+"}")
+        self.connect_lbl.setLineWidth(0)
+        self.connect_lbl.setAlignment(Qt.AlignCenter)
+
+        self.verticalLayout_25.addWidget(self.connect_lbl)
+
+        self.frame_26 = QFrame(self.com_frame)
+        self.frame_26.setObjectName(u"frame_26")
+        self.frame_26.setFrameShape(QFrame.StyledPanel)
+        self.frame_26.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_18 = QVBoxLayout(self.frame_26)
+        self.verticalLayout_18.setObjectName(u"verticalLayout_18")
+        self.frame_27 = QFrame(self.frame_26)
+        self.frame_27.setObjectName(u"frame_27")
+        self.frame_27.setFrameShape(QFrame.StyledPanel)
+        self.frame_27.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_35 = QHBoxLayout(self.frame_27)
+        self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
+        self.get_para_btn = QPushButton(self.frame_27)
+        self.get_para_btn.setObjectName(u"get_para_btn")
+        self.get_para_btn.setMinimumSize(QSize(22, 50))
+        self.get_para_btn.setMaximumSize(QSize(150, 16777215))
+        self.get_para_btn.setLayoutDirection(Qt.LeftToRight)
+
+        self.horizontalLayout_35.addWidget(self.get_para_btn)
+
+        self.com_refresh_btn = QPushButton(self.frame_27)
+        self.com_refresh_btn.setObjectName(u"com_refresh_btn")
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Maximum)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.com_refresh_btn.sizePolicy().hasHeightForWidth())
+        self.com_refresh_btn.setSizePolicy(sizePolicy4)
+        self.com_refresh_btn.setMinimumSize(QSize(22, 50))
+        self.com_refresh_btn.setMaximumSize(QSize(150, 16777215))
+        self.com_refresh_btn.setFont(font)
+
+        self.horizontalLayout_35.addWidget(self.com_refresh_btn)
+
+
+        self.verticalLayout_18.addWidget(self.frame_27)
+
+        self.com_sel_fram = QFrame(self.frame_26)
+        self.com_sel_fram.setObjectName(u"com_sel_fram")
+        self.com_sel_fram.setFrameShape(QFrame.NoFrame)
+        self.com_sel_fram.setFrameShadow(QFrame.Raised)
+        self.com_sel_fram.setLineWidth(0)
+        self.horizontalLayout_20 = QHBoxLayout(self.com_sel_fram)
+        self.horizontalLayout_20.setObjectName(u"horizontalLayout_20")
+        self.label_10 = QLabel(self.com_sel_fram)
+        self.label_10.setObjectName(u"label_10")
+
+        self.horizontalLayout_20.addWidget(self.label_10)
+
+        self.com_cb = QComboBox(self.com_sel_fram)
+        self.com_cb.setObjectName(u"com_cb")
+        sizePolicy4.setHeightForWidth(self.com_cb.sizePolicy().hasHeightForWidth())
+        self.com_cb.setSizePolicy(sizePolicy4)
+        self.com_cb.setMinimumSize(QSize(0, 50))
+        self.com_cb.setMaximumSize(QSize(300, 16777215))
+
+        self.horizontalLayout_20.addWidget(self.com_cb)
+
+
+        self.verticalLayout_18.addWidget(self.com_sel_fram)
+
+        self.com_sel_fram_2 = QFrame(self.frame_26)
+        self.com_sel_fram_2.setObjectName(u"com_sel_fram_2")
+        self.com_sel_fram_2.setFrameShape(QFrame.NoFrame)
+        self.com_sel_fram_2.setFrameShadow(QFrame.Raised)
+        self.com_sel_fram_2.setLineWidth(0)
+        self.horizontalLayout_33 = QHBoxLayout(self.com_sel_fram_2)
+        self.horizontalLayout_33.setObjectName(u"horizontalLayout_33")
+        self.label_11 = QLabel(self.com_sel_fram_2)
+        self.label_11.setObjectName(u"label_11")
+
+        self.horizontalLayout_33.addWidget(self.label_11)
+
+        self.com_cb_2 = QComboBox(self.com_sel_fram_2)
+        self.com_cb_2.setObjectName(u"com_cb_2")
+        sizePolicy4.setHeightForWidth(self.com_cb_2.sizePolicy().hasHeightForWidth())
+        self.com_cb_2.setSizePolicy(sizePolicy4)
+        self.com_cb_2.setMinimumSize(QSize(0, 50))
+        self.com_cb_2.setMaximumSize(QSize(300, 16777215))
+
+        self.horizontalLayout_33.addWidget(self.com_cb_2)
+
+
+        self.verticalLayout_18.addWidget(self.com_sel_fram_2)
+
+        self.com_sel_fram_3 = QFrame(self.frame_26)
+        self.com_sel_fram_3.setObjectName(u"com_sel_fram_3")
+        self.com_sel_fram_3.setFrameShape(QFrame.NoFrame)
+        self.com_sel_fram_3.setFrameShadow(QFrame.Raised)
+        self.com_sel_fram_3.setLineWidth(0)
+        self.horizontalLayout_34 = QHBoxLayout(self.com_sel_fram_3)
+        self.horizontalLayout_34.setObjectName(u"horizontalLayout_34")
+        self.label_16 = QLabel(self.com_sel_fram_3)
+        self.label_16.setObjectName(u"label_16")
+
+        self.horizontalLayout_34.addWidget(self.label_16)
+
+        self.com_cb_3 = QComboBox(self.com_sel_fram_3)
+        self.com_cb_3.setObjectName(u"com_cb_3")
+        sizePolicy4.setHeightForWidth(self.com_cb_3.sizePolicy().hasHeightForWidth())
+        self.com_cb_3.setSizePolicy(sizePolicy4)
+        self.com_cb_3.setMinimumSize(QSize(0, 50))
+        self.com_cb_3.setMaximumSize(QSize(300, 16777215))
+
+        self.horizontalLayout_34.addWidget(self.com_cb_3)
+
+
+        self.verticalLayout_18.addWidget(self.com_sel_fram_3)
+
+
+        self.verticalLayout_25.addWidget(self.frame_26)
+
+        self.connect_frame = QFrame(self.com_frame)
+        self.connect_frame.setObjectName(u"connect_frame")
+        self.connect_frame.setFrameShape(QFrame.NoFrame)
+        self.connect_frame.setFrameShadow(QFrame.Plain)
+        self.connect_frame.setLineWidth(0)
+        self.horizontalLayout_21 = QHBoxLayout(self.connect_frame)
+        self.horizontalLayout_21.setObjectName(u"horizontalLayout_21")
+        self.connect_btn = QPushButton(self.connect_frame)
+        self.connect_btn.setObjectName(u"connect_btn")
+        self.connect_btn.setMinimumSize(QSize(22, 50))
+        self.connect_btn.setMaximumSize(QSize(200, 16777215))
+
+        self.horizontalLayout_21.addWidget(self.connect_btn)
+
+
+        self.verticalLayout_25.addWidget(self.connect_frame)
+
+        self.disconnect_frame = QFrame(self.com_frame)
+        self.disconnect_frame.setObjectName(u"disconnect_frame")
+        self.disconnect_frame.setFrameShape(QFrame.NoFrame)
+        self.disconnect_frame.setFrameShadow(QFrame.Raised)
+        self.disconnect_frame.setLineWidth(0)
+        self.horizontalLayout_22 = QHBoxLayout(self.disconnect_frame)
+        self.horizontalLayout_22.setObjectName(u"horizontalLayout_22")
+        self.disconnect_btn = QPushButton(self.disconnect_frame)
+        self.disconnect_btn.setObjectName(u"disconnect_btn")
+        self.disconnect_btn.setMinimumSize(QSize(22, 50))
+        self.disconnect_btn.setMaximumSize(QSize(200, 16777215))
+        self.disconnect_btn.setFont(font)
+
+        self.horizontalLayout_22.addWidget(self.disconnect_btn)
+
+
+        self.verticalLayout_25.addWidget(self.disconnect_frame)
+
+        self.para_frame = QFrame(self.com_frame)
+        self.para_frame.setObjectName(u"para_frame")
+        sizePolicy3.setHeightForWidth(self.para_frame.sizePolicy().hasHeightForWidth())
+        self.para_frame.setSizePolicy(sizePolicy3)
+        self.para_frame.setMinimumSize(QSize(0, 0))
+        self.para_frame.setMaximumSize(QSize(4000, 16777215))
+        self.para_frame.setStyleSheet(u"QLabel{\n"
+"	\n"
+"	font: 9pt \"Arial\";\n"
+"}\n"
+"\n"
+"QLineEdit{\n"
+"	\n"
+"	font: 9pt \"Arial\";\n"
+"}")
+        self.para_frame.setFrameShape(QFrame.NoFrame)
+        self.para_frame.setFrameShadow(QFrame.Raised)
+        self.para_frame.setLineWidth(0)
+        self.horizontalLayout_25 = QHBoxLayout(self.para_frame)
+        self.horizontalLayout_25.setSpacing(0)
+        self.horizontalLayout_25.setObjectName(u"horizontalLayout_25")
+        self.horizontalLayout_25.setContentsMargins(0, 0, 5, 0)
+        self.para_frame2 = QFrame(self.para_frame)
+        self.para_frame2.setObjectName(u"para_frame2")
+        self.para_frame2.setFrameShape(QFrame.NoFrame)
+        self.para_frame2.setFrameShadow(QFrame.Raised)
+        self.para_frame2.setLineWidth(0)
+        self.verticalLayout_20 = QVBoxLayout(self.para_frame2)
+        self.verticalLayout_20.setSpacing(0)
+        self.verticalLayout_20.setObjectName(u"verticalLayout_20")
+        self.verticalLayout_20.setContentsMargins(0, 0, 0, 0)
+        self.para_btn_frame = QFrame(self.para_frame2)
+        self.para_btn_frame.setObjectName(u"para_btn_frame")
+        self.para_btn_frame.setMaximumSize(QSize(3000, 16777215))
+        self.para_btn_frame.setFrameShape(QFrame.NoFrame)
+        self.para_btn_frame.setFrameShadow(QFrame.Raised)
+        self.para_btn_frame.setLineWidth(0)
+        self.horizontalLayout_39 = QHBoxLayout(self.para_btn_frame)
+        self.horizontalLayout_39.setObjectName(u"horizontalLayout_39")
+        self.frame_82 = QFrame(self.para_btn_frame)
+        self.frame_82.setObjectName(u"frame_82")
+        self.frame_82.setMaximumSize(QSize(400, 16777215))
+        self.frame_82.setFrameShape(QFrame.NoFrame)
+        self.frame_82.setFrameShadow(QFrame.Raised)
+        self.frame_82.setLineWidth(0)
+        self.verticalLayout_9 = QVBoxLayout(self.frame_82)
+        self.verticalLayout_9.setSpacing(3)
+        self.verticalLayout_9.setObjectName(u"verticalLayout_9")
+        self.verticalLayout_9.setContentsMargins(-1, 0, -1, 0)
+        self.label_75 = QLabel(self.frame_82)
+        self.label_75.setObjectName(u"label_75")
+        self.label_75.setMaximumSize(QSize(16777215, 40))
+        self.label_75.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_9.addWidget(self.label_75)
+
+        self.project_name_le = QLineEdit(self.frame_82)
+        self.project_name_le.setObjectName(u"project_name_le")
+        self.project_name_le.setMinimumSize(QSize(0, 40))
+        self.project_name_le.setMaximumSize(QSize(16777215, 50))
+        self.project_name_le.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_9.addWidget(self.project_name_le)
+
+        self.set_project_name_btn = QPushButton(self.frame_82)
+        self.set_project_name_btn.setObjectName(u"set_project_name_btn")
+        sizePolicy.setHeightForWidth(self.set_project_name_btn.sizePolicy().hasHeightForWidth())
+        self.set_project_name_btn.setSizePolicy(sizePolicy)
+        self.set_project_name_btn.setMinimumSize(QSize(22, 50))
+        self.set_project_name_btn.setMaximumSize(QSize(1500, 50))
+
+        self.verticalLayout_9.addWidget(self.set_project_name_btn)
+
+        self.line_12 = QFrame(self.frame_82)
+        self.line_12.setObjectName(u"line_12")
+        self.line_12.setFrameShape(QFrame.Shape.HLine)
+        self.line_12.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_9.addWidget(self.line_12)
+
+
+        self.horizontalLayout_39.addWidget(self.frame_82)
+
+
+        self.verticalLayout_20.addWidget(self.para_btn_frame)
+
+
+        self.horizontalLayout_25.addWidget(self.para_frame2)
+
+
+        self.verticalLayout_25.addWidget(self.para_frame)
+
+        self.line_16 = QFrame(self.com_frame)
+        self.line_16.setObjectName(u"line_16")
+        self.line_16.setFrameShape(QFrame.Shape.HLine)
+        self.line_16.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_25.addWidget(self.line_16)
+
+        self.verticalSpacer_8 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout_25.addItem(self.verticalSpacer_8)
+
+
+        self.horizontalLayout_23.addWidget(self.com_frame)
+
+
+        self.verticalLayout_26.addWidget(self.connect_main_frame)
+
+        self.tabWidget.addTab(self.Connect_tab, "")
+        self.Method_dev_tab = QWidget()
+        self.Method_dev_tab.setObjectName(u"Method_dev_tab")
+        self.horizontalLayout_36 = QHBoxLayout(self.Method_dev_tab)
+        self.horizontalLayout_36.setSpacing(6)
+        self.horizontalLayout_36.setObjectName(u"horizontalLayout_36")
+        self.horizontalLayout_36.setContentsMargins(0, 6, 0, 0)
+        self.frame_71 = QFrame(self.Method_dev_tab)
+        self.frame_71.setObjectName(u"frame_71")
+        self.frame_71.setFrameShape(QFrame.NoFrame)
+        self.frame_71.setFrameShadow(QFrame.Raised)
+        self.frame_71.setLineWidth(0)
+        self.horizontalLayout_40 = QHBoxLayout(self.frame_71)
+        self.horizontalLayout_40.setSpacing(6)
+        self.horizontalLayout_40.setObjectName(u"horizontalLayout_40")
+        self.horizontalLayout_40.setContentsMargins(0, 6, 0, 0)
+        self.frame_80 = QFrame(self.frame_71)
+        self.frame_80.setObjectName(u"frame_80")
+        self.frame_80.setMinimumSize(QSize(375, 0))
+        self.frame_80.setMaximumSize(QSize(400, 16777215))
+        self.frame_80.setFrameShape(QFrame.NoFrame)
+        self.frame_80.setFrameShadow(QFrame.Raised)
+        self.frame_80.setLineWidth(0)
+        self.verticalLayout_16 = QVBoxLayout(self.frame_80)
+        self.verticalLayout_16.setObjectName(u"verticalLayout_16")
+        self.verticalLayout_16.setContentsMargins(3, 0, 0, 5)
+        self.frame_81 = QFrame(self.frame_80)
+        self.frame_81.setObjectName(u"frame_81")
+        self.frame_81.setMinimumSize(QSize(0, 280))
+        self.frame_81.setMaximumSize(QSize(16777215, 400))
+        self.frame_81.setFrameShape(QFrame.NoFrame)
+        self.frame_81.setFrameShadow(QFrame.Sunken)
+        self.frame_81.setLineWidth(0)
+        self.verticalLayout_8 = QVBoxLayout(self.frame_81)
+        self.verticalLayout_8.setSpacing(6)
+        self.verticalLayout_8.setObjectName(u"verticalLayout_8")
+        self.verticalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.label_84 = QLabel(self.frame_81)
+        self.label_84.setObjectName(u"label_84")
+        self.label_84.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_8.addWidget(self.label_84)
+
+        self.frame_84 = QFrame(self.frame_81)
+        self.frame_84.setObjectName(u"frame_84")
+        self.frame_84.setFrameShape(QFrame.NoFrame)
+        self.frame_84.setFrameShadow(QFrame.Raised)
+        self.frame_84.setLineWidth(0)
+        self.horizontalLayout_42 = QHBoxLayout(self.frame_84)
+        self.horizontalLayout_42.setSpacing(2)
+        self.horizontalLayout_42.setObjectName(u"horizontalLayout_42")
+        self.horizontalLayout_42.setContentsMargins(0, 0, 0, 0)
+        self.add_pump_btn = QPushButton(self.frame_84)
+        self.add_pump_btn.setObjectName(u"add_pump_btn")
+        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy5.setHorizontalStretch(0)
+        sizePolicy5.setVerticalStretch(0)
+        sizePolicy5.setHeightForWidth(self.add_pump_btn.sizePolicy().hasHeightForWidth())
+        self.add_pump_btn.setSizePolicy(sizePolicy5)
+        self.add_pump_btn.setMinimumSize(QSize(22, 30))
+        self.add_pump_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_42.addWidget(self.add_pump_btn)
+
+        self.pump_combo = QComboBox(self.frame_84)
+        self.pump_combo.setObjectName(u"pump_combo")
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.pump_combo.sizePolicy().hasHeightForWidth())
+        self.pump_combo.setSizePolicy(sizePolicy6)
+        self.pump_combo.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_42.addWidget(self.pump_combo)
+
+        self.pump_list_combo = QComboBox(self.frame_84)
+        self.pump_list_combo.setObjectName(u"pump_list_combo")
+
+        self.horizontalLayout_42.addWidget(self.pump_list_combo)
+
+
+        self.verticalLayout_8.addWidget(self.frame_84)
+
+        self.frame_85 = QFrame(self.frame_81)
+        self.frame_85.setObjectName(u"frame_85")
+        self.frame_85.setFrameShape(QFrame.NoFrame)
+        self.frame_85.setFrameShadow(QFrame.Raised)
+        self.frame_85.setLineWidth(0)
+        self.horizontalLayout_43 = QHBoxLayout(self.frame_85)
+        self.horizontalLayout_43.setObjectName(u"horizontalLayout_43")
+        self.horizontalLayout_43.setContentsMargins(-1, 0, -1, 0)
+        self.horizontalSpacer_5 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_43.addItem(self.horizontalSpacer_5)
+
+        self.label_76 = QLabel(self.frame_85)
+        self.label_76.setObjectName(u"label_76")
+        self.label_76.setMinimumSize(QSize(25, 0))
+        self.label_76.setMaximumSize(QSize(25, 16777215))
+        self.label_76.setAlignment(Qt.AlignCenter)
+
+        self.horizontalLayout_43.addWidget(self.label_76)
+
+        self.flow_rate_input = QLineEdit(self.frame_85)
+        self.flow_rate_input.setObjectName(u"flow_rate_input")
+        sizePolicy6.setHeightForWidth(self.flow_rate_input.sizePolicy().hasHeightForWidth())
+        self.flow_rate_input.setSizePolicy(sizePolicy6)
+        self.flow_rate_input.setMinimumSize(QSize(75, 0))
+        self.flow_rate_input.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_43.addWidget(self.flow_rate_input)
+
+        self.label_77 = QLabel(self.frame_85)
+        self.label_77.setObjectName(u"label_77")
+
+        self.horizontalLayout_43.addWidget(self.label_77)
+
+        self.volume_input = QLineEdit(self.frame_85)
+        self.volume_input.setObjectName(u"volume_input")
+
+        self.horizontalLayout_43.addWidget(self.volume_input)
+
+        self.label_78 = QLabel(self.frame_85)
+        self.label_78.setObjectName(u"label_78")
+
+        self.horizontalLayout_43.addWidget(self.label_78)
+
+
+        self.verticalLayout_8.addWidget(self.frame_85)
+
+        self.line_2 = QFrame(self.frame_81)
+        self.line_2.setObjectName(u"line_2")
+        self.line_2.setFrameShape(QFrame.Shape.HLine)
+        self.line_2.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_2)
+
+        self.frame_89 = QFrame(self.frame_81)
+        self.frame_89.setObjectName(u"frame_89")
+        self.frame_89.setFrameShape(QFrame.NoFrame)
+        self.frame_89.setFrameShadow(QFrame.Sunken)
+        self.frame_89.setLineWidth(0)
+        self.horizontalLayout_47 = QHBoxLayout(self.frame_89)
+        self.horizontalLayout_47.setObjectName(u"horizontalLayout_47")
+        self.horizontalLayout_47.setContentsMargins(0, 0, 0, 0)
+        self.add_valve_btn = QPushButton(self.frame_89)
+        self.add_valve_btn.setObjectName(u"add_valve_btn")
+        sizePolicy5.setHeightForWidth(self.add_valve_btn.sizePolicy().hasHeightForWidth())
+        self.add_valve_btn.setSizePolicy(sizePolicy5)
+        self.add_valve_btn.setMinimumSize(QSize(22, 30))
+        self.add_valve_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_47.addWidget(self.add_valve_btn)
+
+        self.label_81 = QLabel(self.frame_89)
+        self.label_81.setObjectName(u"label_81")
+        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
+        sizePolicy7.setHorizontalStretch(0)
+        sizePolicy7.setVerticalStretch(0)
+        sizePolicy7.setHeightForWidth(self.label_81.sizePolicy().hasHeightForWidth())
+        self.label_81.setSizePolicy(sizePolicy7)
+        self.label_81.setMaximumSize(QSize(40, 16777215))
+
+        self.horizontalLayout_47.addWidget(self.label_81)
+
+        self.valve_list_combo = QComboBox(self.frame_89)
+        self.valve_list_combo.setObjectName(u"valve_list_combo")
+
+        self.horizontalLayout_47.addWidget(self.valve_list_combo)
+
+        self.label_21 = QLabel(self.frame_89)
+        self.label_21.setObjectName(u"label_21")
+        sizePolicy7.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
+        self.label_21.setSizePolicy(sizePolicy7)
+        self.label_21.setMaximumSize(QSize(20, 16777215))
+
+        self.horizontalLayout_47.addWidget(self.label_21)
+
+        self.cb_valve_pos = QComboBox(self.frame_89)
+        self.cb_valve_pos.setObjectName(u"cb_valve_pos")
+        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        sizePolicy8.setHorizontalStretch(0)
+        sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.cb_valve_pos.sizePolicy().hasHeightForWidth())
+        self.cb_valve_pos.setSizePolicy(sizePolicy8)
+        self.cb_valve_pos.setMaximumSize(QSize(150, 16777215))
+
+        self.horizontalLayout_47.addWidget(self.cb_valve_pos)
+
+
+        self.verticalLayout_8.addWidget(self.frame_89)
+
+        self.line_8 = QFrame(self.frame_81)
+        self.line_8.setObjectName(u"line_8")
+        self.line_8.setFrameShape(QFrame.Shape.HLine)
+        self.line_8.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_8)
+
+        self.frame_86 = QFrame(self.frame_81)
+        self.frame_86.setObjectName(u"frame_86")
+        self.frame_86.setFrameShape(QFrame.NoFrame)
+        self.frame_86.setFrameShadow(QFrame.Raised)
+        self.frame_86.setLineWidth(0)
+        self.horizontalLayout_44 = QHBoxLayout(self.frame_86)
+        self.horizontalLayout_44.setSpacing(4)
+        self.horizontalLayout_44.setObjectName(u"horizontalLayout_44")
+        self.horizontalLayout_44.setContentsMargins(0, 0, 0, 0)
+        self.add_degasser_btn = QPushButton(self.frame_86)
+        self.add_degasser_btn.setObjectName(u"add_degasser_btn")
+        sizePolicy5.setHeightForWidth(self.add_degasser_btn.sizePolicy().hasHeightForWidth())
+        self.add_degasser_btn.setSizePolicy(sizePolicy5)
+        self.add_degasser_btn.setMinimumSize(QSize(22, 30))
+        self.add_degasser_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_44.addWidget(self.add_degasser_btn)
+
+        self.label_22 = QLabel(self.frame_86)
+        self.label_22.setObjectName(u"label_22")
+        self.label_22.setMaximumSize(QSize(20, 16777215))
+
+        self.horizontalLayout_44.addWidget(self.label_22)
+
+        self.vacuum_list_combo = QComboBox(self.frame_86)
+        self.vacuum_list_combo.setObjectName(u"vacuum_list_combo")
+        self.vacuum_list_combo.setMaximumSize(QSize(300, 16777215))
+
+        self.horizontalLayout_44.addWidget(self.vacuum_list_combo)
+
+        self.label_26 = QLabel(self.frame_86)
+        self.label_26.setObjectName(u"label_26")
+        self.label_26.setMaximumSize(QSize(20, 16777215))
+
+        self.horizontalLayout_44.addWidget(self.label_26)
+
+        self.vac_level_le = QLineEdit(self.frame_86)
+        self.vac_level_le.setObjectName(u"vac_level_le")
+        self.vac_level_le.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_44.addWidget(self.vac_level_le)
+
+        self.label_27 = QLabel(self.frame_86)
+        self.label_27.setObjectName(u"label_27")
+
+        self.horizontalLayout_44.addWidget(self.label_27)
+
+
+        self.verticalLayout_8.addWidget(self.frame_86)
+
+        self.line_9 = QFrame(self.frame_81)
+        self.line_9.setObjectName(u"line_9")
+        self.line_9.setFrameShape(QFrame.Shape.HLine)
+        self.line_9.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_9)
+
+        self.frame_87 = QFrame(self.frame_81)
+        self.frame_87.setObjectName(u"frame_87")
+        self.frame_87.setFrameShape(QFrame.NoFrame)
+        self.frame_87.setFrameShadow(QFrame.Sunken)
+        self.frame_87.setLineWidth(0)
+        self.horizontalLayout_45 = QHBoxLayout(self.frame_87)
+        self.horizontalLayout_45.setSpacing(6)
+        self.horizontalLayout_45.setObjectName(u"horizontalLayout_45")
+        self.horizontalLayout_45.setContentsMargins(0, 0, 0, 0)
+        self.add_wait_btn = QPushButton(self.frame_87)
+        self.add_wait_btn.setObjectName(u"add_wait_btn")
+        self.add_wait_btn.setMinimumSize(QSize(22, 30))
+        self.add_wait_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_45.addWidget(self.add_wait_btn)
+
+        self.label_79 = QLabel(self.frame_87)
+        self.label_79.setObjectName(u"label_79")
+        self.label_79.setMaximumSize(QSize(75, 16777215))
+        self.label_79.setAlignment(Qt.AlignCenter)
+
+        self.horizontalLayout_45.addWidget(self.label_79)
+
+        self.wait_time_input = QLineEdit(self.frame_87)
+        self.wait_time_input.setObjectName(u"wait_time_input")
+        self.wait_time_input.setMaximumSize(QSize(100, 16777215))
+
+        self.horizontalLayout_45.addWidget(self.wait_time_input)
+
+        self.label_80 = QLabel(self.frame_87)
+        self.label_80.setObjectName(u"label_80")
+
+        self.horizontalLayout_45.addWidget(self.label_80)
+
+
+        self.verticalLayout_8.addWidget(self.frame_87)
+
+        self.line_3 = QFrame(self.frame_81)
+        self.line_3.setObjectName(u"line_3")
+        self.line_3.setFrameShape(QFrame.Shape.HLine)
+        self.line_3.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_3)
+
+        self.frame_88 = QFrame(self.frame_81)
+        self.frame_88.setObjectName(u"frame_88")
+        self.frame_88.setFrameShape(QFrame.NoFrame)
+        self.frame_88.setFrameShadow(QFrame.Sunken)
+        self.frame_88.setLineWidth(0)
+        self.horizontalLayout_46 = QHBoxLayout(self.frame_88)
+        self.horizontalLayout_46.setSpacing(10)
+        self.horizontalLayout_46.setObjectName(u"horizontalLayout_46")
+        self.horizontalLayout_46.setContentsMargins(0, 0, 0, 0)
+        self.add_logging_btn = QPushButton(self.frame_88)
+        self.add_logging_btn.setObjectName(u"add_logging_btn")
+        self.add_logging_btn.setMinimumSize(QSize(22, 30))
+        self.add_logging_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_46.addWidget(self.add_logging_btn)
+
+        self.logging_combo = QComboBox(self.frame_88)
+        self.logging_combo.setObjectName(u"logging_combo")
+
+        self.horizontalLayout_46.addWidget(self.logging_combo)
+
+
+        self.verticalLayout_8.addWidget(self.frame_88)
+
+        self.line_4 = QFrame(self.frame_81)
+        self.line_4.setObjectName(u"line_4")
+        self.line_4.setFrameShape(QFrame.Shape.HLine)
+        self.line_4.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_4)
+
+        self.frame_90 = QFrame(self.frame_81)
+        self.frame_90.setObjectName(u"frame_90")
+        self.frame_90.setFrameShape(QFrame.NoFrame)
+        self.frame_90.setFrameShadow(QFrame.Sunken)
+        self.frame_90.setLineWidth(0)
+        self.horizontalLayout_50 = QHBoxLayout(self.frame_90)
+        self.horizontalLayout_50.setSpacing(10)
+        self.horizontalLayout_50.setObjectName(u"horizontalLayout_50")
+        self.horizontalLayout_50.setContentsMargins(0, 0, 0, 0)
+        self.add_uv_btn = QPushButton(self.frame_90)
+        self.add_uv_btn.setObjectName(u"add_uv_btn")
+        self.add_uv_btn.setMinimumSize(QSize(22, 30))
+        self.add_uv_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_50.addWidget(self.add_uv_btn)
+
+        self.uv_action_cb = QComboBox(self.frame_90)
+        self.uv_action_cb.setObjectName(u"uv_action_cb")
+
+        self.horizontalLayout_50.addWidget(self.uv_action_cb)
+
+        self.uv_cb = QComboBox(self.frame_90)
+        self.uv_cb.setObjectName(u"uv_cb")
+
+        self.horizontalLayout_50.addWidget(self.uv_cb)
+
+
+        self.verticalLayout_8.addWidget(self.frame_90)
+
+        self.line_5 = QFrame(self.frame_81)
+        self.line_5.setObjectName(u"line_5")
+        self.line_5.setFrameShape(QFrame.Shape.HLine)
+        self.line_5.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_8.addWidget(self.line_5)
+
+
+        self.verticalLayout_16.addWidget(self.frame_81)
+
+        self.frame_33 = QFrame(self.frame_80)
+        self.frame_33.setObjectName(u"frame_33")
+        self.frame_33.setFrameShape(QFrame.NoFrame)
+        self.frame_33.setFrameShadow(QFrame.Raised)
+        self.frame_33.setLineWidth(0)
+        self.horizontalLayout = QHBoxLayout(self.frame_33)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.horizontalLayout.setContentsMargins(-1, 4, -1, 5)
+        self.horizontalSpacer = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout.addItem(self.horizontalSpacer)
+
+        self.add_high_method_btn = QPushButton(self.frame_33)
+        self.add_high_method_btn.setObjectName(u"add_high_method_btn")
+        self.add_high_method_btn.setMinimumSize(QSize(22, 35))
+        self.add_high_method_btn.setMaximumSize(QSize(150, 50))
+
+        self.horizontalLayout.addWidget(self.add_high_method_btn)
+
+
+        self.verticalLayout_16.addWidget(self.frame_33)
+
+        self.add_to_method_lw = QListWidget(self.frame_80)
+        self.add_to_method_lw.setObjectName(u"add_to_method_lw")
+        self.add_to_method_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.add_to_method_lw.setProperty(u"showDropIndicator", False)
+        self.add_to_method_lw.setDefaultDropAction(Qt.IgnoreAction)
+
+        self.verticalLayout_16.addWidget(self.add_to_method_lw)
+
+
+        self.horizontalLayout_40.addWidget(self.frame_80)
+
+        self.frame_76 = QFrame(self.frame_71)
+        self.frame_76.setObjectName(u"frame_76")
+        sizePolicy1.setHeightForWidth(self.frame_76.sizePolicy().hasHeightForWidth())
+        self.frame_76.setSizePolicy(sizePolicy1)
+        self.frame_76.setFrameShape(QFrame.NoFrame)
+        self.frame_76.setFrameShadow(QFrame.Raised)
+        self.frame_76.setLineWidth(0)
+        self.verticalLayout_47 = QVBoxLayout(self.frame_76)
+        self.verticalLayout_47.setSpacing(10)
+        self.verticalLayout_47.setObjectName(u"verticalLayout_47")
+        self.verticalLayout_47.setContentsMargins(0, 6, 0, 6)
+        self.frame_77 = QFrame(self.frame_76)
+        self.frame_77.setObjectName(u"frame_77")
+        self.frame_77.setFrameShape(QFrame.NoFrame)
+        self.frame_77.setFrameShadow(QFrame.Sunken)
+        self.frame_77.setLineWidth(0)
+        self.horizontalLayout_38 = QHBoxLayout(self.frame_77)
+        self.horizontalLayout_38.setSpacing(10)
+        self.horizontalLayout_38.setObjectName(u"horizontalLayout_38")
+        self.horizontalLayout_38.setContentsMargins(0, 5, 5, 5)
+        self.save_current_method_btn = QPushButton(self.frame_77)
+        self.save_current_method_btn.setObjectName(u"save_current_method_btn")
+        self.save_current_method_btn.setMinimumSize(QSize(22, 30))
+        self.save_current_method_btn.setMaximumSize(QSize(10000, 50))
+
+        self.horizontalLayout_38.addWidget(self.save_current_method_btn)
+
+        self.save_method_btn = QPushButton(self.frame_77)
+        self.save_method_btn.setObjectName(u"save_method_btn")
+        self.save_method_btn.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_38.addWidget(self.save_method_btn)
+
+        self.del_step_btn = QPushButton(self.frame_77)
+        self.del_step_btn.setObjectName(u"del_step_btn")
+        self.del_step_btn.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_38.addWidget(self.del_step_btn)
+
+
+        self.verticalLayout_47.addWidget(self.frame_77)
+
+        self.method_step_Lw = QListWidget(self.frame_76)
+        self.method_step_Lw.setObjectName(u"method_step_Lw")
+        self.method_step_Lw.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.method_step_Lw.setDragEnabled(True)
+        self.method_step_Lw.setDragDropMode(QAbstractItemView.InternalMove)
+        self.method_step_Lw.setSelectionMode(QAbstractItemView.ExtendedSelection)
+
+        self.verticalLayout_47.addWidget(self.method_step_Lw)
+
+        self.frame_29 = QFrame(self.frame_76)
+        self.frame_29.setObjectName(u"frame_29")
+        self.frame_29.setFrameShape(QFrame.StyledPanel)
+        self.frame_29.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_48 = QHBoxLayout(self.frame_29)
+        self.horizontalLayout_48.setObjectName(u"horizontalLayout_48")
+        self.horizontalLayout_48.setContentsMargins(0, 0, 0, 0)
+        self.run_btn = QPushButton(self.frame_29)
+        self.run_btn.setObjectName(u"run_btn")
+        sizePolicy8.setHeightForWidth(self.run_btn.sizePolicy().hasHeightForWidth())
+        self.run_btn.setSizePolicy(sizePolicy8)
+        self.run_btn.setMinimumSize(QSize(22, 30))
+
+        self.horizontalLayout_48.addWidget(self.run_btn)
+
+        self.stop_btn = QPushButton(self.frame_29)
+        self.stop_btn.setObjectName(u"stop_btn")
+        sizePolicy8.setHeightForWidth(self.stop_btn.sizePolicy().hasHeightForWidth())
+        self.stop_btn.setSizePolicy(sizePolicy8)
+        self.stop_btn.setMinimumSize(QSize(22, 30))
+
+        self.horizontalLayout_48.addWidget(self.stop_btn)
+
+
+        self.verticalLayout_47.addWidget(self.frame_29)
+
+
+        self.horizontalLayout_40.addWidget(self.frame_76)
+
+        self.frame_15 = QFrame(self.frame_71)
+        self.frame_15.setObjectName(u"frame_15")
+        sizePolicy3.setHeightForWidth(self.frame_15.sizePolicy().hasHeightForWidth())
+        self.frame_15.setSizePolicy(sizePolicy3)
+        self.frame_15.setMaximumSize(QSize(400, 16777215))
+        self.frame_15.setFrameShape(QFrame.NoFrame)
+        self.frame_15.setFrameShadow(QFrame.Raised)
+        self.frame_15.setLineWidth(0)
+        self.verticalLayout_17 = QVBoxLayout(self.frame_15)
+        self.verticalLayout_17.setObjectName(u"verticalLayout_17")
+        self.verticalLayout_17.setContentsMargins(2, -1, 2, -1)
+        self.frame_94 = QFrame(self.frame_15)
+        self.frame_94.setObjectName(u"frame_94")
+        self.frame_94.setFrameShape(QFrame.NoFrame)
+        self.frame_94.setFrameShadow(QFrame.Raised)
+        self.frame_94.setLineWidth(0)
+        self.verticalLayout_54 = QVBoxLayout(self.frame_94)
+        self.verticalLayout_54.setSpacing(10)
+        self.verticalLayout_54.setObjectName(u"verticalLayout_54")
+        self.verticalLayout_54.setContentsMargins(0, 0, 0, 0)
+        self.label_85 = QLabel(self.frame_94)
+        self.label_85.setObjectName(u"label_85")
+        self.label_85.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_54.addWidget(self.label_85)
+
+        self.avail_method_lw = QListWidget(self.frame_94)
+        self.avail_method_lw.setObjectName(u"avail_method_lw")
+        self.avail_method_lw.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+        self.avail_method_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.avail_method_lw.setProperty(u"showDropIndicator", False)
+        self.avail_method_lw.setDragEnabled(False)
+        self.avail_method_lw.setDragDropOverwriteMode(False)
+        self.avail_method_lw.setDragDropMode(QAbstractItemView.DragOnly)
+        self.avail_method_lw.setDefaultDropAction(Qt.IgnoreAction)
+        self.avail_method_lw.setMovement(QListView.Free)
+        self.avail_method_lw.setSortingEnabled(True)
+
+        self.verticalLayout_54.addWidget(self.avail_method_lw)
+
+        self.delete_method_btn = QPushButton(self.frame_94)
+        self.delete_method_btn.setObjectName(u"delete_method_btn")
+        self.delete_method_btn.setMinimumSize(QSize(22, 50))
+        self.delete_method_btn.setMaximumSize(QSize(15000, 16777215))
+
+        self.verticalLayout_54.addWidget(self.delete_method_btn)
+
+
+        self.verticalLayout_17.addWidget(self.frame_94)
+
+
+        self.horizontalLayout_40.addWidget(self.frame_15)
+
+
+        self.horizontalLayout_36.addWidget(self.frame_71)
+
+        self.tabWidget.addTab(self.Method_dev_tab, "")
+        self.run_seq_tab = QWidget()
+        self.run_seq_tab.setObjectName(u"run_seq_tab")
+        self.verticalLayout_14 = QVBoxLayout(self.run_seq_tab)
+        self.verticalLayout_14.setSpacing(0)
+        self.verticalLayout_14.setObjectName(u"verticalLayout_14")
+        self.verticalLayout_14.setContentsMargins(0, 0, 0, 0)
+        self.frame_10 = QFrame(self.run_seq_tab)
+        self.frame_10.setObjectName(u"frame_10")
+        self.frame_10.setFrameShape(QFrame.StyledPanel)
+        self.frame_10.setFrameShadow(QFrame.Raised)
+        self.frame_10.setLineWidth(0)
+        self.horizontalLayout_11 = QHBoxLayout(self.frame_10)
+        self.horizontalLayout_11.setObjectName(u"horizontalLayout_11")
+        self.frame_75 = QFrame(self.frame_10)
+        self.frame_75.setObjectName(u"frame_75")
+        self.frame_75.setMinimumSize(QSize(200, 0))
+        self.frame_75.setMaximumSize(QSize(250, 25000))
+        self.frame_75.setFrameShape(QFrame.NoFrame)
+        self.frame_75.setFrameShadow(QFrame.Raised)
+        self.frame_75.setLineWidth(0)
+        self.verticalLayout_52 = QVBoxLayout(self.frame_75)
+        self.verticalLayout_52.setSpacing(0)
+        self.verticalLayout_52.setObjectName(u"verticalLayout_52")
+        self.verticalLayout_52.setContentsMargins(0, 0, 0, 0)
+        self.frame_74 = QFrame(self.frame_75)
+        self.frame_74.setObjectName(u"frame_74")
+        self.frame_74.setFrameShape(QFrame.NoFrame)
+        self.frame_74.setFrameShadow(QFrame.Raised)
+        self.frame_74.setLineWidth(0)
+        self.verticalLayout_48 = QVBoxLayout(self.frame_74)
+        self.verticalLayout_48.setSpacing(10)
+        self.verticalLayout_48.setObjectName(u"verticalLayout_48")
+        self.verticalLayout_48.setContentsMargins(0, 0, 0, 0)
+        self.label_74 = QLabel(self.frame_74)
+        self.label_74.setObjectName(u"label_74")
+        self.label_74.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_48.addWidget(self.label_74)
+
+        self.avail_method_lw_4 = QListWidget(self.frame_74)
+        self.avail_method_lw_4.setObjectName(u"avail_method_lw_4")
+        self.avail_method_lw_4.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+        self.avail_method_lw_4.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.avail_method_lw_4.setProperty(u"showDropIndicator", False)
+        self.avail_method_lw_4.setDragEnabled(False)
+        self.avail_method_lw_4.setDragDropOverwriteMode(False)
+        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.DragOnly)
+        self.avail_method_lw_4.setDefaultDropAction(Qt.IgnoreAction)
+        self.avail_method_lw_4.setMovement(QListView.Free)
+        self.avail_method_lw_4.setSortingEnabled(True)
+
+        self.verticalLayout_48.addWidget(self.avail_method_lw_4)
+
+
+        self.verticalLayout_52.addWidget(self.frame_74)
+
+        self.frame_79 = QFrame(self.frame_75)
+        self.frame_79.setObjectName(u"frame_79")
+        self.frame_79.setMinimumSize(QSize(0, 50))
+        self.frame_79.setMaximumSize(QSize(4000, 50))
+        self.frame_79.setFrameShape(QFrame.NoFrame)
+        self.frame_79.setFrameShadow(QFrame.Raised)
+        self.frame_79.setLineWidth(0)
+        self.horizontalLayout_37 = QHBoxLayout(self.frame_79)
+        self.horizontalLayout_37.setObjectName(u"horizontalLayout_37")
+        self.horizontalLayout_37.setContentsMargins(0, 0, 0, 0)
+
+        self.verticalLayout_52.addWidget(self.frame_79)
+
+        self.frame_73 = QFrame(self.frame_75)
+        self.frame_73.setObjectName(u"frame_73")
+        self.frame_73.setMaximumSize(QSize(16777215, 175))
+        self.frame_73.setFrameShape(QFrame.NoFrame)
+        self.frame_73.setFrameShadow(QFrame.Raised)
+        self.frame_73.setLineWidth(0)
+        self.verticalLayout_46 = QVBoxLayout(self.frame_73)
+        self.verticalLayout_46.setSpacing(10)
+        self.verticalLayout_46.setObjectName(u"verticalLayout_46")
+        self.verticalLayout_46.setContentsMargins(0, 0, 0, 0)
+
+        self.verticalLayout_52.addWidget(self.frame_73)
+
+
+        self.horizontalLayout_11.addWidget(self.frame_75)
+
+        self.frame_16 = QFrame(self.frame_10)
+        self.frame_16.setObjectName(u"frame_16")
+        self.frame_16.setFrameShape(QFrame.NoFrame)
+        self.frame_16.setFrameShadow(QFrame.Raised)
+        self.frame_16.setLineWidth(0)
+        self.verticalLayout_23 = QVBoxLayout(self.frame_16)
+        self.verticalLayout_23.setSpacing(3)
+        self.verticalLayout_23.setObjectName(u"verticalLayout_23")
+        self.verticalLayout_23.setContentsMargins(0, -1, 0, 0)
+        self.frame_17 = QFrame(self.frame_16)
+        self.frame_17.setObjectName(u"frame_17")
+        self.frame_17.setFrameShape(QFrame.NoFrame)
+        self.frame_17.setFrameShadow(QFrame.Raised)
+        self.frame_17.setLineWidth(0)
+        self.verticalLayout_66 = QVBoxLayout(self.frame_17)
+        self.verticalLayout_66.setSpacing(3)
+        self.verticalLayout_66.setObjectName(u"verticalLayout_66")
+        self.verticalLayout_66.setContentsMargins(-1, 4, -1, -1)
+        self.frame_12 = QFrame(self.frame_17)
+        self.frame_12.setObjectName(u"frame_12")
+        self.frame_12.setMinimumSize(QSize(0, 30))
+        self.frame_12.setMaximumSize(QSize(16777215, 7000))
+        self.frame_12.setFrameShape(QFrame.NoFrame)
+        self.frame_12.setFrameShadow(QFrame.Raised)
+        self.frame_12.setLineWidth(0)
+        self.horizontalLayout_12 = QHBoxLayout(self.frame_12)
+        self.horizontalLayout_12.setObjectName(u"horizontalLayout_12")
+        self.label_7 = QLabel(self.frame_12)
+        self.label_7.setObjectName(u"label_7")
+
+        self.horizontalLayout_12.addWidget(self.label_7)
+
+        self.live_plot_chb = QCheckBox(self.frame_12)
+        self.live_plot_chb.setObjectName(u"live_plot_chb")
+        self.live_plot_chb.setMaximumSize(QSize(125, 16777215))
+        self.live_plot_chb.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_12.addWidget(self.live_plot_chb)
+
+
+        self.verticalLayout_66.addWidget(self.frame_12)
+
+        self.method_step_Lw_2 = QListWidget(self.frame_17)
+        self.method_step_Lw_2.setObjectName(u"method_step_Lw_2")
+        self.method_step_Lw_2.setMinimumSize(QSize(0, 300))
+        self.method_step_Lw_2.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.method_step_Lw_2.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.method_step_Lw_2.setProperty(u"showDropIndicator", False)
+        self.method_step_Lw_2.setDragEnabled(False)
+        self.method_step_Lw_2.setDragDropMode(QAbstractItemView.NoDragDrop)
+        self.method_step_Lw_2.setDefaultDropAction(Qt.IgnoreAction)
+        self.method_step_Lw_2.setSelectionMode(QAbstractItemView.SingleSelection)
+
+        self.verticalLayout_66.addWidget(self.method_step_Lw_2)
+
+        self.frame_19 = QFrame(self.frame_17)
+        self.frame_19.setObjectName(u"frame_19")
+        self.frame_19.setMinimumSize(QSize(0, 25))
+        self.frame_19.setMaximumSize(QSize(16777215, 60))
+        self.frame_19.setFrameShape(QFrame.Box)
+        self.frame_19.setFrameShadow(QFrame.Raised)
+        self.frame_19.setLineWidth(0)
+        self.horizontalLayout_13 = QHBoxLayout(self.frame_19)
+        self.horizontalLayout_13.setSpacing(0)
+        self.horizontalLayout_13.setObjectName(u"horizontalLayout_13")
+        self.horizontalLayout_13.setContentsMargins(0, 0, 0, 0)
+        self.frame_18 = QFrame(self.frame_19)
+        self.frame_18.setObjectName(u"frame_18")
+        self.frame_18.setMaximumSize(QSize(16777215, 20))
+        self.frame_18.setFrameShape(QFrame.NoFrame)
+        self.frame_18.setFrameShadow(QFrame.Raised)
+        self.frame_18.setLineWidth(0)
+        self.horizontalLayout_7 = QHBoxLayout(self.frame_18)
+        self.horizontalLayout_7.setSpacing(3)
+        self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
+        self.horizontalLayout_7.setContentsMargins(5, 0, 5, 0)
+        self.label_23 = QLabel(self.frame_18)
+        self.label_23.setObjectName(u"label_23")
+        self.label_23.setMaximumSize(QSize(125, 16777215))
+
+        self.horizontalLayout_7.addWidget(self.label_23)
+
+        self.label_25 = QLabel(self.frame_18)
+        self.label_25.setObjectName(u"label_25")
+        sizePolicy7.setHeightForWidth(self.label_25.sizePolicy().hasHeightForWidth())
+        self.label_25.setSizePolicy(sizePolicy7)
+        self.label_25.setMaximumSize(QSize(80, 16777215))
+
+        self.horizontalLayout_7.addWidget(self.label_25)
+
+        self.lineEdit = QLineEdit(self.frame_18)
+        self.lineEdit.setObjectName(u"lineEdit")
+        sizePolicy.setHeightForWidth(self.lineEdit.sizePolicy().hasHeightForWidth())
+        self.lineEdit.setSizePolicy(sizePolicy)
+        self.lineEdit.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_7.addWidget(self.lineEdit)
+
+        self.label_24 = QLabel(self.frame_18)
+        self.label_24.setObjectName(u"label_24")
+        sizePolicy1.setHeightForWidth(self.label_24.sizePolicy().hasHeightForWidth())
+        self.label_24.setSizePolicy(sizePolicy1)
+        self.label_24.setMaximumSize(QSize(1000, 16777215))
+        self.label_24.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_7.addWidget(self.label_24)
+
+
+        self.horizontalLayout_13.addWidget(self.frame_18)
+
+
+        self.verticalLayout_66.addWidget(self.frame_19)
+
+        self.run_method_btn = QPushButton(self.frame_17)
+        self.run_method_btn.setObjectName(u"run_method_btn")
+        self.run_method_btn.setMinimumSize(QSize(22, 35))
+        self.run_method_btn.setMaximumSize(QSize(16777215, 35))
+
+        self.verticalLayout_66.addWidget(self.run_method_btn)
+
+        self.line_18 = QFrame(self.frame_17)
+        self.line_18.setObjectName(u"line_18")
+        self.line_18.setFrameShape(QFrame.Shape.HLine)
+        self.line_18.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_66.addWidget(self.line_18)
+
+
+        self.verticalLayout_23.addWidget(self.frame_17)
+
+        self.frame_100 = QFrame(self.frame_16)
+        self.frame_100.setObjectName(u"frame_100")
+        self.frame_100.setFrameShape(QFrame.StyledPanel)
+        self.frame_100.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_61 = QHBoxLayout(self.frame_100)
+        self.horizontalLayout_61.setSpacing(0)
+        self.horizontalLayout_61.setObjectName(u"horizontalLayout_61")
+        self.horizontalLayout_61.setContentsMargins(0, 0, 0, 0)
+        self.s1_frame = QFrame(self.frame_100)
+        self.s1_frame.setObjectName(u"s1_frame")
+        self.s1_frame.setFrameShape(QFrame.StyledPanel)
+        self.s1_frame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_62 = QVBoxLayout(self.s1_frame)
+        self.verticalLayout_62.setSpacing(0)
+        self.verticalLayout_62.setObjectName(u"verticalLayout_62")
+        self.verticalLayout_62.setContentsMargins(0, 0, 0, 0)
+        self.s1_lbl = QLabel(self.s1_frame)
+        self.s1_lbl.setObjectName(u"s1_lbl")
+        sizePolicy2.setHeightForWidth(self.s1_lbl.sizePolicy().hasHeightForWidth())
+        self.s1_lbl.setSizePolicy(sizePolicy2)
+        self.s1_lbl.setMaximumSize(QSize(16777215, 40))
+        self.s1_lbl.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+        self.s1_lbl.setAlignment(Qt.AlignCenter)
+
+        self.verticalLayout_62.addWidget(self.s1_lbl)
+
+        self.frame_105 = QFrame(self.s1_frame)
+        self.frame_105.setObjectName(u"frame_105")
+        self.frame_105.setFrameShape(QFrame.StyledPanel)
+        self.frame_105.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_62 = QHBoxLayout(self.frame_105)
+        self.horizontalLayout_62.setObjectName(u"horizontalLayout_62")
+        self.horizontalLayout_62.setContentsMargins(9, 0, 9, 0)
+        self.add_to_sequence_btn = QPushButton(self.frame_105)
+        self.add_to_sequence_btn.setObjectName(u"add_to_sequence_btn")
+        self.add_to_sequence_btn.setMinimumSize(QSize(22, 30))
+        icon = QIcon()
+        icon.addFile(u":/icons/down-arrow.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.add_to_sequence_btn.setIcon(icon)
+
+        self.horizontalLayout_62.addWidget(self.add_to_sequence_btn)
+
+        self.del_from_sequence_btn = QPushButton(self.frame_105)
+        self.del_from_sequence_btn.setObjectName(u"del_from_sequence_btn")
+        self.del_from_sequence_btn.setMinimumSize(QSize(22, 30))
+        icon1 = QIcon()
+        icon1.addFile(u":/icons/up-arrows.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.del_from_sequence_btn.setIcon(icon1)
+
+        self.horizontalLayout_62.addWidget(self.del_from_sequence_btn)
+
+
+        self.verticalLayout_62.addWidget(self.frame_105)
+
+        self.full_run_lw_1 = QListWidget(self.s1_frame)
+        self.full_run_lw_1.setObjectName(u"full_run_lw_1")
+        sizePolicy1.setHeightForWidth(self.full_run_lw_1.sizePolicy().hasHeightForWidth())
+        self.full_run_lw_1.setSizePolicy(sizePolicy1)
+        self.full_run_lw_1.setMaximumSize(QSize(16777215, 200))
+        self.full_run_lw_1.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+        self.full_run_lw_1.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.full_run_lw_1.setDragEnabled(True)
+        self.full_run_lw_1.setDragDropOverwriteMode(False)
+        self.full_run_lw_1.setDragDropMode(QAbstractItemView.InternalMove)
+        self.full_run_lw_1.setMovement(QListView.Free)
+
+        self.verticalLayout_62.addWidget(self.full_run_lw_1)
+
+        self.frame = QFrame(self.s1_frame)
+        self.frame.setObjectName(u"frame")
+        self.frame.setFrameShape(QFrame.StyledPanel)
+        self.frame.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_16 = QHBoxLayout(self.frame)
+        self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
+        self.stop_run_btn = QPushButton(self.frame)
+        self.stop_run_btn.setObjectName(u"stop_run_btn")
+        sizePolicy8.setHeightForWidth(self.stop_run_btn.sizePolicy().hasHeightForWidth())
+        self.stop_run_btn.setSizePolicy(sizePolicy8)
+        self.stop_run_btn.setMinimumSize(QSize(22, 30))
+
+        self.horizontalLayout_16.addWidget(self.stop_run_btn)
+
+        self.run_sequce_btn = QPushButton(self.frame)
+        self.run_sequce_btn.setObjectName(u"run_sequce_btn")
+        sizePolicy8.setHeightForWidth(self.run_sequce_btn.sizePolicy().hasHeightForWidth())
+        self.run_sequce_btn.setSizePolicy(sizePolicy8)
+        self.run_sequce_btn.setMinimumSize(QSize(22, 30))
+
+        self.horizontalLayout_16.addWidget(self.run_sequce_btn)
+
+        self.run_times = QLineEdit(self.frame)
+        self.run_times.setObjectName(u"run_times")
+        self.run_times.setMaximumSize(QSize(100, 16777215))
+
+        self.horizontalLayout_16.addWidget(self.run_times)
+
+        self.label_12 = QLabel(self.frame)
+        self.label_12.setObjectName(u"label_12")
+
+        self.horizontalLayout_16.addWidget(self.label_12)
+
+
+        self.verticalLayout_62.addWidget(self.frame)
+
+
+        self.horizontalLayout_61.addWidget(self.s1_frame)
+
+
+        self.verticalLayout_23.addWidget(self.frame_100)
+
+
+        self.horizontalLayout_11.addWidget(self.frame_16)
+
+
+        self.verticalLayout_14.addWidget(self.frame_10)
+
+        self.tabWidget.addTab(self.run_seq_tab, "")
+        self.splitter.addWidget(self.tabWidget)
+        self.frame_24 = QFrame(self.splitter)
+        self.frame_24.setObjectName(u"frame_24")
+        self.frame_24.setMinimumSize(QSize(500, 0))
+        self.frame_24.setMaximumSize(QSize(500, 16777215))
+        self.frame_24.setFrameShape(QFrame.StyledPanel)
+        self.frame_24.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_24 = QHBoxLayout(self.frame_24)
+        self.horizontalLayout_24.setSpacing(0)
+        self.horizontalLayout_24.setObjectName(u"horizontalLayout_24")
+        self.horizontalLayout_24.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout_2 = QVBoxLayout()
+        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.system_view = QGraphicsView(self.frame_24)
+        self.system_view.setObjectName(u"system_view")
+        self.system_view.setMinimumSize(QSize(490, 700))
+        self.system_view.setMaximumSize(QSize(490, 750))
+
+        self.verticalLayout_2.addWidget(self.system_view)
+
+        self.frame_25 = QFrame(self.frame_24)
+        self.frame_25.setObjectName(u"frame_25")
+        self.frame_25.setFrameShape(QFrame.StyledPanel)
+        self.frame_25.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_32 = QHBoxLayout(self.frame_25)
+        self.horizontalLayout_32.setSpacing(0)
+        self.horizontalLayout_32.setObjectName(u"horizontalLayout_32")
+        self.horizontalLayout_32.setContentsMargins(0, 0, 0, 0)
+        self.auto_arrange_btn = QPushButton(self.frame_25)
+        self.auto_arrange_btn.setObjectName(u"auto_arrange_btn")
+        self.auto_arrange_btn.setMinimumSize(QSize(22, 50))
+        self.auto_arrange_btn.setMaximumSize(QSize(200, 16777215))
+
+        self.horizontalLayout_32.addWidget(self.auto_arrange_btn)
+
+        self.save_config_icon_btn = QPushButton(self.frame_25)
+        self.save_config_icon_btn.setObjectName(u"save_config_icon_btn")
+        self.save_config_icon_btn.setMinimumSize(QSize(22, 50))
+        self.save_config_icon_btn.setMaximumSize(QSize(200, 16777215))
+
+        self.horizontalLayout_32.addWidget(self.save_config_icon_btn)
+
+
+        self.verticalLayout_2.addWidget(self.frame_25)
+
+
+        self.horizontalLayout_24.addLayout(self.verticalLayout_2)
+
+        self.splitter.addWidget(self.frame_24)
+
+        self.horizontalLayout_2.addWidget(self.splitter)
+
+        MainWindow.setCentralWidget(self.centralwidget)
+        self.statusBar = QStatusBar(MainWindow)
+        self.statusBar.setObjectName(u"statusBar")
+        font3 = QFont()
+        font3.setFamilies([u"Arial"])
+        font3.setPointSize(11)
+        font3.setItalic(True)
+        self.statusBar.setFont(font3)
+        self.statusBar.setStyleSheet(u"\n"
+"background-color:rgb(236, 236, 236);\n"
+"border:1px solid #8f8f91")
+        MainWindow.setStatusBar(self.statusBar)
+
+        self.retranslateUi(MainWindow)
+
+        self.tabWidget.setCurrentIndex(0)
+        self.com_set_cb.setCurrentIndex(-1)
+        self.items_list.setCurrentRow(-1)
+
+
+        QMetaObject.connectSlotsByName(MainWindow)
+    # setupUi
+
+    def retranslateUi(self, MainWindow):
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
+        self.label.setText(QCoreApplication.translate("MainWindow", u"Thank you for choosing IDEX components!\n"
+"\n"
+"You can configurate a system from a blank template and save the configuration file.\n"
+"\n"
+"You can also choose an existing configuration file and modify the file or save as a new file.\n"
+"\n"
+"You can also run system and choose a configuration.", None))
+        self.set_up_system_btn.setText(QCoreApplication.translate("MainWindow", u"Configurate System From Scratch", None))
+        self.change_system_btn.setText(QCoreApplication.translate("MainWindow", u"Configurate System From Existing File", None))
+        self.load_system_btn.setText(QCoreApplication.translate("MainWindow", u"Run System", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.start_tab), QCoreApplication.translate("MainWindow", u"Start", None))
+        self.load_existing_system_btn.setText(QCoreApplication.translate("MainWindow", u"Load Configuration", None))
+        self.save_config_btn.setText(QCoreApplication.translate("MainWindow", u"Save Configuration", None))
+        self.save_as_btn.setText(QCoreApplication.translate("MainWindow", u"Save As...", None))
+        self.json_file_name.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.label_2.setText(QCoreApplication.translate("MainWindow", u"Add a", None))
+        self.add_component.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Valve name:", None))
+        self.label_4.setText(QCoreApplication.translate("MainWindow", u"Total Positions:", None))
+        self.label_8.setText(QCoreApplication.translate("MainWindow", u"Pump name:", None))
+        self.label_13.setText(QCoreApplication.translate("MainWindow", u"Steps: ", None))
+        self.label_9.setText(QCoreApplication.translate("MainWindow", u"Volume(uL):", None))
+        self.label_14.setText(QCoreApplication.translate("MainWindow", u"Degasser name:", None))
+        self.label_29.setText(QCoreApplication.translate("MainWindow", u"PS200 name:", None))
+        self.label_15.setText(QCoreApplication.translate("MainWindow", u"UV detector  name:", None))
+        self.label_18.setText(QCoreApplication.translate("MainWindow", u"COM:", None))
+        self.label_19.setText(QCoreApplication.translate("MainWindow", u"I2C address:", None))
+        self.label_5.setText(QCoreApplication.translate("MainWindow", u"COM port name:", None))
+        self.is_i2c_chk.setText(QCoreApplication.translate("MainWindow", u"is I2c", None))
+        self.label_6.setText(QCoreApplication.translate("MainWindow", u"All Components:", None))
+        self.name_lbl.setText(QCoreApplication.translate("MainWindow", u"Name:", None))
+        self.label_20.setText(QCoreApplication.translate("MainWindow", u"COM:", None))
+        self.label_17.setText(QCoreApplication.translate("MainWindow", u"I2C Address:", None))
+        self.extra_name1_lbl.setText(QCoreApplication.translate("MainWindow", u"Extra 1:", None))
+        self.extra_name2_lbl.setText(QCoreApplication.translate("MainWindow", u"Extra 2:", None))
+        self.modify_i2c_chb.setText(QCoreApplication.translate("MainWindow", u"is I2C", None))
+        self.modify_item_btn.setText(QCoreApplication.translate("MainWindow", u"Modify Selected", None))
+        self.delete_item_btn.setText(QCoreApplication.translate("MainWindow", u"Delete Selected", None))
+        self.find_i2c_btn.setText(QCoreApplication.translate("MainWindow", u"Find I2C addresses", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.Config_tab), QCoreApplication.translate("MainWindow", u"Build System", None))
+        self.label_28.setText(QCoreApplication.translate("MainWindow", u"Loaded Cconfiguration:", None))
+        self.configure_lbl.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.connect_lbl.setText(QCoreApplication.translate("MainWindow", u"Connect Hardware to port:", None))
+        self.get_para_btn.setText(QCoreApplication.translate("MainWindow", u"Reload Config File", None))
+        self.com_refresh_btn.setText(QCoreApplication.translate("MainWindow", u"Refresh Port", None))
+        self.label_10.setText(QCoreApplication.translate("MainWindow", u"main_com_lbl", None))
+        self.label_11.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.label_16.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.connect_btn.setText(QCoreApplication.translate("MainWindow", u"CONNECT", None))
+        self.disconnect_btn.setText(QCoreApplication.translate("MainWindow", u"DISCONNECT", None))
+        self.label_75.setText(QCoreApplication.translate("MainWindow", u"Project Name:", None))
+        self.set_project_name_btn.setText(QCoreApplication.translate("MainWindow", u"Select Project Folder", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.Connect_tab), QCoreApplication.translate("MainWindow", u"Connect", None))
+        self.label_84.setText(QCoreApplication.translate("MainWindow", u"Method Builder:", None))
+#if QT_CONFIG(tooltip)
+        self.add_pump_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add pump operation", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_pump_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_76.setText(QCoreApplication.translate("MainWindow", u"at", None))
+        self.label_77.setText(QCoreApplication.translate("MainWindow", u" uL/min for ", None))
+        self.label_78.setText(QCoreApplication.translate("MainWindow", u" uL", None))
+#if QT_CONFIG(tooltip)
+        self.add_valve_btn.setToolTip(QCoreApplication.translate("MainWindow", u"move sample valve", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_valve_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_81.setText(QCoreApplication.translate("MainWindow", u"Move", None))
+        self.label_21.setText(QCoreApplication.translate("MainWindow", u"to", None))
+#if QT_CONFIG(tooltip)
+        self.add_degasser_btn.setToolTip(QCoreApplication.translate("MainWindow", u"change pinch valve state to put vacuum or pressurized air on degasser", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_degasser_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_22.setText(QCoreApplication.translate("MainWindow", u"Set", None))
+        self.label_26.setText(QCoreApplication.translate("MainWindow", u"at", None))
+        self.label_27.setText(QCoreApplication.translate("MainWindow", u"mmHg", None))
+#if QT_CONFIG(tooltip)
+        self.add_wait_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add wait time", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_wait_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_79.setText(QCoreApplication.translate("MainWindow", u"Wait for", None))
+        self.label_80.setText(QCoreApplication.translate("MainWindow", u"  minutes", None))
+#if QT_CONFIG(tooltip)
+        self.add_logging_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_logging_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+#if QT_CONFIG(tooltip)
+        self.add_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+#if QT_CONFIG(tooltip)
+        self.add_high_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Add highlighted method to method step", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_high_method_btn.setText(QCoreApplication.translate("MainWindow", u"Add Highlighted\n"
+"method >>", None))
+        self.save_current_method_btn.setText(QCoreApplication.translate("MainWindow", u"Save as \n"
+"Current Method", None))
+        self.save_method_btn.setText(QCoreApplication.translate("MainWindow", u"Save as \n"
+"New Method", None))
+#if QT_CONFIG(tooltip)
+        self.del_step_btn.setToolTip(QCoreApplication.translate("MainWindow", u"delete a step in the method", None))
+#endif // QT_CONFIG(tooltip)
+        self.del_step_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
+"Step", None))
+        self.run_btn.setText(QCoreApplication.translate("MainWindow", u"Run", None))
+        self.stop_btn.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
+        self.label_85.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
+        self.delete_method_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
+"Method", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.Method_dev_tab), QCoreApplication.translate("MainWindow", u"Method Dev", None))
+        self.label_74.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
+        self.label_7.setText(QCoreApplication.translate("MainWindow", u"Method Steps:", None))
+        self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
+        self.label_23.setText(QCoreApplication.translate("MainWindow", u"  Save data file to:", None))
+        self.label_25.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.label_24.setText(QCoreApplication.translate("MainWindow", u"-data.csv", None))
+#if QT_CONFIG(tooltip)
+        self.run_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"run the highlighted method", None))
+#endif // QT_CONFIG(tooltip)
+        self.run_method_btn.setText(QCoreApplication.translate("MainWindow", u"Run Method", None))
+        self.s1_lbl.setText(QCoreApplication.translate("MainWindow", u"Build a Sequence", None))
+        self.add_to_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.del_from_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
+        self.stop_run_btn.setText(QCoreApplication.translate("MainWindow", u"Stop Run", None))
+        self.run_sequce_btn.setText(QCoreApplication.translate("MainWindow", u"Run Sequence", None))
+        self.run_times.setText(QCoreApplication.translate("MainWindow", u"1", None))
+        self.label_12.setText(QCoreApplication.translate("MainWindow", u"times", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.run_seq_tab), QCoreApplication.translate("MainWindow", u"Run Method", None))
+        self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
+        self.save_config_icon_btn.setText(QCoreApplication.translate("MainWindow", u"Save", None))
+    # retranslateUi
+

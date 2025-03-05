@@ -1,0 +1,1603 @@
+import logging
+import os
+import time
+from datetime import datetime
+
+import PySide6.QtCore as qtc
+import serial.tools.list_ports as ps
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (
+    QMainWindow,
+    QMessageBox,
+    QGraphicsScene,
+    QFileDialog,
+    QListWidgetItem,
+    QInputDialog,
+    QLineEdit,
+)
+
+from model import SystemPara
+
+from .idex_configurator_ui import Ui_MainWindow
+from .i2c_search import search_i2c
+from .live_plot import plot_data_live
+from shared import idex_item
+
+log = logging.getLogger(__name__)
+
+pump_action = {"Aspirate": 1, "Dispense": 2}
+loggings = {
+    "Start logging data": 1,
+    "End logging data": 2,
+}
+
+
+class Update_UI(QMainWindow, SystemPara):
+    """
+    class include the GUI interface, and the functions to run processes.
+    """
+
+    savedata = qtc.Signal(bool)
+    sequence_generated = qtc.Signal(int, list, list, bool, bool)
+    disconncet_sig = qtc.Signal(bool)
+
+    def __init__(self) -> None:
+        """
+        initiate a GUI and set default configuration
+        """
+        super(Update_UI, self).__init__()
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)
+        self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
+        self.setWindowFlag(qtc.Qt.WindowMaximizeButtonHint, True)
+        self.setWindowIcon(QIcon(self.icon_file_path))
+        self.setWindowTitle("Gas Selectivity Tester")
+        self.ui.tabWidget.setTabVisible(1, False)
+        self.ui.tabWidget.setTabVisible(2, False)
+        self.ui.tabWidget.setTabVisible(3, False)
+        self.ui.tabWidget.setTabVisible(4, False)
+
+        self.draw_scene = QGraphicsScene(self)
+        self.draw_scene.setSceneRect(0, 0, 450, 700)
+        self.ui.system_view.setScene(self.draw_scene)
+        self.show_icon_side()
+        self.set_items: list = [
+            "COM_port",
+            "valve",
+            "liquid_pump",
+            "degasser",
+            "PS200",
+            "UV detector"
+        ]
+        self.com_ports_list = []
+        self.ui.set_item_list_cb.addItems(self.set_items)
+
+        self.ui.set_item_list_cb.currentIndexChanged.connect(self.frame_change)
+        self.ui.set_item_list_cb.setCurrentIndex(1)
+        self.ui.set_item_list_cb.setCurrentIndex(0)
+        self.ui.set_up_system_btn.clicked.connect(self.config_system)
+        self.ui.change_system_btn.clicked.connect(self.open_system)
+        self.ui.load_system_btn.clicked.connect(self.load_system)
+        self.ui.get_para_btn.clicked.connect(self.read_json)
+        self.ui.load_existing_system_btn.clicked.connect(self.open_system)
+        self.ui.save_config_btn.clicked.connect(self.save_configuration)
+        self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
+        self.ui.items_list.currentTextChanged.connect(self.show_item)
+        self.ui.add_component.clicked.connect(self.add_item)
+        self.ui.save_config_icon_btn.clicked.connect(self.save_configuration)
+        self.ui.auto_arrange_btn.clicked.connect(self.auto_arrange_icons)
+
+        self.ui.tabWidget.currentChanged.connect(self.show_icon_side)
+        self.frame_change()
+
+        self.ui.modify_item_btn.clicked.connect(self.modify_item)
+        self.ui.delete_item_btn.clicked.connect(self.delete_item)
+
+        self.ui.add_wait_btn.clicked.connect(self.add_wait_to_list)
+        self.ui.add_pump_btn.clicked.connect(self.add_pump_run_to_list)
+        self.ui.add_logging_btn.clicked.connect(
+            self.add_logging_action_to_list
+        )
+        self.ui.add_valve_btn.clicked.connect(self.add_moving_valve_to_list)
+        self.ui.add_degasser_btn.clicked.connect(self.add_degasser_to_list)
+        self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
+        self.ui.del_step_btn.clicked.connect(self.del_fr_list)
+        self.ui.save_method_btn.clicked.connect(self.save_method)
+        self.ui.avail_method_lw.itemClicked.connect(self.method_step)
+        self.ui.avail_method_lw_4.currentItemChanged.connect(
+            self.run_method_step
+        )
+        self.ui.save_current_method_btn.clicked.connect(
+            self.save_current_method
+        )
+        self.ui.delete_method_btn.clicked.connect(self.delete_method)
+        self.ui.set_project_name_btn.clicked.connect(self.set_folder)
+        self.ui.add_to_sequence_btn.clicked.connect(self.add_to_run_list)
+        self.ui.del_from_sequence_btn.clicked.connect(
+            self.delete_from_full_run
+        )
+        self.ui.find_i2c_btn.clicked.connect(self.open_i2c_window)
+
+        self.ui.pump_combo.addItems(list(pump_action.keys()))
+        self.ui.logging_combo.addItems(list(loggings.keys()))
+
+        self.btn_status_ready()
+        self.live_plot_window = plot_data_live([], [])
+
+        self.ui.connect_btn.setDisabled(False)
+        self.ui.disconnect_btn.setDisabled(True)
+        # self.popup_info.connect(self.show_msg)
+
+        self.ui.statusBar.showMessage("Choose what to do")
+
+    def open_i2c_window(self):
+        self.i2c_window = search_i2c()
+        self.i2c_window.show()
+
+    def btn_status_ready(self) -> None:
+        """
+        Button status setting to enabled
+        """
+        self.ui.frame_10.setEnabled(True)
+        self.ui.lineEdit.setEnabled(True)
+        self.ui.run_method_btn.setEnabled(True)
+        self.ui.run_sequce_btn.setEnabled(True)
+        self.ui.del_step_btn.setEnabled(True)
+        self.ui.frame_71.setEnabled(True)
+        self.ui.stop_btn.setEnabled(False)
+        self.ui.stop_run_btn.setEnabled(False)
+
+    def btn_status_running(self) -> None:
+        """
+        Button status setting to disabled
+        """
+        self.ui.frame_10.setEnabled(False)
+        self.ui.lineEdit.setEnabled(False)
+        self.ui.run_method_btn.setEnabled(False)
+        self.ui.run_sequce_btn.setEnabled(False)
+        self.ui.del_step_btn.setEnabled(False)
+        self.ui.frame_71.setEnabled(False)
+        self.ui.stop_btn.setEnabled(True)
+        self.ui.stop_run_btn.setEnabled(True)
+
+    def frame_change(self):
+        frames = [
+            self.ui.com_fr_2,
+            self.ui.valve_fr,
+            self.ui.pump_fr,
+            self.ui.degasser_fr,
+            self.ui.ps200_fr,
+            self.ui.uv_fr
+        ]
+        num = self.ui.set_item_list_cb.currentIndex()
+        if num == 0:
+            self.ui.com_fr.setVisible(False)
+        else:
+            self.ui.com_fr.setVisible(True)
+            self.update_com_combox()
+        for i, frame in enumerate(frames):
+            if i == num:
+                frame.setVisible(True)
+            else:
+                frame.setVisible(False)
+
+    def update_com_combox(self):
+        self.ui.com_set_cb.clear()
+        self.ui.com_set_cb.addItems(self.com_ports_list)
+        self.ui.com_set_cb.setCurrentIndex(0)
+
+    def show_icon_side(self):
+
+        if self.ui.tabWidget.currentIndex() in [0, 3]:
+            self.ui.frame_24.setHidden(True)
+        else:
+            self.ui.frame_24.setHidden(False)
+
+    def hide_modify_frame(self, bool1, bool2, bool3, bool4, bool5):
+        self.ui.modify_com_fr.setVisible(bool1)
+        self.ui.modify_i2c_fr.setVisible(bool2)
+        self.ui.modify_extra1_fr.setVisible(bool3)
+        self.ui.modify_extra2_fr.setVisible(bool4)
+        self.ui.check_i2c_fr.setVisible(bool5)
+
+    def show_item(self):
+        if not self.ui.items_list.currentItem():
+            self.ui.items_list.setCurrentRow(0)
+        item_name = self.ui.items_list.currentItem().text()
+        self.ui.modify_com_cb.clear()
+        self.ui.modify_com_cb.addItems(self.com_ports_list)
+        self.ui.name_lbl.setText("Name")
+        for item in self.com_ports_list:
+            if item_name == item:
+                self.modify_num = 0
+                self.modify_item_bool = [False, False, False, False, True]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.name_lbl.setText("COM_port")
+                self.ui.modify_name_le.setText(
+                    self.com_ports[item]["COM_port"]
+                )
+                self.ui.modify_i2c_chb.setChecked(
+                    self.com_ports[item]["Is_I2C"]
+                )
+                return
+        for item in self.valve_list:
+            if item_name == item:
+                self.modify_num = 1
+                self.modify_item_bool = [True, True, True, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.valves[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.valves[item]["COM"])
+                self.ui.modify_i2c_le.setText(
+                    str(self.valves[item]["Address"])
+                )
+                self.ui.extra_name1_lbl.setText("Total_pos")
+                self.ui.extra1_le.setText(str(self.valves[item]["Total_pos"]))
+                return
+        for item in self.liquid_pump_list:
+            if item_name == item:
+                self.modify_num = 2
+                self.modify_item_bool = [True, True, True, True, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.liquid_pumps[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(
+                    self.liquid_pumps[item]["COM"]
+                )
+                self.ui.modify_i2c_le.setText(
+                    str(self.liquid_pumps[item]["Address"])
+                )
+                self.ui.extra_name1_lbl.setText("Steps")
+                self.ui.extra1_le.setText(
+                    str(self.liquid_pumps[item]["Steps"])
+                )
+                self.ui.extra_name2_lbl.setText("Volume")
+                self.ui.extra2_le.setText(
+                    str(self.liquid_pumps[item]["Volume"])
+                )
+                return
+        for item in self.degasser_list:
+            if item_name == item:
+                self.modify_num = 3
+                self.modify_item_bool = [True, True, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.degassers[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(
+                    self.degassers[item]["COM"]
+                )
+                self.ui.modify_i2c_le.setText(
+                    str(self.degassers[item]["Address"])
+                )
+                return
+        for item in self.PS200_list:
+            if item_name == item:
+                self.modify_num = 4
+                self.modify_item_bool = [True, True, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.PS200s[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.PS200s[item]["COM"])
+                self.ui.modify_i2c_le.setText(
+                    str(self.PS200s[item]["Address"])
+                )
+                return
+        for item in self.uv_list:
+            if item_name == item:
+                self.modify_num = 5
+                self.modify_item_bool = [True, True, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.uvs[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.uvs[item]["COM"])
+                self.ui.modify_i2c_le.setText(
+                    str(self.uvs[item]["Address"])
+                )
+                return
+
+    def open_file(self, filename):
+        self.draw_scene.clear()
+        self.ui.tabWidget.setTabVisible(1, True)
+        self.ui.tabWidget.setTabVisible(2, False)
+        self.ui.tabWidget.setTabVisible(3, False)
+        self.ui.tabWidget.setTabVisible(4, False)
+        self.ui.tabWidget.setCurrentIndex(1)
+        self.ui.json_file_name.setText(filename.split("/")[-1])
+        self.read_json()
+        self.read_method_json()
+        self.show_all_items()
+        self.set_items_pic()
+
+    def open_system(self):
+        if self.Conn_Flag:
+            self.disconncet_sig.emit(True)
+        self.ui.tabWidget.setCurrentIndex(1)
+        new_folder = QFileDialog.getExistingDirectory(
+            self.ui.load_system_btn,
+            "Open folder",
+            self.system_config_path,
+        )
+        if new_folder:
+            self.config_file_path = os.path.join(new_folder, "config.json")
+            self.method_file_path = os.path.join(new_folder, "methods.json")
+        self.open_file(self.config_file_path)
+
+    def config_system(self) -> None:
+        if self.Conn_Flag:
+            self.disconncet_sig.emit(True)
+        json_list = []
+        for folder_name in os.listdir(self.system_config_path):
+            if os.path.isdir(
+                os.path.join(self.system_config_path, folder_name)
+            ):
+                json_list.append(folder_name)
+        new_folder = QFileDialog.getExistingDirectory(
+            self.ui.set_up_system_btn,
+            "Create a new folder",
+            self.system_config_path,
+        )
+        # json_name = new_folder.split("/")[-1]
+        if new_folder:
+            if new_folder not in json_list:
+                self.config_file_path = os.path.join(new_folder, "config.json")
+                self.method_file_path = os.path.join(
+                    new_folder, "methods.json"
+                )
+                self.RESULTS_PATH = os.path.join(new_folder, "Results")
+                os.makedirs(self.RESULTS_PATH, exist_ok=True)
+                self.blank_json()
+            self.open_file(self.config_file_path)
+
+    def show_all_items(self):
+        self.ui.items_list.clear()
+        self.ui.items_list.addItems(self.com_ports_list)
+        self.ui.items_list.addItems(self.item_list)
+        len = self.ui.items_list.count()
+        self.ui.items_list.setCurrentRow(len - 1)
+        self.ui.items_list.setCurrentRow(0)
+
+    def load_system(self) -> None:
+        """
+        load system configuration
+        """
+        new_folder = QFileDialog.getExistingDirectory(
+            self.ui.load_system_btn,
+            "Open a Configured System Folder",
+            self.system_config_path,
+        )
+        if new_folder:
+            self.config_file_path = os.path.join(new_folder, "config.json")
+            self.method_file_path = os.path.join(new_folder, "methods.json")
+            self.RESULTS_PATH = os.path.join(new_folder, "Results")
+            system_name = self.config_file_path.split("/")[-1].split(".")[0]
+            self.ui.configure_lbl.setText(system_name)
+            self.read_json()
+            self.show_all_items()
+            # self.ui.system_view.clear()
+            self.draw_scene.clear()
+            self.set_items_pic()
+            self.ui.tabWidget.setTabVisible(1, False)
+            self.ui.tabWidget.setTabVisible(2, True)
+            self.ui.tabWidget.setTabVisible(3, True)
+            self.ui.tabWidget.setTabVisible(4, True)
+            self.ui.tabWidget.setCurrentIndex(2)
+            self.get_com_port()
+            self.update_method()
+            self.btn_status_running()
+
+    def set_items_pic(self) -> None:
+        pic = [
+            self.APP_DIR + "//src/view//valve.png",
+            self.APP_DIR + "//src/view//liquid_pump.png",
+            self.APP_DIR + "//src/view//vacuum_pump.png",
+            self.APP_DIR + "//src/view//sensor.png",
+            self.APP_DIR + "//src/view//detector.png",
+        ]
+        self.items = {}
+        for i, item in enumerate(self.all_items):
+            for count, name in enumerate(item.keys()):
+                name_obj = idex_item(
+                    pic[i],
+                    item[name]["Name"],
+                    str(item[name]["Status"]),
+                    self.draw_scene,
+                )
+                name_obj.set_position(
+                    item[name]["Position"][0], item[name]["Position"][1]
+                )
+                self.items[name] = name_obj
+
+    def get_icon_position(self):
+        for i, item in enumerate(self.all_items):
+            for count, name in enumerate(item.keys()):
+                pos = self.items[name].get_position()
+                item[name]["Position"] = [pos[0], pos[1]]
+        self.save_json()
+
+    def auto_arrange_icons(self):
+        for i, item in enumerate(self.items):
+            column, row = divmod(i, 2)
+            self.items[item].set_position(10 + row * 250, 10 + column * 250)
+        self.save_configuration()
+
+    def save_configuration(self):
+        self.get_items_position()
+        self.save_json()
+
+    def save_as_configuration(self):
+        new_json_file = QFileDialog.getSaveFileName(
+            self.ui.set_up_system_btn,
+            "Save Configuration as",
+            self.system_config_path,
+            "JSON (*.json)",
+        )[0]
+        if new_json_file:
+            self.config_file_path = new_json_file
+            self.save_configuration()
+            self.open_file(new_json_file)
+
+    def get_items_position(self):
+        for i, item in enumerate(self.all_items):
+            for name in item.keys():
+                pos = self.items[name].get_position()
+                self.all_items[i][name]["Position"] = [pos[0], pos[1]]
+
+    def add_item(self):
+        chosen_num = self.ui.set_item_list_cb.currentIndex()
+        self.added_item = False
+        num_items = len(self.item_list)
+        column, row = divmod(num_items, 2)
+        try:
+            match chosen_num:
+                case 0:
+                    self.add_com()
+                case 1:
+                    self.add_valve(row, column)
+                case 2:
+                    self.add_liquid_pump(row, column)
+                case 3:
+                    self.add_degasser(row, column)
+                case 4:
+                    self.add_ps200(row, column)
+                case 5:
+                    self.add_uv(row, column)
+            if self.added_item:
+                self.save_json()
+                self.open_file(self.config_file_path)
+        except Exception as e:
+            log.error(e)
+
+    def add_com(self):
+        missing_info = True
+        name = self.ui.com_port_name_le.text()
+        if name:
+            missing_info = False
+        if name in self.com_ports_list:
+            self.show_msg("Name already exist", "Give another name")
+            missing_info = True
+        if self.ui.is_i2c_chk.isChecked():
+            is_i2c = True
+        else:
+            is_i2c = False
+        if not missing_info:
+            self.com_ports[name] = {"COM_port": "COM1", "Is_I2C": is_i2c}
+            self.added_item = True
+        else:
+            self.show_msg("Need a name!", "Please add a name")
+
+    def add_valve(self, row, column):
+        try:
+            name = self.ui.valve_name_le.text()
+            if name:
+                if name in self.valve_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Valve name is missing",
+                    "Please give a name",
+                )
+                return
+            total_pos = self.ui.valve_pos_le.text()
+            i2c_address = self.ui.i2c_address_le.text()
+            if total_pos:
+                if not total_pos.isdigit():
+                    self.show_msg(
+                        "Total Positions should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "Total Positions missing",
+                    "Please input a number",
+                )
+                return
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            self.valves[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Total_pos": int(total_pos),
+                "Status": None,
+                "Position": [10 + row * 250, 10 + column * 250],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_liquid_pump(self, row, column):
+        try:
+            name = self.ui.pump_name_le.text()
+            if name:
+                if name in self.liquid_pump_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Liquid pump name is missing",
+                    "Please give a name",
+                )
+                return
+            steps = self.ui.pump_step_le.text()
+            if steps:
+                if not steps.isdigit():
+                    self.show_msg(
+                        "Steps should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "Steps missing",
+                    "Please input a number",
+                )
+                return
+            volume = self.ui.pump_vol_le.text()
+            if volume:
+                if not volume.isdigit():
+                    self.show_msg(
+                        "Volume should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "Volume missing",
+                    "Please input a number",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+            self.liquid_pumps[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Status": None,
+                "Position": [10 + row * 250, 10 + column * 250],
+                "Volume": int(volume),
+                "Steps": int(steps),
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_degasser(self, row, column):
+        try:
+            name = self.ui.degasser_name_le.text()
+            if name:
+                if name in self.degasser_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Valve name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+
+            self.degassers[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Status": None,
+                "Position": [10 + row * 250, 10 + column * 250],
+                "Level": None,
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_ps200(self, row, column):
+        try:
+            name = self.ui.ps200_name_le.text()
+            if name:
+                if name in self.PS200_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Valve name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+
+            self.PS200s[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Status": None,
+                "Position": [10 + row * 250, 10 + column * 250],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_uv(self, row, column):
+        try:
+            name = self.ui.uv_name_le.text()
+            if name:
+                if name in self.uv_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "UV detector name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            # i2c_address = self.ui.i2c_address_le.text()
+            # if i2c_address:
+            #     if not i2c_address.isdigit():
+            #         self.show_msg(
+            #             "I2C address should be number",
+            #             "Please only input a number",
+            #         )
+            #         return
+            # else:
+            #     self.show_msg(
+            #         "I2C address missing",
+            #         "Please input a number",
+            #     )
+            #     return
+
+            self.PS200s[name] = {
+                "COM": com_port,
+                "Address": None,  # int(i2c_address),
+                "Name": name,
+                "Status": None,
+                "Position": [10 + row * 250, 10 + column * 250],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def modify_item(self):
+        try:
+            row = self.ui.items_list.currentRow()
+            item_name = self.ui.items_list.currentItem().text()
+            paras = {
+                self.ui.name_lbl.text(): self.ui.modify_name_le.text(),
+                "COM": self.ui.modify_com_cb.currentText(),
+                "Address": int(self.ui.modify_i2c_le.text()),
+                self.ui.extra_name1_lbl.text(): self.ui.extra1_le.text(),
+                self.ui.extra_name2_lbl.text(): self.ui.extra2_le.text(),
+                "Is_I2C": self.ui.modify_i2c_chb.isChecked(),
+            }
+            variable = [True, *self.modify_item_bool]
+            all = [self.com_ports, *self.all_items]
+            for name in all[self.modify_num].keys():
+                if item_name == name:
+                    for index, (key, value) in enumerate(paras.items()):
+                        if variable[index]:
+                            if index in [2, 3, 4]:
+                                all[self.modify_num][name][key] = int(value)
+                            else:
+                                all[self.modify_num][name][key] = value
+                new_name = all[self.modify_num][name]["Name"]
+                if new_name != name:
+                    all[self.modify_num][new_name] = all[self.modify_num][name]
+                    del all[self.modify_num][name]
+                break
+            self.save_json()
+            self.open_file(self.config_file_path)
+            item_name = self.ui.items_list.setCurrentRow(row)
+        except Exception as e:
+            log.error(e)
+
+    def delete_item(self):
+        try:
+            row = self.ui.items_list.currentRow()
+            item_name = self.ui.items_list.currentItem().text()
+            all = [self.com_ports, *self.all_items]
+            for name in all[self.modify_num].keys():
+                if item_name == name:
+                    del all[self.modify_num][name]
+                    break
+            self.save_json()
+            self.open_file(self.config_file_path)
+            item_name = self.ui.items_list.setCurrentRow(row - 1)
+        except Exception as e:
+            log.error(e)
+
+    def get_com_port(self) -> None:
+        """
+        Get available COM port and add to drop down list
+        """
+        frames = [
+            self.ui.com_sel_fram,
+            self.ui.com_sel_fram_2,
+            self.ui.com_sel_fram_3,
+        ]
+        self.comboxes = [
+            self.ui.com_cb,
+            self.ui.com_cb_2,
+            self.ui.com_cb_3,
+        ]
+        lables = [
+            self.ui.label_10,
+            self.ui.label_11,
+            self.ui.label_16,
+        ]
+        self.get_com_ports = []
+        ports = ps.comports()
+        for port, desc, hwid in sorted(ports):
+            self.get_com_ports.append(port)
+        for frame in frames:
+            frame.setVisible(False)
+        for i, com_name in enumerate(self.com_ports_list):
+            frames[i].setVisible(True)
+            lables[i].setText(com_name)
+            self.comboxes[i].clear()
+            self.comboxes[i].addItems(self.get_com_ports)
+            if self.com_ports[com_name]["COM_port"] not in self.get_com_ports:
+                self.com_ports[com_name]["COM_port"] = self.get_com_ports[0]
+            self.comboxes[i].setCurrentText(
+                self.com_ports[com_name]["COM_port"]
+            )
+            self.save_json()
+
+    @qtc.Slot(str, str)
+    def show_msg(self, title: str, msg: str) -> None:
+        """
+        Show a message box.
+
+        Parameters
+        ----------
+        title : str
+            title of the message box
+        msg : str
+            message body of the message box
+        """
+        log.error(msg)
+        QMessageBox.information(self, title, msg)
+
+    def add_wait_to_list(self) -> None:
+        """
+        add a wait command to the method step
+        """
+        if self.ui.wait_time_input.text().replace(".", "").isdigit():
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            item.setText(f"Wait for {self.ui.wait_time_input.text()} minutes")
+            self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_logging_action_to_list(self) -> None:
+        """
+        add a logging command to the method step
+        """
+        item = QListWidgetItem()
+        item.setFlags(
+            qtc.Qt.ItemIsSelectable
+            | qtc.Qt.ItemIsEditable
+            | qtc.Qt.ItemIsDragEnabled
+            | qtc.Qt.ItemIsUserCheckable
+            | qtc.Qt.ItemIsEnabled
+        )
+        item.setText(self.ui.logging_combo.currentText())
+        self.ui.method_step_Lw.addItem(item)
+
+    def add_moving_valve_to_list(self) -> None:
+        """
+        add a valve movement command to the method step
+        """
+        item = QListWidgetItem()
+        item.setFlags(
+            qtc.Qt.ItemIsSelectable
+            | qtc.Qt.ItemIsEditable
+            | qtc.Qt.ItemIsDragEnabled
+            | qtc.Qt.ItemIsUserCheckable
+            | qtc.Qt.ItemIsEnabled
+        )
+        item.setText(
+            f"Move {self.ui.valve_list_combo.currentText()} "
+            + f"to {self.ui.cb_valve_pos.currentText()}"
+        )
+        self.ui.method_step_Lw.addItem(item)
+
+    def add_pump_run_to_list(self) -> None:
+        """
+        add a pump command to the method step
+        """
+        if (
+            self.ui.flow_rate_input.text().replace(".", "").isdigit()
+            and self.ui.volume_input.text().replace(".", "").isdigit()
+        ):
+            pump_act = self.ui.pump_combo.currentText()
+            pump_name = self.ui.pump_list_combo.currentText()
+            max_volume = self.liquid_pumps[pump_name]["Volume"]
+            if (
+                float(self.ui.flow_rate_input.text()) > 5000
+                or float(self.ui.volume_input.text()) > max_volume
+            ):
+                QMessageBox.information(
+                    self,
+                    "Number out of range",
+                    "flow rate should be less than 5000uL/min,"
+                    + f"volume should be less than {max_volume}uL",
+                )
+            else:
+                item = QListWidgetItem()
+                item.setText(
+                    f"{pump_act} "
+                    + f"{pump_name} at "
+                    + f"{self.ui.flow_rate_input.text()} uL/min for "
+                    + f"{self.ui.volume_input.text()} uL"
+                )
+                item.setFlags(
+                    qtc.Qt.ItemIsSelectable
+                    | qtc.Qt.ItemIsEditable
+                    | qtc.Qt.ItemIsDragEnabled
+                    | qtc.Qt.ItemIsUserCheckable
+                    | qtc.Qt.ItemIsEnabled
+                )
+                self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_degasser_to_list(self) -> None:
+        """
+        add a wait command to the method step
+        """
+        vac_pump_name = self.ui.vacuum_list_combo.currentText()
+        if self.ui.vac_level_le.text().replace(".", "").isdigit():
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            item.setText(
+                f"Set {vac_pump_name} at {self.ui.vac_level_le.text()} mmHg"
+            )
+            self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_uv_to_list(self) -> None:
+        """
+        add a wait command to the method step
+        """
+        uv_name = self.ui.uv_cb.currentText()
+        uv_action_txt = self.ui.uv_action_cb.currentText()
+        if uv_name and uv_action_txt:
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            item.setText(
+                f"{uv_action_txt} {uv_name}"
+            )
+            self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_method_to_list(self) -> None:
+        """
+        add a method to a sequence run list
+        """
+        highlighted_method = self.ui.add_to_method_lw.currentItem()
+        highlighted_txt = highlighted_method.text()
+        steps = self.list_methods[highlighted_txt]
+        for step in steps:
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+
+            item.setText(f"{step}")
+            self.ui.method_step_Lw.addItem(item)
+
+    def del_fr_list(self) -> None:
+        """
+        delete a method from the sequence list
+        """
+        if self.ui.method_step_Lw.count() > 1:
+            cur_row = self.ui.method_step_Lw.currentRow()
+            self.ui.method_step_Lw.takeItem(cur_row)
+            self.ui.method_step_Lw.setCurrentRow(cur_row)
+        else:
+            self.del_all()
+
+    def del_all(self) -> None:
+        """
+        clear the method list
+        """
+        self.ui.method_step_Lw.clear()
+
+    def save_method(self) -> None:
+        """
+        save the method steps in method.json file
+        """
+        valid_step = True
+        txt_data = []
+        for x in range(self.ui.method_step_Lw.count()):
+            step = self.ui.method_step_Lw.item(x).text()
+            if self.step_check(step, x + 1):
+                txt_data.append(step)
+            else:
+                self.ui.method_step_Lw.setCurrentRow(x)
+                valid_step = False
+                break
+        if valid_step:
+            filename, okPressed = QInputDialog.getText(
+                None, "Method Name", "method name", QLineEdit.Normal, ""
+            )
+
+            if filename:
+                method = {filename: txt_data}
+                self.list_methods.update(method)
+                self.update_method()
+                highlighted_method = (
+                    self.ui.avail_method_lw.findItems(
+                        filename, qtc.Qt.MatchExactly
+                    )
+                )[0]
+                self.ui.avail_method_lw.setCurrentItem(highlighted_method)
+                self.method_step()
+            else:
+                QMessageBox.information(
+                    self,
+                    "System methods",
+                    "System methods.  Please save as another method!",
+                )
+
+    def update_method(self) -> None:
+        """
+        update method list
+        """
+        if not self.running:
+            self.read_method_json()
+            self.ui.avail_method_lw.clear()
+            self.ui.avail_method_lw_4.clear()
+            self.ui.add_to_method_lw.clear()
+
+            for key in sorted(self.list_methods):
+                self.ui.avail_method_lw.addItem(key)
+                self.ui.avail_method_lw_4.addItem(key)
+                self.ui.add_to_method_lw.addItem(key)
+
+    def method_step(self) -> None:
+        """
+        display method steps on GUI
+        """
+        self.ui.method_step_Lw.clear()
+        highlighted_method = self.ui.avail_method_lw.currentItem()
+        highlighted_txt = highlighted_method.text()
+
+        if self.ui.avail_method_lw.count() != len(self.list_methods):
+            self.update_method()
+
+        if highlighted_txt in self.list_methods:
+            highlighted_method = (
+                self.ui.avail_method_lw.findItems(
+                    highlighted_txt, qtc.Qt.MatchExactly
+                )
+            )[0]
+            self.ui.avail_method_lw.setCurrentItem(highlighted_method)
+        else:
+            self.ui.avail_method_lw.setCurrentIndex(-1)
+        highlighted_method = self.ui.avail_method_lw.currentItem().text()
+
+        self.ui.save_current_method_btn.setDisabled(False)
+        self.ui.del_step_btn.setDisabled(False)
+        self.ui.delete_method_btn.setDisabled(False)
+
+        steps = self.list_methods[highlighted_method]
+        for step in steps:
+            item = QListWidgetItem()
+            if step not in [
+                "Clear Sample Line",
+                "Full Dispense Pump",
+                "Home Pump and fully dispensing",
+                "Prime Sample Line",
+                "Start trigger",
+                "Start trigger 1",
+                "Start trigger 2",
+            ]:
+                item.setFlags(
+                    qtc.Qt.ItemIsSelectable
+                    | qtc.Qt.ItemIsEditable
+                    | qtc.Qt.ItemIsDragEnabled
+                    | qtc.Qt.ItemIsUserCheckable
+                    | qtc.Qt.ItemIsEnabled
+                )
+            else:
+                item.setFlags(
+                    qtc.Qt.ItemIsSelectable
+                    | qtc.Qt.ItemIsDragEnabled
+                    # | qtc.Qt.ItemIsUserCheckable
+                    | qtc.Qt.ItemIsEnabled
+                )
+            item.setText(f"{step}")
+            self.ui.method_step_Lw.addItem(item)
+
+    def run_method_step(self) -> None:
+        """
+        add method steps into the method list GUI
+        """
+        self.ui.frame_19.setVisible(False)
+        self.ui.method_step_Lw_2.clear()
+        if self.ui.avail_method_lw_4.currentItem():
+            highlighted_method = self.ui.avail_method_lw_4.currentItem().text()
+            steps = self.list_methods[highlighted_method]
+
+            for step in steps:
+                self.ui.method_step_Lw_2.addItem(step)
+                if "logging" in step and self.ui.frame_19.isHidden():
+                    self.ui.frame_19.setVisible(True)
+
+    def save_current_method(self) -> None:
+        """
+        save steps in to the current highlighted method
+        """
+        valid_step = True
+        row_number = self.ui.avail_method_lw.currentRow()
+        highlighted_method = self.ui.avail_method_lw.currentItem()
+        if highlighted_method:
+            txt_data = []
+            for x in range(self.ui.method_step_Lw.count()):
+                step = self.ui.method_step_Lw.item(x).text()
+                if self.step_check(step, x + 1):
+                    txt_data.append(step)
+                else:
+                    valid_step = False
+                    self.ui.method_step_Lw.setCurrentRow(x)
+                    break
+            if valid_step:
+                method = {highlighted_method.text(): txt_data}
+                self.list_methods.update(method)
+                self.save_method_json()
+                self.update_method()
+                self.ui.avail_method_lw.setCurrentRow(row_number)
+        else:
+            self.save_method()
+
+    def step_check(self, step_line: str, num: int) -> bool:
+        """
+        check the step whether it meets certain format
+
+        Parameters
+        ----------
+        step_line : str
+            the step command
+        num : int
+            step number
+        """
+        words = step_line.split()
+        # port_list = list(self.sampling_valve_ports.keys()) + [
+        #     "current sample",
+        #     "next sample",
+        # ]
+        if step_line.startswith("Aspirate") or step_line.startswith(
+            "Dispense"
+        ):
+            index = words.index("at")
+            pump = " ".join(words[1:index])
+            if pump not in self.liquid_pump_list:
+                self.show_msg("Pump name not found", f"Check step {num}")
+                return False
+            if not words[words.index("uL/min") - 1].isnumeric():
+                self.show_msg(
+                    "Check number", f"Check Flow Rate number in step {num}!"
+                )
+                return False
+            if not words[words.index("uL") - 1].replace(".", "").isnumeric():
+                self.show_msg(
+                    "Check number", f"Check Volume number in step {num}!"
+                )
+                return False
+            return True
+        elif step_line.startswith("Wait"):
+            if not words[words.index("for") + 1].replace(".", "").isdigit():
+                self.show_msg(
+                    "Check number", f"Check wait time number in step {num}!"
+                )
+                return False
+            if words[-1] not in [
+                "minutes",
+                "minute",
+                "min",
+                "mins",
+                "seconds",
+                "sec",
+                "second",
+                "secs",
+            ]:
+                self.show_msg("Check time", f"Check time unit in step {num}!")
+                return False
+            return True
+        elif step_line.startswith("Move"):
+            index = words.index("to")
+            sel_valve_name = " ".join(words[1:index])
+            pos_num = self.valves[sel_valve_name]["Total_pos"] + 1
+            port_list = [f"position{i}" for i in range(1, pos_num)]
+            port = " ".join(words[index + 1:])
+            if port not in port_list:
+                self.show_msg(
+                    "Port Not in list", f"Check step {num}, port not in list"
+                )
+                return False
+            return True
+        elif "logging" in words:
+            on_off = words[words.index("logging") - 1]
+            if on_off in ["Start", "End"]:
+                return True
+            else:
+                self.show_msg("Check logging step", f"Check step {num} text")
+                return False
+        elif step_line.startswith("Set"):
+            index = words.index("at")
+            vac_pump_sel_name = " ".join(words[1:index])
+            if vac_pump_sel_name not in self.degasser_list:
+                self.show_msg("Degasser name not found", f"Check step {num}")
+                return False
+            if not words[words.index("mmHg") - 1].isnumeric():
+                self.show_msg(
+                    "Check number", f"Check Flow Rate number in step {num}!"
+                )
+                return False
+            return True
+        elif step_line.startswith("Turn"):
+            action_word = words[1]
+            uv_sel_name = " ".join(words[2:])
+            if action_word not in ["ON", "OFF"]:
+                self.show_msg("Missing on/off action", f"Check step {num}")
+                return False
+            if uv_sel_name not in self.uv_list:
+                self.show_msg(
+                    "UV detector name not found", f"Check step {num}")
+                return False
+        else:
+            self.show_msg("Check step", f"Please check step {num} text")
+            return False
+
+    def delete_method(self) -> None:
+        """
+        delete the highlighted method
+        """
+        highlighted_method = self.ui.avail_method_lw.currentItem()
+        highlighted_num = self.ui.avail_method_lw.currentRow()
+        if highlighted_method:
+            chosen_method = highlighted_method.text()
+            if chosen_method in self.list_methods.keys():
+                self.list_methods.pop(chosen_method)
+                # while chosen_method in self.full_run_method:
+                #     self.full_run_method.remove(chosen_method)
+                #     self.save_json()
+                self.show_full_list()
+                self.update_method()
+                if self.ui.avail_method_lw.count() > highlighted_num:
+                    self.ui.avail_method_lw.setCurrentRow(highlighted_num)
+                elif self.ui.avail_method_lw.count() > 0:
+                    self.ui.avail_method_lw.setCurrentRow(0)
+            else:
+                self.update_method()
+            self.method_step()
+
+    def show_full_list(self) -> None:
+        """
+        show sequence run method list on GUI
+        """
+        self.ui.full_run_lw_1.clear()
+        self.ui.full_run_lw_1.addItems(self.full_run_method)
+
+    def full_run_list(self) -> None:
+        """
+        update the full_run_method
+        """
+        self.full_run_method = []
+        self.full_run_method.append([])
+        for number in range(self.ui.full_run_lw_1.count()):
+            method = self.ui.full_run_lw_1.item(number).text()
+            if method in self.list_methods:
+                self.full_run_method[number].append(method)
+            else:
+                QMessageBox.information(
+                    self, "Method Error", f"{method} not in method list"
+                )
+        self.save_json()
+
+    def show_method(self) -> None:
+        """
+        match method from two listwidgets
+        """
+        if self.ui.full_run_lw_1.currentItem():
+            chosen_method = self.ui.full_run_lw_1.currentItem().text()
+            item = self.ui.avail_method_lw_4.findItems(
+                chosen_method, qtc.Qt.MatchExactly
+            )[0]
+            self.ui.avail_method_lw_4.setCurrentItem(item)
+
+    @qtc.Slot(list)
+    def listview_update(self, position: list) -> None:
+        """
+        update the highlighted item on method/step listwidgets
+
+        Parameters
+        ----------
+        position : list
+            [cycle number, method number, step number, is_full_run]
+        """
+        if position[3]:
+            self.ui.full_run_lw_1.clearSelection()
+            self.ui.full_run_lw_1.setCurrentRow(position[1])
+            self.ui.method_step_Lw_2.clearSelection()
+            self.ui.method_step_Lw_2.setCurrentRow(position[2])
+            method = self.ui.avail_method_lw_4.currentItem().text()
+            self.ui.statusBar.showMessage(
+                f"Running method: {method}: "
+                + f"(step{position[2]+1}/{self.ui.method_step_Lw_2.count()}) "
+                + f"for cycle {position[0] + 1}"
+            )
+        else:
+            if position[4]:
+                self.ui.method_step_Lw.clearSelection()
+                self.ui.method_step_Lw.setCurrentRow(position[2])
+                method = "quick method"
+                total_steps = self.ui.method_step_Lw.count()
+            else:
+                self.ui.method_step_Lw_2.clearSelection()
+                self.ui.method_step_Lw_2.setCurrentRow(position[2])
+                method = self.ui.avail_method_lw_4.currentItem().text()
+                total_steps = self.ui.method_step_Lw_2.count()
+            self.ui.statusBar.showMessage(
+                f"Running method: {method}: "
+                + f"(step{position[2]+1}/{total_steps}) "
+            )
+
+    def generate_quick_run(self):
+        seqlist = []
+        log.info("Start single method run ")
+        if self.ui.method_step_Lw.count() > 0:
+            valid_step = True
+            self.log_file = False
+            for x in range(self.ui.method_step_Lw.count()):
+                step = self.ui.method_step_Lw.item(x).text()
+                if self.step_check(step, x + 1):
+                    seqlist.append(step)
+                else:
+                    valid_step = False
+                    self.ui.method_step_Lw.setCurrentRow(x)
+                    break
+            if valid_step:
+                self.sequence_generated.emit(
+                    1, [["quick"]], [[seqlist]], False, True
+                )
+
+        else:
+            QMessageBox.information(
+                self, "No method is chosen", "Please choose a method to run!"
+            )
+
+    def generate_single_run(self) -> None:
+        """
+        function to generate a single method run
+        """
+        seqlist = []
+        log.info("Start single method run ")
+        if self.ui.method_step_Lw_2.count() > 0:
+            method = self.ui.avail_method_lw_4.currentItem().text()
+            valid_step = True
+            self.log_file = False
+            for x in range(self.ui.method_step_Lw_2.count()):
+                step = self.ui.method_step_Lw_2.item(x).text()
+                if self.step_check(step, x + 1):
+                    seqlist.append(step)
+                    if "Start logging" in step:
+                        self.log_file = True
+                else:
+                    valid_step = False
+                    self.ui.method_step_Lw_2.setCurrentRow(x)
+                    break
+            if valid_step:
+                if self.log_file:
+                    name = self.ui.lineEdit.text()
+                    if not name:
+                        QMessageBox.information(
+                            self,
+                            "No File name",
+                            "Please add a file name to save data!",
+                        )
+                        self.log_file = False
+                    else:
+                        self.filename_generate(name)
+                        self.sequence_generated.emit(
+                            1, [[method]], [[seqlist]], False, False
+                        )
+                else:
+                    self.sequence_generated.emit(
+                        1, [[method]], [[seqlist]], False, False
+                    )
+
+        else:
+            QMessageBox.information(
+                self, "No method is chosen", "Please choose a method to run!"
+            )
+
+    def generate_from_list_run(self) -> None:
+        """
+        function to generate a sequence run
+        """
+        runlist = []
+        seqlist = []
+        has_item = False
+        log.info("Start sequence run")
+        has_error = False
+        valid_step = True
+        count_num = 0
+
+        if self.ui.full_run_lw_1.count() > 0:
+            has_item = True
+            runlist.append([])
+            seqlist.append([])
+            cycle_num = int(self.ui.run_times.text())
+            for x in range((self.ui.full_run_lw_1.count())):
+                method = self.ui.full_run_lw_1.item(x).text()
+                runlist[count_num].append(method)
+                if method not in self.list_methods.keys():
+                    has_error = True
+                else:
+                    for num, step in enumerate(self.list_methods[method]):
+                        if not self.step_check(step, num + 1):
+                            self.show_msg(
+                                "Check Method",
+                                f"Check step {num+1} of {method}",
+                            )
+                            valid_step = False
+                            self.ui.full_run_lw_1.setCurrentRow(x)
+                            self.ui.method_step_Lw.setCurrentRow(num)
+                            break
+                    if valid_step:
+                        seqlist[count_num].append(self.list_methods[method])
+            count_num += 1
+
+        if not has_error and valid_step:
+            self.sequence_generated.emit(
+                cycle_num, runlist, seqlist, True, False
+            )
+        else:
+            QMessageBox.information(
+                self, "Method Error", "Method Error! Not in Method list"
+            )
+
+        if not has_item:
+            QMessageBox.information(
+                self,
+                "No Sequence list chosen",
+                "Please add a sequence list to run!",
+            )
+
+    @qtc.Slot(str)
+    def status_bar_update(self, status_update: str) -> None:
+        """
+        stats bar update with the message of status_update
+
+        Parameters
+        ----------
+        status_update : str
+            message need to be shown
+        """
+        self.ui.statusBar.showMessage(status_update)
+
+    @qtc.Slot(bool)
+    def run_start_sig(self, sig: bool) -> None:
+        """
+        change status of buttons if a run starts/ends
+
+        Parameters
+        ----------
+        sig : bool
+            True: a run starts
+            False: a run ends
+        """
+        if sig:
+            self.btn_status_running()
+            self.start_time2 = time.time()
+            self.running = True
+
+        else:
+            self.btn_status_ready()
+            # self.start_logging_on_off(False)
+            self.running = False
+
+    def add_to_run_list(self) -> None:
+        """
+        add a method to full run list
+        """
+        highlighted_method = self.ui.avail_method_lw_4.currentItem().text()
+        self.ui.full_run_lw_1.addItem(highlighted_method)
+        # self.ui.run_list_lw.addItem(highlighted_method)
+
+    def delete_from_full_run(self, num) -> None:
+        """
+        delete a method from full run list
+        """
+        highlighted_method = self.ui.full_run_lw_1.currentRow()
+        self.ui.full_run_lw_1.takeItem(highlighted_method)
+
+    def set_folder(self) -> None:
+        """
+        set folder to selected folder
+        """
+        select_folder = QFileDialog.getExistingDirectory(
+            self.ui.set_project_name_btn, "Select folder", self.RESULTS_PATH
+        )
+        if select_folder:
+            head_tail = (select_folder).split("/")
+            self.project_name = f"{head_tail[-1]}"
+            self.ui.project_name_le.setText(self.project_name)
+            self.ui.label_25.setText(f"{self.project_name}\\")
+
+        self.set_folder_name()
+
+    def set_folder_name(self) -> None:
+        """
+        set the project folder to a project name
+        """
+        if self.ui.project_name_le.text():
+            foldername = self.ui.project_name_le.text()
+            self.RESULTS_PATH = os.path.join(self.RESULTS_PATH, foldername)
+            os.makedirs(self.RESULTS_PATH, exist_ok=True)
+            # self.run_time_summary = os.path.join(
+            #     self.RESULTS_PATH, f"{foldername}-time_summary.csv"
+            # )
+        self.save_json()
+
+    def filename_generate(self, file_name: str) -> None:
+        """
+        generate a file name for saving data.  If a number is
+        giving, check whether it exists.  if it exists, add 1 to counter
+        and add to file name.  behind the counter, it also add the datetime
+
+        Parameters
+        ----------
+        file_name : str
+            given a file name
+        """
+        self.file_list()
+        if file_name in self.folder_filelist:
+            num = self.folder_filelist[file_name] + 1
+        else:
+            num = 1
+        self.run_filename = (
+            f"{file_name}-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}"
+            + "-data.csv"
+        )
+        self.filename_last = (
+            f"-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}" + "-data.csv"
+        )
+        self.ui.lineEdit.setText(file_name)
+        if file_name != "":
+            self.ui.label_24.setText(self.filename_last)
+        else:
+            self.ui.label_24.setText("-data.csv")
+        log.info(f"data saved in {self.run_filename}")
+
+        self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
+
+    def file_list(self) -> None:
+        """
+        get all csv file names and count the number of files with same first
+        part of name.
+        """
+        self.folder_filelist = {}
+        tempfolderlist = []
+        for filename in os.listdir(self.RESULTS_PATH):
+            if filename[-8:] == "data.csv":
+                tempfolderlist.append(filename)
+
+        for count, filename in enumerate(tempfolderlist):
+            filename_list = filename.split("-")
+            filelist = filename_list[0]
+            if filelist not in self.folder_filelist:
+                self.folder_filelist[filelist] = 1
+            else:
+                if int(filename_list[1]) > self.folder_filelist[filelist]:
+                    self.folder_filelist[filelist] = int(filename_list[1])
