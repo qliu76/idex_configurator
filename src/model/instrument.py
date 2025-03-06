@@ -37,16 +37,18 @@ class Instrument(Hardware):
 
         self.start_run: bool = False  # flag to start run
 
-    def create_data_lists(self, pressure_length: int, uv_length) -> None:
+    def create_data_lists(self, pressure_length: int, uv_length: int) -> None:
         """
-        create three deque list
+        create deque lists for pressure and uv
+
+        Args:
+            pressure_length (int): number of pressure sensors
+            uv_length (int): number of UV detectors
         """
 
         self.time_save: deque = deque(np.array([]), maxlen=point_num)
-        # initiate np array for storing time data for plot,
-        # then change to deque data
-        self.pressure_data = []
-        self.uv_data = []
+        self.pressure_data: list = []
+        self.uv_data: list = []
         for _ in range(pressure_length):
             self.pressure_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(uv_length):
@@ -56,10 +58,7 @@ class Instrument(Hardware):
         """
         function to update data from pressure transducer,
         UV raw, and convert UV raw to UV adsorption unit.
-        it generates pressure difference between the last
-        two pressure reading.
         it sends data to plot module for real time plotting
-        if logging is activated, it also saves the data to log file
         """
         pressure_data = self.get_data()[0]
         uv_data = self.get_data()[1]
@@ -107,6 +106,7 @@ class Instrument(Hardware):
                     3,
                 )
             )
+        # !  need to add function to zero uv
         self.data_generated.emit(
             np.array(self.time_save),
             np.array(self.pressure_data),
@@ -116,8 +116,6 @@ class Instrument(Hardware):
     def turn_logging(self, sig: str) -> None:
         """
         function to start/stop logging
-        if start logging, also turn on LED
-        if stop logging, also turn off LED
 
         Parameters
         ----------

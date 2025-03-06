@@ -22,6 +22,8 @@ class SystemPara:
         log.info("start SystemPara")
         self.create_file_path()
         self.Conn_Flag: bool = False  # flag whether the hardware is connected
+        self.config_file_path = ""  # initializing config file path
+        self.method_file_path = ""  # initializing method file path
 
     def create_file_path(self) -> None:
         """
@@ -53,38 +55,44 @@ class SystemPara:
         """
         read config json file and initialize variables
         """
-        with open(self.config_file_path, "r", encoding="utf-8") as f:
-            configure = json.load(f)
-        self.com_ports: dict = configure["COMport"]
-        self.valves: dict = configure["hardware"]["valve"]
-        self.liquid_pumps: dict = configure["hardware"]["liquid_pump"]
-        self.degassers: dict = configure["hardware"]["degasser"]
-        self.PS200s: dict = configure["hardware"]["PS200"]
-        self.uvs: dict = configure["hardware"]["UV"]
-        self.com_ports_list: list = list(self.com_ports.keys())
-        self.valve_list: list = list(self.valves.keys())
-        self.liquid_pump_list: list = list(self.liquid_pumps.keys())
-        self.degasser_list: list = list(self.degassers.keys())
-        self.PS200_list: list = list(self.PS200s.keys())
-        self.uv_list: list = list(self.uvs.keys())
-        self.hardware_list: list = configure["hardware"].keys()
-        self.all_items = [
-            self.valves,
-            self.liquid_pumps,
-            self.degassers,
-            self.PS200s,
-            self.uvs
-        ]
-        self.item_list = (
-            self.valve_list
-            + self.liquid_pump_list
-            + self.degasser_list
-            + self.PS200_list
-            + self.uv_list
-        )
-        self.project_name: str = configure["project name"]
+        try:
+            with open(self.config_file_path, "r", encoding="utf-8") as f:
+                configure = json.load(f)
+            self.com_ports: dict = configure["COMport"]
+            self.valves: dict = configure["hardware"]["valve"]
+            self.liquid_pumps: dict = configure["hardware"]["liquid_pump"]
+            self.degassers: dict = configure["hardware"]["degasser"]
+            self.PS200s: dict = configure["hardware"]["PS200"]
+            self.uvs: dict = configure["hardware"]["UV"]
+            self.com_ports_list: list = list(self.com_ports.keys())
+            self.valve_list: list = list(self.valves.keys())
+            self.liquid_pump_list: list = list(self.liquid_pumps.keys())
+            self.degasser_list: list = list(self.degassers.keys())
+            self.PS200_list: list = list(self.PS200s.keys())
+            self.uv_list: list = list(self.uvs.keys())
+            self.hardware_list: list = configure["hardware"].keys()
+            self.all_items: list = [
+                self.valves,
+                self.liquid_pumps,
+                self.degassers,
+                self.PS200s,
+                self.uvs,
+            ]
+            self.item_list: list = (
+                self.valve_list
+                + self.liquid_pump_list
+                + self.degasser_list
+                + self.PS200_list
+                + self.uv_list
+            )
+            self.project_name: str = configure["project name"]
+        except Exception as e:
+            log.error(e)
 
-    def blank_json(self, name) -> None:
+    def blank_json(self) -> None:
+        """
+        create blank config json file, and a method json file
+        """
         self.com_ports = {}
         self.valves = {}
         self.liquid_pumps = {}
@@ -100,23 +108,22 @@ class SystemPara:
         """
         save variables to config.json
         """
-        data = {}
-        data["COMport"] = self.com_ports
-        data["hardware"] = {
-            "valve": self.valves,
-            "liquid_pump": self.liquid_pumps,
-            "degasser": self.degassers,
-            "PS200": self.PS200s,
-            "UV": self.uvs
-        }
-        data["project name"] = self.project_name
-        # data["method"] = self.list_methods
-
         try:
+            data = {}
+            data["COMport"] = self.com_ports
+            data["hardware"] = {
+                "valve": self.valves,
+                "liquid_pump": self.liquid_pumps,
+                "degasser": self.degassers,
+                "PS200": self.PS200s,
+                "UV": self.uvs,
+            }
+            data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
         except Exception as e:
             self.popup_info.emit("Error", e)
+            log.error(e)
 
     def save_data(self, file_path: str, data: dict, fieldname: list) -> None:
         """
@@ -131,25 +138,36 @@ class SystemPara:
         fieldname : str
             the field name in the data structure
         """
-        with open(file_path, mode="a", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=fieldname)
-            if os.path.getsize(file_path) == 0:
-                writer.writeheader()
-            writer.writerow(data)  # write data to file
+        try:
+            with open(
+                file_path, mode="a", newline="", encoding="utf-8"
+            ) as file:
+                writer = csv.DictWriter(file, fieldnames=fieldname)
+                if os.path.getsize(file_path) == 0:
+                    writer.writeheader()
+                writer.writerow(data)  # write data to file
+        except Exception as e:
+            self.popup_info.emit("Error", e)
+            log.error(e)
 
     def read_method_json(self) -> None:
         """
-        read config json file and initialize variables
+        read method json file and get list methods
         """
-        with open(self.method_file_path, "r", encoding="utf-8") as f:
-            self.list_methods = json.load(f)
+        try:
+            with open(self.method_file_path, "r", encoding="utf-8") as f:
+                self.list_methods = json.load(f)
+        except Exception as e:
+            self.popup_info.emit("Error", e)
+            log.error(e)
 
     def save_method_json(self) -> None:
         """
-        save variables to config.json
+        save methods list to method json file
         """
         try:
             with open(self.method_file_path, "w", encoding="utf-8") as f:
                 json.dump(self.list_methods, f, indent=2)
         except Exception as e:
             self.popup_info.emit("Error", e)
+            log.error(e)

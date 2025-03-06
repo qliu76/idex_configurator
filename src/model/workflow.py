@@ -19,14 +19,15 @@ class WorkFlow(Instrument):
         log.info("start workflow module")
         self.running = False
 
-    @qtc.Slot(int, list, list, bool, bool)
+    @qtc.Slot(int, list, list, bool, bool, list)
     def get_seq_list(
         self,
-        cycle_num,
+        cycle_num: int,
         list1: list[list[str]],
         list2: list[list[list[str]]],
         is_full_run: bool,
         is_quick_run: bool,
+        quick_run_pos: list,
     ) -> None:
         """
         Get the workflow steps and convert to functions.
@@ -36,8 +37,7 @@ class WorkFlow(Instrument):
 
         Parameters
         ----------
-        list0 : list
-            list of sample ports that will be run
+        cycle_num: cycle to run the methods
         list1 : list
             list of method names that will be run
         list2 : list
@@ -46,6 +46,8 @@ class WorkFlow(Instrument):
             whether the run is a full sequence run or a method run
             True:  a full sequence run
             False: a single method run
+        is_quick_run : bool
+            whether it is running from method development tab
         """
         self.func: list[list[list]] = []
         self.vari: list[list[list]] = []
@@ -68,7 +70,7 @@ class WorkFlow(Instrument):
                         index = text.index("at")
                         pump_name = " ".join(text[1:index])
                         running_pump = self.running_pumps[pump_name]
-                        pump_index = self.running_pumps_name.index(pump_name)
+                        pump_index = self.liquid_pump_list.index(pump_name)
                         flow_rate = float(text[text.index("uL/min") - 1])
                         volume = float(text[text.index("uL") - 1])
 
@@ -150,7 +152,12 @@ class WorkFlow(Instrument):
                             "Error", "Not recognized sequence step!"
                         )
         self.worker1 = Worker(
-            self.run_sequence, is_full_run, list1, cycle_num, is_quick_run
+            self.run_sequence,
+            is_full_run,
+            list1,
+            cycle_num,
+            is_quick_run,
+            quick_run_pos,
         )
         self.threadpool.start(self.worker1)
 
@@ -160,6 +167,7 @@ class WorkFlow(Instrument):
         list1: list[list[str]],
         cycle_num: int,
         is_quick_run: bool,
+        quick_run_pos: list,
     ) -> None:
         """
         Run workflow according to get_seq_list function
@@ -172,6 +180,10 @@ class WorkFlow(Instrument):
             False: a single method run
         list1 : list[list[str]]
             list of method  names for each sample that will be run
+        cycle number : int
+            number of cycle to run
+        is_quick_run : bool
+            whether it is running from method development tab
         """
         self.stop_run = False
         for cycle in range(cycle_num):
@@ -196,6 +208,7 @@ class WorkFlow(Instrument):
                                 step,
                                 is_full_run,
                                 is_quick_run,
+                                [quick_run_pos[step], len(quick_run_pos)],
                             ]
                         )
                         self.func[sample_num][method_num][step](
@@ -234,7 +247,7 @@ class WorkFlow(Instrument):
         then dispense the calculated volume+10uL
         """
         try:
-            # self.delete_vline.emit(True)
+            self.delete_vline.emit(True)
             pump = self.running_pumps[pump_name]
             pos = self.get_liquid_pump_position(pump)
             log.info(f"pump position at {pos}")

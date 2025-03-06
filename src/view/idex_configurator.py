@@ -43,34 +43,52 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.delete_vline.connect(self.live_plot_window.rt_plot.delete_vlines)
         self.disconncet_sig.connect(self.disconnect_system)
         self.ui.live_plot_chb.checkStateChanged.connect(self.open_plot_window)
-        # signals
 
-    def initilize_method_dev(self):
-        self.ui.pump_list_combo.addItems(self.running_pumps_name)
-        self.ui.valve_list_combo.addItems(self.running_valves_name)
-        self.ui.vacuum_list_combo.addItems(self.running_degassers_name)
-        self.ui.uv_cb.addItems(self.running_uvs_name)
+    def initilize_method_dev(self) -> None:
+        """
+        initialize the UI for method devlopment
+        """
+        self.ui.pump_list_combo.addItems(self.liquid_pump_list)
+        self.ui.valve_list_combo.addItems(self.valve_list)
+        self.ui.vacuum_list_combo.addItems(self.degasser_list)
+        self.ui.uv_cb.addItems(self.uv_list)
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
-        if len(self.running_pumps_name) == 0:
+        if len(self.liquid_pump_list) == 0:
             self.ui.frame_84.setVisible(False)
             self.ui.frame_85.setVisible(False)
-        if len(self.running_degassers_name) == 0:
+        if len(self.degasser_list) == 0:
             self.ui.frame_86.setVisible(False)
-        if len(self.running_valves_name) == 0:
+        if len(self.valve_list) == 0:
             self.ui.frame_89.setVisible(False)
-        if len(self.running_uvs_name) == 0:
+        if len(self.uv_list) == 0:
             self.ui.frame_90.setVisible(False)
 
-    def get_vavle_pos(self):
+    def get_vavle_pos(self) -> None:
+        """
+        get total positions of a valve and add the list to the combobox
+        """
         valve_name = self.ui.valve_list_combo.currentText()
         pos_num = self.valves[valve_name]["Total_pos"] + 1
         pos_list = [f"position{i}" for i in range(1, pos_num)]
         self.ui.cb_valve_pos.addItems(pos_list)
 
-    def show_pump_status(self, pump_num, status):
-        self.items[self.running_pumps_name[pump_num]].set_status(status)
+    def show_pump_status(self, pump_num: int, status: str) -> None:
+        """
+        show pump status on the pump icon in the graphic view
 
-    def disconnect_system(self, discon: bool):
+        Args:
+            pump_num (int): pump number in self.liquid_pump_list
+            status (str): status to display
+        """
+        self.items[self.liquid_pump_list[pump_num]].set_status(status)
+
+    def disconnect_system(self, discon: bool) -> None:
+        """
+        to disconnect system when needed
+
+        Args:
+            discon (bool): whether to disconnect the hardware
+        """
         if discon:
             self.disconnect_sys()
 
@@ -100,6 +118,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if close == QMessageBox.Yes:
             if self.Conn_Flag:
                 self.stop_run = True
+                try:
+                    self.live_plot_window.close()
+                    self.i2c_window.close()
+                except Exception:
+                    pass
                 for vac_pump in self.running_degassers.values():
                     self.stop_vacuum_pump(vac_pump)
             time.sleep(1)
@@ -112,8 +135,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
     def connect_hardware(self) -> None:
         """
         connect hardware
-        start threading to update data, pump status and
-        bubble sensor status
+        start threading to update data, IDEX items status and
         """
         log.info("Connecting hardware")
         for i, com_name in enumerate(self.com_ports_list):
@@ -127,17 +149,19 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.statusBar.showMessage("System connected")
                 self.Conn_Flag = True
                 self.create_data_lists(
-                    len(self.running_ps200s_name),
-                    len(self.running_uvs_name))
+                    len(self.PS200_list),
+                    len(self.uv_list))
                 self.initilize_method_dev()
                 self.initiate_live_plot()
                 self.ui.connect_btn.setDisabled(True)
                 self.ui.disconnect_btn.setDisabled(False)
+                if len(self.PS200_list) + len(self.uv_list) == 0:
+                    self.ui.live_plot_chb.setVisible(False)
 
                 self.ui.label_25.setText(f"{self.project_name}\\")
                 self.ui.project_name_le.setText(self.project_name)
                 self.btn_status_ready()
-                for i, pump in enumerate(self.running_pumps_name):
+                for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
                     )
@@ -167,11 +191,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
         except Exception as e:
             self.popup_info.emit("Error", e)
 
-    def icon_update_status(self):
-        for i, sensor in enumerate(self.running_ps200s_name):
+    def icon_update_status(self) -> None:
+        """
+        update status on the IDEX item icons
+        """
+        for i, sensor in enumerate(self.PS200_list):
             pressure = self.pressure_data[i][-1]
             self.items[sensor].set_status(f"{pressure} psi")
-        for i, vac_pump in enumerate(self.running_degassers_name):
+        for i, vac_pump in enumerate(self.degasser_list):
             if (
                 self.get_vacuum_pump_status(self.running_degassers[vac_pump])
                 == 0
@@ -182,18 +209,24 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 rpm = self.get_vacuum_rpm(self.running_degassers[vac_pump])
                 self.items[vac_pump].set_status(f"{vac} mmHg at {rpm} RPM")
         if self.valve_moved:
-            for i, valve in enumerate(self.running_valves_name):
+            for i, valve in enumerate(self.valve_list):
                 pos = self.get_valve_position(self.running_valves[valve])
                 self.items[valve].set_status(f"At Position {pos}")
             self.valve_moved = False
 
-    def initiate_live_plot(self):
+    def initiate_live_plot(self) -> None:
+        """
+        initiate live plot, setting ps200 and uv plot
+        """
         if len(self.PS200_list) + len(self.uv_list) != 0:
             self.live_plot_window.rt_plot.rt_plot_fig.p_list = self.PS200_list
             self.live_plot_window.rt_plot.rt_plot_fig.uv_list = self.uv_list
             self.live_plot_window.rt_plot.rt_plot_fig.initialization()
 
-    def open_plot_window(self):
+    def open_plot_window(self) -> None:
+        """
+        open live plot window
+        """
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
         else:

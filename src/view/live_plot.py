@@ -10,7 +10,18 @@ from shared import Plot_fig
 
 
 class plot_data_live(QWidget, Ui_Form):
-    def __init__(self, p_list, uv_list) -> None:
+    """
+    class for generating a live plot window
+
+    """
+    def __init__(self, p_list: list, uv_list: list) -> None:
+        """
+        initialization of the class
+
+        Args:
+            p_list (_type_): pressure name list
+            uv_list (_type_): uv name list
+        """
         super().__init__()
         self.ui = Ui_Form()
         self.ui.setupUi(self)

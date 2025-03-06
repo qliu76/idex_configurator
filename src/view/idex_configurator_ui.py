@@ -26,7 +26,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1244, 800)
+        MainWindow.resize(1218, 800)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -1382,6 +1382,14 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_46.addWidget(self.add_logging_btn)
 
+        self.label_30 = QLabel(self.frame_88)
+        self.label_30.setObjectName(u"label_30")
+        sizePolicy7.setHeightForWidth(self.label_30.sizePolicy().hasHeightForWidth())
+        self.label_30.setSizePolicy(sizePolicy7)
+        self.label_30.setMaximumSize(QSize(50, 16777215))
+
+        self.horizontalLayout_46.addWidget(self.label_30)
+
         self.logging_combo = QComboBox(self.frame_88)
         self.logging_combo.setObjectName(u"logging_combo")
 
@@ -1627,11 +1635,16 @@ class Ui_MainWindow(object):
         self.frame_75.setFrameShadow(QFrame.Raised)
         self.frame_75.setLineWidth(0)
         self.verticalLayout_52 = QVBoxLayout(self.frame_75)
-        self.verticalLayout_52.setSpacing(0)
+        self.verticalLayout_52.setSpacing(6)
         self.verticalLayout_52.setObjectName(u"verticalLayout_52")
         self.verticalLayout_52.setContentsMargins(0, 0, 0, 0)
         self.frame_74 = QFrame(self.frame_75)
         self.frame_74.setObjectName(u"frame_74")
+        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy9.setHorizontalStretch(0)
+        sizePolicy9.setVerticalStretch(0)
+        sizePolicy9.setHeightForWidth(self.frame_74.sizePolicy().hasHeightForWidth())
+        self.frame_74.setSizePolicy(sizePolicy9)
         self.frame_74.setFrameShape(QFrame.NoFrame)
         self.frame_74.setFrameShadow(QFrame.Raised)
         self.frame_74.setLineWidth(0)
@@ -1642,6 +1655,7 @@ class Ui_MainWindow(object):
         self.label_74 = QLabel(self.frame_74)
         self.label_74.setObjectName(u"label_74")
         self.label_74.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+        self.label_74.setAlignment(Qt.AlignCenter)
 
         self.verticalLayout_48.addWidget(self.label_74)
 
@@ -1664,14 +1678,92 @@ class Ui_MainWindow(object):
 
         self.frame_79 = QFrame(self.frame_75)
         self.frame_79.setObjectName(u"frame_79")
+        sizePolicy9.setHeightForWidth(self.frame_79.sizePolicy().hasHeightForWidth())
+        self.frame_79.setSizePolicy(sizePolicy9)
         self.frame_79.setMinimumSize(QSize(0, 50))
-        self.frame_79.setMaximumSize(QSize(4000, 50))
+        self.frame_79.setMaximumSize(QSize(4000, 5000))
         self.frame_79.setFrameShape(QFrame.NoFrame)
         self.frame_79.setFrameShadow(QFrame.Raised)
         self.frame_79.setLineWidth(0)
-        self.horizontalLayout_37 = QHBoxLayout(self.frame_79)
+        self.verticalLayout_15 = QVBoxLayout(self.frame_79)
+        self.verticalLayout_15.setObjectName(u"verticalLayout_15")
+        self.verticalLayout_15.setContentsMargins(0, 0, 0, 0)
+        self.line_6 = QFrame(self.frame_79)
+        self.line_6.setObjectName(u"line_6")
+        self.line_6.setFrameShape(QFrame.Shape.HLine)
+        self.line_6.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_15.addWidget(self.line_6)
+
+        self.s1_lbl = QLabel(self.frame_79)
+        self.s1_lbl.setObjectName(u"s1_lbl")
+        sizePolicy2.setHeightForWidth(self.s1_lbl.sizePolicy().hasHeightForWidth())
+        self.s1_lbl.setSizePolicy(sizePolicy2)
+        self.s1_lbl.setMaximumSize(QSize(16777215, 40))
+        self.s1_lbl.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
+        self.s1_lbl.setAlignment(Qt.AlignCenter)
+
+        self.verticalLayout_15.addWidget(self.s1_lbl)
+
+        self.frame_105 = QFrame(self.frame_79)
+        self.frame_105.setObjectName(u"frame_105")
+        self.frame_105.setMaximumSize(QSize(16777215, 40))
+        self.frame_105.setFrameShape(QFrame.StyledPanel)
+        self.frame_105.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_62 = QHBoxLayout(self.frame_105)
+        self.horizontalLayout_62.setObjectName(u"horizontalLayout_62")
+        self.horizontalLayout_62.setContentsMargins(9, 0, 9, 0)
+        self.add_to_sequence_btn = QPushButton(self.frame_105)
+        self.add_to_sequence_btn.setObjectName(u"add_to_sequence_btn")
+        self.add_to_sequence_btn.setMinimumSize(QSize(22, 30))
+        icon = QIcon()
+        icon.addFile(u":/icons/down-arrow.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.add_to_sequence_btn.setIcon(icon)
+
+        self.horizontalLayout_62.addWidget(self.add_to_sequence_btn)
+
+        self.del_from_sequence_btn = QPushButton(self.frame_105)
+        self.del_from_sequence_btn.setObjectName(u"del_from_sequence_btn")
+        self.del_from_sequence_btn.setMinimumSize(QSize(22, 30))
+        icon1 = QIcon()
+        icon1.addFile(u":/icons/up-arrows.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.del_from_sequence_btn.setIcon(icon1)
+
+        self.horizontalLayout_62.addWidget(self.del_from_sequence_btn)
+
+
+        self.verticalLayout_15.addWidget(self.frame_105)
+
+        self.sequenc_step_lw = QListWidget(self.frame_79)
+        self.sequenc_step_lw.setObjectName(u"sequenc_step_lw")
+        sizePolicy1.setHeightForWidth(self.sequenc_step_lw.sizePolicy().hasHeightForWidth())
+        self.sequenc_step_lw.setSizePolicy(sizePolicy1)
+        self.sequenc_step_lw.setMaximumSize(QSize(16777215, 2000))
+        self.sequenc_step_lw.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+        self.sequenc_step_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.sequenc_step_lw.setDragEnabled(True)
+        self.sequenc_step_lw.setDragDropOverwriteMode(False)
+        self.sequenc_step_lw.setDragDropMode(QAbstractItemView.InternalMove)
+        self.sequenc_step_lw.setMovement(QListView.Free)
+
+        self.verticalLayout_15.addWidget(self.sequenc_step_lw)
+
+        self.frame_31 = QFrame(self.frame_79)
+        self.frame_31.setObjectName(u"frame_31")
+        self.frame_31.setFrameShape(QFrame.StyledPanel)
+        self.frame_31.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_37 = QHBoxLayout(self.frame_31)
         self.horizontalLayout_37.setObjectName(u"horizontalLayout_37")
-        self.horizontalLayout_37.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_37.setContentsMargins(9, 0, 9, 0)
+        self.save_seq_btn = QPushButton(self.frame_31)
+        self.save_seq_btn.setObjectName(u"save_seq_btn")
+        self.save_seq_btn.setMinimumSize(QSize(22, 30))
+
+        self.horizontalLayout_37.addWidget(self.save_seq_btn)
+
+
+        self.verticalLayout_15.addWidget(self.frame_31)
+
 
         self.verticalLayout_52.addWidget(self.frame_79)
 
@@ -1722,13 +1814,6 @@ class Ui_MainWindow(object):
         self.label_7.setObjectName(u"label_7")
 
         self.horizontalLayout_12.addWidget(self.label_7)
-
-        self.live_plot_chb = QCheckBox(self.frame_12)
-        self.live_plot_chb.setObjectName(u"live_plot_chb")
-        self.live_plot_chb.setMaximumSize(QSize(125, 16777215))
-        self.live_plot_chb.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_12.addWidget(self.live_plot_chb)
 
 
         self.verticalLayout_66.addWidget(self.frame_12)
@@ -1821,6 +1906,45 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_23.addWidget(self.frame_17)
 
+        self.frame_30 = QFrame(self.frame_16)
+        self.frame_30.setObjectName(u"frame_30")
+        self.frame_30.setFrameShape(QFrame.StyledPanel)
+        self.frame_30.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_19 = QVBoxLayout(self.frame_30)
+        self.verticalLayout_19.setObjectName(u"verticalLayout_19")
+        self.verticalLayout_19.setContentsMargins(0, 0, 0, 0)
+        self.frame_32 = QFrame(self.frame_30)
+        self.frame_32.setObjectName(u"frame_32")
+        self.frame_32.setFrameShape(QFrame.StyledPanel)
+        self.frame_32.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_51 = QHBoxLayout(self.frame_32)
+        self.horizontalLayout_51.setObjectName(u"horizontalLayout_51")
+        self.horizontalLayout_51.setContentsMargins(0, 0, 0, 0)
+        self.label_31 = QLabel(self.frame_32)
+        self.label_31.setObjectName(u"label_31")
+
+        self.horizontalLayout_51.addWidget(self.label_31)
+
+        self.del_seq_btn = QPushButton(self.frame_32)
+        self.del_seq_btn.setObjectName(u"del_seq_btn")
+        sizePolicy8.setHeightForWidth(self.del_seq_btn.sizePolicy().hasHeightForWidth())
+        self.del_seq_btn.setSizePolicy(sizePolicy8)
+        self.del_seq_btn.setMinimumSize(QSize(22, 30))
+        self.del_seq_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_51.addWidget(self.del_seq_btn)
+
+
+        self.verticalLayout_19.addWidget(self.frame_32)
+
+        self.avail_seq_lw = QListWidget(self.frame_30)
+        self.avail_seq_lw.setObjectName(u"avail_seq_lw")
+
+        self.verticalLayout_19.addWidget(self.avail_seq_lw)
+
+
+        self.verticalLayout_23.addWidget(self.frame_30)
+
         self.frame_100 = QFrame(self.frame_16)
         self.frame_100.setObjectName(u"frame_100")
         self.frame_100.setFrameShape(QFrame.StyledPanel)
@@ -1837,64 +1961,13 @@ class Ui_MainWindow(object):
         self.verticalLayout_62.setSpacing(0)
         self.verticalLayout_62.setObjectName(u"verticalLayout_62")
         self.verticalLayout_62.setContentsMargins(0, 0, 0, 0)
-        self.s1_lbl = QLabel(self.s1_frame)
-        self.s1_lbl.setObjectName(u"s1_lbl")
-        sizePolicy2.setHeightForWidth(self.s1_lbl.sizePolicy().hasHeightForWidth())
-        self.s1_lbl.setSizePolicy(sizePolicy2)
-        self.s1_lbl.setMaximumSize(QSize(16777215, 40))
-        self.s1_lbl.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
-        self.s1_lbl.setAlignment(Qt.AlignCenter)
-
-        self.verticalLayout_62.addWidget(self.s1_lbl)
-
-        self.frame_105 = QFrame(self.s1_frame)
-        self.frame_105.setObjectName(u"frame_105")
-        self.frame_105.setFrameShape(QFrame.StyledPanel)
-        self.frame_105.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_62 = QHBoxLayout(self.frame_105)
-        self.horizontalLayout_62.setObjectName(u"horizontalLayout_62")
-        self.horizontalLayout_62.setContentsMargins(9, 0, 9, 0)
-        self.add_to_sequence_btn = QPushButton(self.frame_105)
-        self.add_to_sequence_btn.setObjectName(u"add_to_sequence_btn")
-        self.add_to_sequence_btn.setMinimumSize(QSize(22, 30))
-        icon = QIcon()
-        icon.addFile(u":/icons/down-arrow.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.add_to_sequence_btn.setIcon(icon)
-
-        self.horizontalLayout_62.addWidget(self.add_to_sequence_btn)
-
-        self.del_from_sequence_btn = QPushButton(self.frame_105)
-        self.del_from_sequence_btn.setObjectName(u"del_from_sequence_btn")
-        self.del_from_sequence_btn.setMinimumSize(QSize(22, 30))
-        icon1 = QIcon()
-        icon1.addFile(u":/icons/up-arrows.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
-        self.del_from_sequence_btn.setIcon(icon1)
-
-        self.horizontalLayout_62.addWidget(self.del_from_sequence_btn)
-
-
-        self.verticalLayout_62.addWidget(self.frame_105)
-
-        self.full_run_lw_1 = QListWidget(self.s1_frame)
-        self.full_run_lw_1.setObjectName(u"full_run_lw_1")
-        sizePolicy1.setHeightForWidth(self.full_run_lw_1.sizePolicy().hasHeightForWidth())
-        self.full_run_lw_1.setSizePolicy(sizePolicy1)
-        self.full_run_lw_1.setMaximumSize(QSize(16777215, 200))
-        self.full_run_lw_1.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
-        self.full_run_lw_1.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.full_run_lw_1.setDragEnabled(True)
-        self.full_run_lw_1.setDragDropOverwriteMode(False)
-        self.full_run_lw_1.setDragDropMode(QAbstractItemView.InternalMove)
-        self.full_run_lw_1.setMovement(QListView.Free)
-
-        self.verticalLayout_62.addWidget(self.full_run_lw_1)
-
         self.frame = QFrame(self.s1_frame)
         self.frame.setObjectName(u"frame")
         self.frame.setFrameShape(QFrame.StyledPanel)
         self.frame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_16 = QHBoxLayout(self.frame)
         self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
+        self.horizontalLayout_16.setContentsMargins(0, 0, 0, 0)
         self.stop_run_btn = QPushButton(self.frame)
         self.stop_run_btn.setObjectName(u"stop_run_btn")
         sizePolicy8.setHeightForWidth(self.stop_run_btn.sizePolicy().hasHeightForWidth())
@@ -1913,7 +1986,7 @@ class Ui_MainWindow(object):
 
         self.run_times = QLineEdit(self.frame)
         self.run_times.setObjectName(u"run_times")
-        self.run_times.setMaximumSize(QSize(100, 16777215))
+        self.run_times.setMaximumSize(QSize(75, 16777215))
 
         self.horizontalLayout_16.addWidget(self.run_times)
 
@@ -1951,6 +2024,13 @@ class Ui_MainWindow(object):
         self.horizontalLayout_24.setContentsMargins(0, 0, 0, 0)
         self.verticalLayout_2 = QVBoxLayout()
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.live_plot_chb = QCheckBox(self.frame_24)
+        self.live_plot_chb.setObjectName(u"live_plot_chb")
+        self.live_plot_chb.setMaximumSize(QSize(125, 16777215))
+        self.live_plot_chb.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_2.addWidget(self.live_plot_chb)
+
         self.system_view = QGraphicsView(self.frame_24)
         self.system_view.setObjectName(u"system_view")
         self.system_view.setMinimumSize(QSize(490, 700))
@@ -2099,6 +2179,7 @@ class Ui_MainWindow(object):
         self.add_logging_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
 #endif // QT_CONFIG(tooltip)
         self.add_logging_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_30.setText(QCoreApplication.translate("MainWindow", u"Logging", None))
 #if QT_CONFIG(tooltip)
         self.add_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
 #endif // QT_CONFIG(tooltip)
@@ -2124,8 +2205,11 @@ class Ui_MainWindow(object):
 "Method", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Method_dev_tab), QCoreApplication.translate("MainWindow", u"Method Dev", None))
         self.label_74.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
+        self.s1_lbl.setText(QCoreApplication.translate("MainWindow", u"Build a Sequence", None))
+        self.add_to_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Add Method", None))
+        self.del_from_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Remove Method", None))
+        self.save_seq_btn.setText(QCoreApplication.translate("MainWindow", u"Save", None))
         self.label_7.setText(QCoreApplication.translate("MainWindow", u"Method Steps:", None))
-        self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
         self.label_23.setText(QCoreApplication.translate("MainWindow", u"  Save data file to:", None))
         self.label_25.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
         self.label_24.setText(QCoreApplication.translate("MainWindow", u"-data.csv", None))
@@ -2133,14 +2217,14 @@ class Ui_MainWindow(object):
         self.run_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"run the highlighted method", None))
 #endif // QT_CONFIG(tooltip)
         self.run_method_btn.setText(QCoreApplication.translate("MainWindow", u"Run Method", None))
-        self.s1_lbl.setText(QCoreApplication.translate("MainWindow", u"Build a Sequence", None))
-        self.add_to_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
-        self.del_from_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
+        self.label_31.setText(QCoreApplication.translate("MainWindow", u"Available Sequences:", None))
+        self.del_seq_btn.setText(QCoreApplication.translate("MainWindow", u"Delete", None))
         self.stop_run_btn.setText(QCoreApplication.translate("MainWindow", u"Stop Run", None))
         self.run_sequce_btn.setText(QCoreApplication.translate("MainWindow", u"Run Sequence", None))
         self.run_times.setText(QCoreApplication.translate("MainWindow", u"1", None))
         self.label_12.setText(QCoreApplication.translate("MainWindow", u"times", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.run_seq_tab), QCoreApplication.translate("MainWindow", u"Run Method", None))
+        self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
         self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
         self.save_config_icon_btn.setText(QCoreApplication.translate("MainWindow", u"Save", None))
     # retranslateUi

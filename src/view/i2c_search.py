@@ -10,7 +10,9 @@ from ihslibrary import i2cadapter, htrs
 
 
 class search_i2c(QWidget, Ui_Form):
-
+    """
+    class to search i2c addresses on a COM port
+    """
     def __init__(self) -> None:
         super().__init__()
         self.ui = Ui_Form()
@@ -30,7 +32,10 @@ class search_i2c(QWidget, Ui_Form):
             com_ports.append(port)
         self.ui.com_cb.addItems(com_ports)
 
-    def search_i2c(self):
+    def search_i2c(self) -> None:
+        """
+        search i2c addresses
+        """
         self.ui.search_btn.setVisible(False)
         comport = self.ui.com_cb.currentText()
         master_control = i2cadapter.I2CAdapter(port=comport)

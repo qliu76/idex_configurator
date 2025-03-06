@@ -25,8 +25,8 @@ from shared import idex_item
 
 log = logging.getLogger(__name__)
 
-pump_action = {"Aspirate": 1, "Dispense": 2}
-loggings = {
+pump_action: dict = {"Aspirate": 1, "Dispense": 2}
+loggings: dict = {
     "Start logging data": 1,
     "End logging data": 2,
 }
@@ -38,7 +38,7 @@ class Update_UI(QMainWindow, SystemPara):
     """
 
     savedata = qtc.Signal(bool)
-    sequence_generated = qtc.Signal(int, list, list, bool, bool)
+    sequence_generated = qtc.Signal(int, list, list, bool, bool, list)
     disconncet_sig = qtc.Signal(bool)
 
     def __init__(self) -> None:
@@ -57,7 +57,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.tabWidget.setTabVisible(3, False)
         self.ui.tabWidget.setTabVisible(4, False)
 
-        self.draw_scene = QGraphicsScene(self)
+        self.draw_scene: object = QGraphicsScene(self)
         self.draw_scene.setSceneRect(0, 0, 450, 700)
         self.ui.system_view.setScene(self.draw_scene)
         self.show_icon_side()
@@ -76,13 +76,14 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.set_item_list_cb.setCurrentIndex(1)
         self.ui.set_item_list_cb.setCurrentIndex(0)
         self.ui.set_up_system_btn.clicked.connect(self.config_system)
-        self.ui.change_system_btn.clicked.connect(self.open_system)
+        self.ui.change_system_btn.clicked.connect(self.open_existing_system)
         self.ui.load_system_btn.clicked.connect(self.load_system)
         self.ui.get_para_btn.clicked.connect(self.read_json)
-        self.ui.load_existing_system_btn.clicked.connect(self.open_system)
+        self.ui.load_existing_system_btn.clicked.connect(
+            self.open_existing_system)
         self.ui.save_config_btn.clicked.connect(self.save_configuration)
         self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
-        self.ui.items_list.currentTextChanged.connect(self.show_item)
+        self.ui.items_list.currentTextChanged.connect(self.show_modify_item)
         self.ui.add_component.clicked.connect(self.add_item)
         self.ui.save_config_icon_btn.clicked.connect(self.save_configuration)
         self.ui.auto_arrange_btn.clicked.connect(self.auto_arrange_icons)
@@ -105,7 +106,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.save_method_btn.clicked.connect(self.save_method)
         self.ui.avail_method_lw.itemClicked.connect(self.method_step)
         self.ui.avail_method_lw_4.currentItemChanged.connect(
-            self.run_method_step
+            self.show_run_method_step
         )
         self.ui.save_current_method_btn.clicked.connect(
             self.save_current_method
@@ -126,11 +127,18 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.ui.connect_btn.setDisabled(False)
         self.ui.disconnect_btn.setDisabled(True)
-        # self.popup_info.connect(self.show_msg)
+        self.popup_info.connect(self.show_msg)
+        self.ui.sequenc_step_lw.currentItemChanged.connect(
+            self.show_method
+        )
+        self.ui.sequenc_step_lw.itemClicked.connect(self.show_method)
 
         self.ui.statusBar.showMessage("Choose what to do")
 
-    def open_i2c_window(self):
+    def open_i2c_window(self) -> None:
+        """
+        to open the search i2c window
+        """
         self.i2c_window = search_i2c()
         self.i2c_window.show()
 
@@ -160,7 +168,11 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.stop_btn.setEnabled(True)
         self.ui.stop_run_btn.setEnabled(True)
 
-    def frame_change(self):
+    def frame_change(self) -> None:
+        """
+        based on which item to add, hide other item configuraiton
+        frames
+        """
         frames = [
             self.ui.com_fr_2,
             self.ui.valve_fr,
@@ -181,26 +193,50 @@ class Update_UI(QMainWindow, SystemPara):
             else:
                 frame.setVisible(False)
 
-    def update_com_combox(self):
+    def update_com_combox(self) -> None:
+        """
+        update the com port list in com_set_cb
+        """
         self.ui.com_set_cb.clear()
         self.ui.com_set_cb.addItems(self.com_ports_list)
         self.ui.com_set_cb.setCurrentIndex(0)
 
-    def show_icon_side(self):
-
+    def show_icon_side(self) -> None:
+        """
+        whether to show the graphic view of item icons
+        if tab in in first and third, hide the view
+        """
         if self.ui.tabWidget.currentIndex() in [0, 3]:
             self.ui.frame_24.setHidden(True)
         else:
             self.ui.frame_24.setHidden(False)
 
-    def hide_modify_frame(self, bool1, bool2, bool3, bool4, bool5):
+    def hide_modify_frame(self,
+                          bool1: bool,
+                          bool2: bool,
+                          bool3: bool,
+                          bool4: bool,
+                          bool5: bool) -> None:
+        """
+        whether to hide/show item modify frame
+
+        Args:
+            bool1 (bool): whether to show modify_com_fr
+            bool2 (bool): whether to show modify_i2c_fr
+            bool3 (bool): whether to show modify_extra1_fr
+            bool4 (bool): whether to show modify_extra2_fr
+            bool5 (bool): whether to show check_i2c_fr
+        """
         self.ui.modify_com_fr.setVisible(bool1)
         self.ui.modify_i2c_fr.setVisible(bool2)
         self.ui.modify_extra1_fr.setVisible(bool3)
         self.ui.modify_extra2_fr.setVisible(bool4)
         self.ui.check_i2c_fr.setVisible(bool5)
 
-    def show_item(self):
+    def show_modify_item(self) -> None:
+        """
+        Find item from items_list and show the modification options
+        """
         if not self.ui.items_list.currentItem():
             self.ui.items_list.setCurrentRow(0)
         item_name = self.ui.items_list.currentItem().text()
@@ -290,7 +326,14 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 return
 
-    def open_file(self, filename):
+    def open_file(self, filename: str) -> None:
+        """
+        open a configuration json file (filename) and method file
+        and show all the items in the graphic view
+
+        Args:
+            filename (str): _description_
+        """
         self.draw_scene.clear()
         self.ui.tabWidget.setTabVisible(1, True)
         self.ui.tabWidget.setTabVisible(2, False)
@@ -303,21 +346,29 @@ class Update_UI(QMainWindow, SystemPara):
         self.show_all_items()
         self.set_items_pic()
 
-    def open_system(self):
+    def open_existing_system(self) -> None:
+        """
+        open an existing configured system json files
+        """
         if self.Conn_Flag:
             self.disconncet_sig.emit(True)
         self.ui.tabWidget.setCurrentIndex(1)
-        new_folder = QFileDialog.getExistingDirectory(
+        existing_folder = QFileDialog.getExistingDirectory(
             self.ui.load_system_btn,
             "Open folder",
             self.system_config_path,
         )
-        if new_folder:
-            self.config_file_path = os.path.join(new_folder, "config.json")
-            self.method_file_path = os.path.join(new_folder, "methods.json")
-        self.open_file(self.config_file_path)
+        if existing_folder:
+            self.config_file_path = os.path.join(
+                existing_folder, "config.json")
+            self.method_file_path = os.path.join(
+                existing_folder, "methods.json")
+            self.open_file(self.config_file_path)
 
     def config_system(self) -> None:
+        """
+        configure a new system and create blank json files
+        """
         if self.Conn_Flag:
             self.disconncet_sig.emit(True)
         json_list = []
@@ -343,7 +394,10 @@ class Update_UI(QMainWindow, SystemPara):
                 self.blank_json()
             self.open_file(self.config_file_path)
 
-    def show_all_items(self):
+    def show_all_items(self) -> None:
+        """
+        show all the items in the items_list widget
+        """
         self.ui.items_list.clear()
         self.ui.items_list.addItems(self.com_ports_list)
         self.ui.items_list.addItems(self.item_list)
@@ -353,7 +407,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def load_system(self) -> None:
         """
-        load system configuration
+        load system configuration and ready to run
         """
         new_folder = QFileDialog.getExistingDirectory(
             self.ui.load_system_btn,
@@ -368,7 +422,6 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.configure_lbl.setText(system_name)
             self.read_json()
             self.show_all_items()
-            # self.ui.system_view.clear()
             self.draw_scene.clear()
             self.set_items_pic()
             self.ui.tabWidget.setTabVisible(1, False)
@@ -381,6 +434,12 @@ class Update_UI(QMainWindow, SystemPara):
             self.btn_status_running()
 
     def set_items_pic(self) -> None:
+        """
+        set the pictures of each item type
+        self.items: dictionary
+                    key: item name
+                    value: icon object in the graphic view
+        """
         pic = [
             self.APP_DIR + "//src/view//valve.png",
             self.APP_DIR + "//src/view//liquid_pump.png",
@@ -388,7 +447,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//sensor.png",
             self.APP_DIR + "//src/view//detector.png",
         ]
-        self.items = {}
+        self.items: dict = {}
         for i, item in enumerate(self.all_items):
             for count, name in enumerate(item.keys()):
                 name_obj = idex_item(
@@ -402,24 +461,26 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 self.items[name] = name_obj
 
-    def get_icon_position(self):
-        for i, item in enumerate(self.all_items):
-            for count, name in enumerate(item.keys()):
-                pos = self.items[name].get_position()
-                item[name]["Position"] = [pos[0], pos[1]]
-        self.save_json()
-
-    def auto_arrange_icons(self):
+    def auto_arrange_icons(self) -> None:
+        """
+        auto arrange the icons and save the configurations
+        """
         for i, item in enumerate(self.items):
             column, row = divmod(i, 2)
             self.items[item].set_position(10 + row * 250, 10 + column * 250)
         self.save_configuration()
 
-    def save_configuration(self):
+    def save_configuration(self) -> None:
+        """
+        get all item positions and save the configuration json file
+        """
         self.get_items_position()
         self.save_json()
 
-    def save_as_configuration(self):
+    def save_as_configuration(self) -> None:
+        """
+        save current configuration as another file, and open the file
+        """
         new_json_file = QFileDialog.getSaveFileName(
             self.ui.set_up_system_btn,
             "Save Configuration as",
@@ -431,13 +492,19 @@ class Update_UI(QMainWindow, SystemPara):
             self.save_configuration()
             self.open_file(new_json_file)
 
-    def get_items_position(self):
+    def get_items_position(self) -> None:
+        """
+        get the position of all items
+        """
         for i, item in enumerate(self.all_items):
             for name in item.keys():
                 pos = self.items[name].get_position()
                 self.all_items[i][name]["Position"] = [pos[0], pos[1]]
 
-    def add_item(self):
+    def add_item(self) -> None:
+        """
+        add an idex item to the system
+        """
         chosen_num = self.ui.set_item_list_cb.currentIndex()
         self.added_item = False
         num_items = len(self.item_list)
@@ -462,7 +529,10 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def add_com(self):
+    def add_com(self) -> None:
+        """
+        add a com port
+        """
         missing_info = True
         name = self.ui.com_port_name_le.text()
         if name:
@@ -480,7 +550,14 @@ class Update_UI(QMainWindow, SystemPara):
         else:
             self.show_msg("Need a name!", "Please add a name")
 
-    def add_valve(self, row, column):
+    def add_valve(self, row: int, column: int) -> None:
+        """
+        add a valve and put in the graphic view based on row, column position
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
         try:
             name = self.ui.valve_name_le.text()
             if name:
@@ -534,7 +611,14 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def add_liquid_pump(self, row, column):
+    def add_liquid_pump(self, row: int, column: int) -> None:
+        """
+        add a liquid pump
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
         try:
             name = self.ui.pump_name_le.text()
             if name:
@@ -603,7 +687,14 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def add_degasser(self, row, column):
+    def add_degasser(self, row: int, column: int) -> None:
+        """
+        add a degasser
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
         try:
             name = self.ui.degasser_name_le.text()
             if name:
@@ -644,7 +735,14 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def add_ps200(self, row, column):
+    def add_ps200(self, row: int, column: int) -> None:
+        """
+        add a ps200 pressure transducer
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
         try:
             name = self.ui.ps200_name_le.text()
             if name:
@@ -684,7 +782,14 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def add_uv(self, row, column):
+    def add_uv(self, row: int, column: int) -> None:
+        """
+        add a UV detector
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
         try:
             name = self.ui.uv_name_le.text()
             if name:
@@ -724,7 +829,10 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def modify_item(self):
+    def modify_item(self) -> None:
+        """
+        modify an item and save it
+        """
         try:
             row = self.ui.items_list.currentRow()
             item_name = self.ui.items_list.currentItem().text()
@@ -757,7 +865,10 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def delete_item(self):
+    def delete_item(self) -> None:
+        """
+        delete an item
+        """
         try:
             row = self.ui.items_list.currentRow()
             item_name = self.ui.items_list.currentItem().text()
@@ -925,7 +1036,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def add_degasser_to_list(self) -> None:
         """
-        add a wait command to the method step
+        add a degasser command to the method step
         """
         vac_pump_name = self.ui.vacuum_list_combo.currentText()
         if self.ui.vac_level_le.text().replace(".", "").isdigit():
@@ -950,7 +1061,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def add_uv_to_list(self) -> None:
         """
-        add a wait command to the method step
+        add a UV command to the method step
         """
         uv_name = self.ui.uv_cb.currentText()
         uv_action_txt = self.ui.uv_action_cb.currentText()
@@ -1092,35 +1203,19 @@ class Update_UI(QMainWindow, SystemPara):
         steps = self.list_methods[highlighted_method]
         for step in steps:
             item = QListWidgetItem()
-            if step not in [
-                "Clear Sample Line",
-                "Full Dispense Pump",
-                "Home Pump and fully dispensing",
-                "Prime Sample Line",
-                "Start trigger",
-                "Start trigger 1",
-                "Start trigger 2",
-            ]:
-                item.setFlags(
-                    qtc.Qt.ItemIsSelectable
-                    | qtc.Qt.ItemIsEditable
-                    | qtc.Qt.ItemIsDragEnabled
-                    | qtc.Qt.ItemIsUserCheckable
-                    | qtc.Qt.ItemIsEnabled
-                )
-            else:
-                item.setFlags(
-                    qtc.Qt.ItemIsSelectable
-                    | qtc.Qt.ItemIsDragEnabled
-                    # | qtc.Qt.ItemIsUserCheckable
-                    | qtc.Qt.ItemIsEnabled
-                )
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
             item.setText(f"{step}")
             self.ui.method_step_Lw.addItem(item)
 
-    def run_method_step(self) -> None:
+    def show_run_method_step(self) -> None:
         """
-        add method steps into the method list GUI
+        show method steps into the method list GUI
         """
         self.ui.frame_19.setVisible(False)
         self.ui.method_step_Lw_2.clear()
@@ -1285,8 +1380,8 @@ class Update_UI(QMainWindow, SystemPara):
         """
         show sequence run method list on GUI
         """
-        self.ui.full_run_lw_1.clear()
-        self.ui.full_run_lw_1.addItems(self.full_run_method)
+        self.ui.sequenc_step_lw.clear()
+        self.ui.sequenc_step_lw.addItems(self.full_run_method)
 
     def full_run_list(self) -> None:
         """
@@ -1294,8 +1389,8 @@ class Update_UI(QMainWindow, SystemPara):
         """
         self.full_run_method = []
         self.full_run_method.append([])
-        for number in range(self.ui.full_run_lw_1.count()):
-            method = self.ui.full_run_lw_1.item(number).text()
+        for number in range(self.ui.sequenc_step_lw.count()):
+            method = self.ui.sequenc_step_lw.item(number).text()
             if method in self.list_methods:
                 self.full_run_method[number].append(method)
             else:
@@ -1308,8 +1403,8 @@ class Update_UI(QMainWindow, SystemPara):
         """
         match method from two listwidgets
         """
-        if self.ui.full_run_lw_1.currentItem():
-            chosen_method = self.ui.full_run_lw_1.currentItem().text()
+        if self.ui.sequenc_step_lw.currentItem():
+            chosen_method = self.ui.sequenc_step_lw.currentItem().text()
             item = self.ui.avail_method_lw_4.findItems(
                 chosen_method, qtc.Qt.MatchExactly
             )[0]
@@ -1326,8 +1421,8 @@ class Update_UI(QMainWindow, SystemPara):
             [cycle number, method number, step number, is_full_run]
         """
         if position[3]:
-            self.ui.full_run_lw_1.clearSelection()
-            self.ui.full_run_lw_1.setCurrentRow(position[1])
+            self.ui.sequenc_step_lw.clearSelection()
+            self.ui.sequenc_step_lw.setCurrentRow(position[1])
             self.ui.method_step_Lw_2.clearSelection()
             self.ui.method_step_Lw_2.setCurrentRow(position[2])
             method = self.ui.avail_method_lw_4.currentItem().text()
@@ -1339,9 +1434,9 @@ class Update_UI(QMainWindow, SystemPara):
         else:
             if position[4]:
                 self.ui.method_step_Lw.clearSelection()
-                self.ui.method_step_Lw.setCurrentRow(position[2])
+                self.ui.method_step_Lw.setCurrentRow(position[5][0])
                 method = "quick method"
-                total_steps = self.ui.method_step_Lw.count()
+                total_steps = position[5][1]
             else:
                 self.ui.method_step_Lw_2.clearSelection()
                 self.ui.method_step_Lw_2.setCurrentRow(position[2])
@@ -1352,23 +1447,28 @@ class Update_UI(QMainWindow, SystemPara):
                 + f"(step{position[2]+1}/{total_steps}) "
             )
 
-    def generate_quick_run(self):
+    def generate_quick_run(self) -> None:
+        """
+        generate a quick run based on selections
+        """
         seqlist = []
         log.info("Start single method run ")
-        if self.ui.method_step_Lw.count() > 0:
+        selected_index = self.ui.method_step_Lw.selectedIndexes()
+        selected_num = [index.row() for index in selected_index]
+        selected_item = [index.data() for index in selected_index]
+        if len(selected_num) > 0:
             valid_step = True
             self.log_file = False
-            for x in range(self.ui.method_step_Lw.count()):
-                step = self.ui.method_step_Lw.item(x).text()
-                if self.step_check(step, x + 1):
+            for x, step in enumerate(selected_item):
+                if self.step_check(step, selected_num[x]+1):
                     seqlist.append(step)
                 else:
                     valid_step = False
-                    self.ui.method_step_Lw.setCurrentRow(x)
+                    self.ui.method_step_Lw.setCurrentItem(step)
                     break
             if valid_step:
                 self.sequence_generated.emit(
-                    1, [["quick"]], [[seqlist]], False, True
+                    1, [["quick"]], [[seqlist]], False, True, selected_num
                 )
 
         else:
@@ -1409,11 +1509,11 @@ class Update_UI(QMainWindow, SystemPara):
                     else:
                         self.filename_generate(name)
                         self.sequence_generated.emit(
-                            1, [[method]], [[seqlist]], False, False
+                            1, [[method]], [[seqlist]], False, False, []
                         )
                 else:
                     self.sequence_generated.emit(
-                        1, [[method]], [[seqlist]], False, False
+                        1, [[method]], [[seqlist]], False, False, []
                     )
 
         else:
@@ -1433,13 +1533,13 @@ class Update_UI(QMainWindow, SystemPara):
         valid_step = True
         count_num = 0
 
-        if self.ui.full_run_lw_1.count() > 0:
+        if self.ui.sequenc_step_lw.count() > 0:
             has_item = True
             runlist.append([])
             seqlist.append([])
             cycle_num = int(self.ui.run_times.text())
-            for x in range((self.ui.full_run_lw_1.count())):
-                method = self.ui.full_run_lw_1.item(x).text()
+            for x in range((self.ui.sequenc_step_lw.count())):
+                method = self.ui.sequenc_step_lw.item(x).text()
                 runlist[count_num].append(method)
                 if method not in self.list_methods.keys():
                     has_error = True
@@ -1451,7 +1551,7 @@ class Update_UI(QMainWindow, SystemPara):
                                 f"Check step {num+1} of {method}",
                             )
                             valid_step = False
-                            self.ui.full_run_lw_1.setCurrentRow(x)
+                            self.ui.sequenc_step_lw.setCurrentRow(x)
                             self.ui.method_step_Lw.setCurrentRow(num)
                             break
                     if valid_step:
@@ -1460,7 +1560,7 @@ class Update_UI(QMainWindow, SystemPara):
 
         if not has_error and valid_step:
             self.sequence_generated.emit(
-                cycle_num, runlist, seqlist, True, False
+                cycle_num, runlist, seqlist, True, False, []
             )
         else:
             QMessageBox.information(
@@ -1512,15 +1612,15 @@ class Update_UI(QMainWindow, SystemPara):
         add a method to full run list
         """
         highlighted_method = self.ui.avail_method_lw_4.currentItem().text()
-        self.ui.full_run_lw_1.addItem(highlighted_method)
+        self.ui.sequenc_step_lw.addItem(highlighted_method)
         # self.ui.run_list_lw.addItem(highlighted_method)
 
     def delete_from_full_run(self, num) -> None:
         """
         delete a method from full run list
         """
-        highlighted_method = self.ui.full_run_lw_1.currentRow()
-        self.ui.full_run_lw_1.takeItem(highlighted_method)
+        highlighted_method = self.ui.sequenc_step_lw.currentRow()
+        self.ui.sequenc_step_lw.takeItem(highlighted_method)
 
     def set_folder(self) -> None:
         """

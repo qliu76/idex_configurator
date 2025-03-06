@@ -10,27 +10,26 @@ log = logging.getLogger(__name__)
 class Pyqtfig:
     def __init__(
         self,
-        background="w",
-        p_list=[],
-        uv_list=[],
-        title="",
-        xlabel="",
-        ylabel="",
-        y2label="",
-        with_legend=False,
+        background: str = "w",
+        p_list: list = [],
+        uv_list: list = [],
+        title: str = "",
+        xlabel: str = "",
+        ylabel: str = "",
+        y2label: str = "",
+        with_legend: bool = False,
     ) -> None:
         """
         initiate Pyqtfig class
 
         Args:
             background (str, optional): background color. Defaults to "w".
-            line_count (int, optional): number of lines. Defaults to 1.
+            p_list (list): pressure name list. Defaults to empty list.
+            uv_list (list): uv name list. Defaults to empty list.
             title (str, optional): plot title. Defaults to "".
             xlabel (str, optional): plot x axis label. Defaults to "".
             ylabel (str, optional): plot y axis label. Defaults to "".
-            data_name (str, optional): legend of data. Defaults to "".
             y2label (str, optional): y2 axis label. Defaults to "".
-            y2data_name (str, optional): legend of 2nd data. Defaults to "".
             with_legend (bool, optional): w/wo legend. Defaults to False.
         """
         super(Pyqtfig, self).__init__()
@@ -66,7 +65,10 @@ class Pyqtfig:
         if self.with_legend:
             self.canvas.addLegend()
 
-    def initialization(self):
+    def initialization(self) -> None:
+        """
+        initialize the lines in the plot
+        """
         count = 0
         if len(self.p_list) != 0:
             count += 1
@@ -139,8 +141,8 @@ class Plot_fig:
 
         Parameters
         ----------
-        canvas : matplotlib canvas class
-            a canvas for drawing
+        p_list (list): pressure name list..
+        uv_list (list/): uv name list.
         """
         super(Plot_fig, self).__init__()
         self.rt_plot_fig = Pyqtfig(
@@ -153,7 +155,7 @@ class Plot_fig:
             y2label="UV (mAu)",
             with_legend=True,
         )
-        self.plot_vline = False
+        self.plot_vline: bool = False
         self.vline1s: list = []
 
     @qtc.Slot(bool)
