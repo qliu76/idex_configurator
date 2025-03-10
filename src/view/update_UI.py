@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QInputDialog,
     QLineEdit,
+    QCheckBox
 )
 
 from model import SystemPara
@@ -51,12 +52,12 @@ class Update_UI(QMainWindow, SystemPara):
         self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
         self.setWindowFlag(qtc.Qt.WindowMaximizeButtonHint, True)
         self.setWindowIcon(QIcon(self.icon_file_path))
-        self.setWindowTitle("Gas Selectivity Tester")
+        self.setWindowTitle("IDEX Configurator")
         self.ui.tabWidget.setTabVisible(1, False)
         self.ui.tabWidget.setTabVisible(2, False)
         self.ui.tabWidget.setTabVisible(3, False)
         self.ui.tabWidget.setTabVisible(4, False)
-
+        self.ui.live_plot_chb.setVisible(False)
         self.draw_scene: object = QGraphicsScene(self)
         self.draw_scene.setSceneRect(0, 0, 450, 700)
         self.ui.system_view.setScene(self.draw_scene)
@@ -67,7 +68,8 @@ class Update_UI(QMainWindow, SystemPara):
             "liquid_pump",
             "degasser",
             "PS200",
-            "UV detector"
+            "UV detector",
+            "Continuous Flow Pump",
         ]
         self.com_ports_list = []
         self.ui.set_item_list_cb.addItems(self.set_items)
@@ -80,7 +82,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.load_system_btn.clicked.connect(self.load_system)
         self.ui.get_para_btn.clicked.connect(self.read_json)
         self.ui.load_existing_system_btn.clicked.connect(
-            self.open_existing_system)
+            self.open_existing_system
+        )
         self.ui.save_config_btn.clicked.connect(self.save_configuration)
         self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
         self.ui.items_list.currentTextChanged.connect(self.show_modify_item)
@@ -96,11 +99,15 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.ui.add_wait_btn.clicked.connect(self.add_wait_to_list)
         self.ui.add_pump_btn.clicked.connect(self.add_pump_run_to_list)
+        self.ui.add_home_pump_btn.clicked.connect(self.add_home_pump_to_list)
         self.ui.add_logging_btn.clicked.connect(
             self.add_logging_action_to_list
         )
         self.ui.add_valve_btn.clicked.connect(self.add_moving_valve_to_list)
         self.ui.add_degasser_btn.clicked.connect(self.add_degasser_to_list)
+        self.ui.add_uv_btn.clicked.connect(self.add_uv_to_list)
+        self.ui.add_balance_uv_btn.clicked.connect(self.add_balance_uv_to_list)
+        self.ui.add_cfp_btn.clicked.connect(self.add_cfp_action_to_list)
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
         self.ui.save_method_btn.clicked.connect(self.save_method)
@@ -128,45 +135,79 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.connect_btn.setDisabled(False)
         self.ui.disconnect_btn.setDisabled(True)
         self.popup_info.connect(self.show_msg)
-        self.ui.sequenc_step_lw.currentItemChanged.connect(
-            self.show_method
+        self.ui.sequence_step_lw.currentItemChanged.connect(self.show_method)
+        self.ui.sequence_step_lw.itemClicked.connect(self.show_method)
+        self.ui.save_as_seq_btn.clicked.connect(
+            lambda: self.save_sequence(True)
         )
-        self.ui.sequenc_step_lw.itemClicked.connect(self.show_method)
+        self.ui.save_seq_btn.clicked.connect(lambda: self.save_sequence(False))
+        self.ui.avail_seq_lw.itemClicked.connect(self.show_sequence_list)
+        self.ui.clear_seq_btn.clicked.connect(self.ui.sequence_step_lw.clear)
+        self.ui.clear_method_btn.clicked.connect(self.ui.method_step_Lw.clear)
+        self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
+        self.ui.run_system_btn.clicked.connect(self.start_connect_system)
+        self.live_plot_window.ui.left_y_cb.currentIndexChanged.connect(
+            self.set_y1_list)
+        self.live_plot_window.ui.right_y_cb.currentIndexChanged.connect(
+            self.set_y2_list)
 
         self.ui.statusBar.showMessage("Choose what to do")
+        self.i2c_window = search_i2c()
+        self.y1_chb_list = []
+        self.y2_chb_list = []
+        self.plot_window_opened = 0
 
     def open_i2c_window(self) -> None:
         """
         to open the search i2c window
         """
-        self.i2c_window = search_i2c()
         self.i2c_window.show()
+
+    def btn_status_connected(self) -> None:
+        """
+        buttons state when the system is not connected
+        """
+        self.ui.frame_10.setEnabled(False)
+        self.ui.run_btn.setEnabled(False)
+        self.ui.stop_btn.setEnabled(False)
 
     def btn_status_ready(self) -> None:
         """
         Button status setting to enabled
         """
         self.ui.frame_10.setEnabled(True)
-        self.ui.lineEdit.setEnabled(True)
-        self.ui.run_method_btn.setEnabled(True)
-        self.ui.run_sequce_btn.setEnabled(True)
-        self.ui.del_step_btn.setEnabled(True)
-        self.ui.frame_71.setEnabled(True)
-        self.ui.stop_btn.setEnabled(False)
+        self.ui.frame_75.setEnabled(True)
+        self.ui.frame_30.setEnabled(True)
+        self.ui.frame_17.setEnabled(True)
+        self.ui.frame_100.setEnabled(True)
+        self.ui.frame.setEnabled(True)
         self.ui.stop_run_btn.setEnabled(False)
+
+        self.ui.frame_15.setEnabled(True)
+        self.ui.frame_80.setEnabled(True)
+        self.ui.frame_77.setEnabled(True)
+        self.ui.method_step_Lw.setEnabled(True)
+        self.ui.run_btn.setEnabled(True)
+        self.ui.stop_btn.setEnabled(False)
 
     def btn_status_running(self) -> None:
         """
         Button status setting to disabled
         """
-        self.ui.frame_10.setEnabled(False)
-        self.ui.lineEdit.setEnabled(False)
-        self.ui.run_method_btn.setEnabled(False)
-        self.ui.run_sequce_btn.setEnabled(False)
-        self.ui.del_step_btn.setEnabled(False)
-        self.ui.frame_71.setEnabled(False)
-        self.ui.stop_btn.setEnabled(True)
+        self.ui.frame_10.setEnabled(True)
+        self.ui.frame_75.setEnabled(False)
+        self.ui.frame_30.setEnabled(False)
+        self.ui.frame_17.setEnabled(False)
+        self.ui.frame_100.setEnabled(True)
+        self.ui.frame.setEnabled(False)
         self.ui.stop_run_btn.setEnabled(True)
+
+        self.ui.frame_15.setEnabled(False)
+        self.ui.frame_80.setEnabled(False)
+        self.ui.frame_77.setEnabled(False)
+        self.ui.method_step_Lw.setEnabled(False)
+        self.ui.run_btn.setEnabled(False)
+        self.ui.stop_btn.setEnabled(True)
 
     def frame_change(self) -> None:
         """
@@ -179,7 +220,8 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.pump_fr,
             self.ui.degasser_fr,
             self.ui.ps200_fr,
-            self.ui.uv_fr
+            self.ui.uv_fr,
+            self.ui.cfp_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         if num == 0:
@@ -206,17 +248,14 @@ class Update_UI(QMainWindow, SystemPara):
         whether to show the graphic view of item icons
         if tab in in first and third, hide the view
         """
-        if self.ui.tabWidget.currentIndex() in [0, 3]:
+        if self.ui.tabWidget.currentIndex() == 0:
             self.ui.frame_24.setHidden(True)
         else:
             self.ui.frame_24.setHidden(False)
 
-    def hide_modify_frame(self,
-                          bool1: bool,
-                          bool2: bool,
-                          bool3: bool,
-                          bool4: bool,
-                          bool5: bool) -> None:
+    def hide_modify_frame(
+        self, bool1: bool, bool2: bool, bool3: bool, bool4: bool, bool5: bool
+    ) -> None:
         """
         whether to hide/show item modify frame
 
@@ -321,9 +360,16 @@ class Update_UI(QMainWindow, SystemPara):
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.uvs[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.uvs[item]["COM"])
-                self.ui.modify_i2c_le.setText(
-                    str(self.uvs[item]["Address"])
-                )
+                self.ui.modify_i2c_le.setText(str(self.uvs[item]["Address"]))
+                return
+        for item in self.cfp_list:
+            if item_name == item:
+                self.modify_num = 6
+                self.modify_item_bool = [True, True, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.cfps[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.cfps[item]["COM"])
+                self.ui.modify_i2c_le.setText(str(self.cfps[item]["Address"]))
                 return
 
     def open_file(self, filename: str) -> None:
@@ -360,9 +406,11 @@ class Update_UI(QMainWindow, SystemPara):
         )
         if existing_folder:
             self.config_file_path = os.path.join(
-                existing_folder, "config.json")
+                existing_folder, "config.json"
+            )
             self.method_file_path = os.path.join(
-                existing_folder, "methods.json")
+                existing_folder, "methods.json"
+            )
             self.open_file(self.config_file_path)
 
     def config_system(self) -> None:
@@ -399,11 +447,14 @@ class Update_UI(QMainWindow, SystemPara):
         show all the items in the items_list widget
         """
         self.ui.items_list.clear()
-        self.ui.items_list.addItems(self.com_ports_list)
-        self.ui.items_list.addItems(self.item_list)
-        len = self.ui.items_list.count()
-        self.ui.items_list.setCurrentRow(len - 1)
-        self.ui.items_list.setCurrentRow(0)
+        if len(self.com_ports_list) > 0:
+            self.ui.items_list.addItems(self.com_ports_list)
+        if len(self.item_list) > 0:
+            self.ui.items_list.addItems(self.item_list)
+        item_len = self.ui.items_list.count()
+        if item_len > 0:
+            self.ui.items_list.setCurrentRow(item_len - 1)
+            self.ui.items_list.setCurrentRow(0)
 
     def load_system(self) -> None:
         """
@@ -418,20 +469,28 @@ class Update_UI(QMainWindow, SystemPara):
             self.config_file_path = os.path.join(new_folder, "config.json")
             self.method_file_path = os.path.join(new_folder, "methods.json")
             self.RESULTS_PATH = os.path.join(new_folder, "Results")
-            system_name = self.config_file_path.split("/")[-1].split(".")[0]
-            self.ui.configure_lbl.setText(system_name)
-            self.read_json()
-            self.show_all_items()
-            self.draw_scene.clear()
-            self.set_items_pic()
-            self.ui.tabWidget.setTabVisible(1, False)
-            self.ui.tabWidget.setTabVisible(2, True)
-            self.ui.tabWidget.setTabVisible(3, True)
-            self.ui.tabWidget.setTabVisible(4, True)
-            self.ui.tabWidget.setCurrentIndex(2)
-            self.get_com_port()
-            self.update_method()
-            self.btn_status_running()
+            self.start_connect_system()
+
+    def start_connect_system(self) -> None:
+        """
+        start connect system
+        """
+        system_name = self.config_file_path.split("/")[-1].split(".")[0]
+        self.ui.configure_lbl.setText(system_name)
+        self.read_json()
+        self.show_all_items()
+        self.draw_scene.clear()
+        self.set_items_pic()
+        self.ui.tabWidget.setTabVisible(1, False)
+        self.ui.tabWidget.setTabVisible(2, True)
+        self.ui.tabWidget.setTabVisible(3, True)
+        self.ui.tabWidget.setTabVisible(4, True)
+        self.ui.tabWidget.setCurrentIndex(2)
+        self.get_com_port()
+        self.update_method()
+        self.update_sequence()
+        self.btn_status_connected()
+        self.initilize_method_dev()
 
     def set_items_pic(self) -> None:
         """
@@ -446,14 +505,19 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//vacuum_pump.png",
             self.APP_DIR + "//src/view//sensor.png",
             self.APP_DIR + "//src/view//detector.png",
+            self.APP_DIR + "//src/view//detector.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
             for count, name in enumerate(item.keys()):
+                if self.Conn_Flag:
+                    status = str(item[name]["Status"])
+                else:
+                    status = "Not Connected"
                 name_obj = idex_item(
                     pic[i],
                     item[name]["Name"],
-                    str(item[name]["Status"]),
+                    status,
                     self.draw_scene,
                 )
                 name_obj.set_position(
@@ -523,6 +587,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_ps200(row, column)
                 case 5:
                     self.add_uv(row, column)
+                case 6:
+                    self.add_cfp(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -604,7 +670,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Total_pos": int(total_pos),
-                "Status": None,
+                "Status": 1,
                 "Position": [10 + row * 250, 10 + column * 250],
             }
             self.added_item = True
@@ -818,11 +884,58 @@ class Update_UI(QMainWindow, SystemPara):
             #     )
             #     return
 
-            self.PS200s[name] = {
+            self.uvs[name] = {
                 "COM": com_port,
                 "Address": None,  # int(i2c_address),
                 "Name": name,
-                "Status": None,
+                "Status": 40000,
+                "Position": [10 + row * 250, 10 + column * 250],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_cfp(self, row: int, column: int) -> None:
+        """
+        add a continuous flow pump
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.cfp_name_le.text()
+            if name:
+                if name in self.cfp_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "CFP name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+
+            self.cfps[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Status": "",
                 "Position": [10 + row * 250, 10 + column * 250],
             }
             self.added_item = True
@@ -986,7 +1099,7 @@ class Update_UI(QMainWindow, SystemPara):
         )
         item.setText(
             f"Move {self.ui.valve_list_combo.currentText()} "
-            + f"to {self.ui.cb_valve_pos.currentText()}"
+            + f"to position {self.ui.cb_valve_pos.currentText()}"
         )
         self.ui.method_step_Lw.addItem(item)
 
@@ -1034,6 +1147,23 @@ class Update_UI(QMainWindow, SystemPara):
                 "Please put numbers only!",
             )
 
+    def add_home_pump_to_list(self) -> None:
+        """
+        add a pump command to the method step
+        """
+        pump_name = self.ui.pump_list_combo_2.currentText()
+        if pump_name:
+            item = QListWidgetItem()
+            item.setText(f"Home {pump_name}")
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            self.ui.method_step_Lw.addItem(item)
+
     def add_degasser_to_list(self) -> None:
         """
         add a degasser command to the method step
@@ -1074,14 +1204,59 @@ class Update_UI(QMainWindow, SystemPara):
                 | qtc.Qt.ItemIsUserCheckable
                 | qtc.Qt.ItemIsEnabled
             )
-            item.setText(
-                f"{uv_action_txt} {uv_name}"
-            )
+            item.setText(f"{uv_action_txt} {uv_name}")
             self.ui.method_step_Lw.addItem(item)
         else:
             QMessageBox.information(
                 self,
                 "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_balance_uv_to_list(self) -> None:
+        """
+        add a UV command to the method step
+        """
+        uv_name = self.ui.uv_cb.currentText()
+        if uv_name:
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            item.setText(f"Balance {uv_name}")
+            self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only",
+                "Please put numbers only!",
+            )
+
+    def add_cfp_action_to_list(self) -> None:
+        """
+        add a continuous flow pump command to the method step
+        """
+        if self.ui.cfp_flow_rate_le.text().replace(".", "").isdigit():
+            flowrate = self.ui.cfp_flow_rate_le.text()
+            cfp_name = self.ui.cfp_cb.currentText()
+            item = QListWidgetItem()
+            item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            item.setText(f"Run CFP {cfp_name} at {flowrate} uL/min")
+            self.ui.method_step_Lw.addItem(item)
+        else:
+            QMessageBox.information(
+                self,
+                "Numbers only for flow rate",
                 "Please put numbers only!",
             )
 
@@ -1122,6 +1297,26 @@ class Update_UI(QMainWindow, SystemPara):
         """
         self.ui.method_step_Lw.clear()
 
+    def delete_sequence(self) -> None:
+        """
+        delete a sequence list
+        """
+        highlighted_seq = self.ui.avail_seq_lw.currentItem()
+        highlighted_num = self.ui.avail_seq_lw.currentRow()
+        if highlighted_seq:
+            chosen_seq = highlighted_seq.text()
+            if chosen_seq in self.list_sequences.keys():
+                self.list_sequences.pop(chosen_seq)
+                self.save_method_json()
+                self.update_sequence()
+                if self.ui.avail_seq_lw.count() > highlighted_num:
+                    self.ui.avail_seq_lw.setCurrentRow(highlighted_num)
+                elif self.ui.avail_seq_lw.count() > 0:
+                    self.ui.avail_seq_lw.setCurrentRow(0)
+            else:
+                self.update_sequence()
+            self.show_sequence_list()
+
     def save_method(self) -> None:
         """
         save the method steps in method.json file
@@ -1144,6 +1339,7 @@ class Update_UI(QMainWindow, SystemPara):
             if filename:
                 method = {filename: txt_data}
                 self.list_methods.update(method)
+                self.save_method_json()
                 self.update_method()
                 highlighted_method = (
                     self.ui.avail_method_lw.findItems(
@@ -1174,44 +1370,56 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.avail_method_lw_4.addItem(key)
                 self.ui.add_to_method_lw.addItem(key)
 
+    def update_sequence(self) -> None:
+        """
+        update sequence list
+        """
+        if not self.running:
+            self.read_method_json()
+            self.ui.avail_seq_lw.clear()
+
+            for key in sorted(self.list_sequences):
+                self.ui.avail_seq_lw.addItem(key)
+
     def method_step(self) -> None:
         """
         display method steps on GUI
         """
         self.ui.method_step_Lw.clear()
         highlighted_method = self.ui.avail_method_lw.currentItem()
-        highlighted_txt = highlighted_method.text()
+        if highlighted_method:
+            highlighted_txt = highlighted_method.text()
 
-        if self.ui.avail_method_lw.count() != len(self.list_methods):
-            self.update_method()
+            if self.ui.avail_method_lw.count() != len(self.list_methods):
+                self.update_method()
 
-        if highlighted_txt in self.list_methods:
-            highlighted_method = (
-                self.ui.avail_method_lw.findItems(
-                    highlighted_txt, qtc.Qt.MatchExactly
+            if highlighted_txt in self.list_methods:
+                highlighted_method = (
+                    self.ui.avail_method_lw.findItems(
+                        highlighted_txt, qtc.Qt.MatchExactly
+                    )
+                )[0]
+                self.ui.avail_method_lw.setCurrentItem(highlighted_method)
+            else:
+                self.ui.avail_method_lw.setCurrentIndex(-1)
+            highlighted_method = self.ui.avail_method_lw.currentItem().text()
+
+            self.ui.save_current_method_btn.setDisabled(False)
+            self.ui.del_step_btn.setDisabled(False)
+            self.ui.delete_method_btn.setDisabled(False)
+
+            steps = self.list_methods[highlighted_method]
+            for step in steps:
+                item = QListWidgetItem()
+                item.setFlags(
+                    qtc.Qt.ItemIsSelectable
+                    | qtc.Qt.ItemIsEditable
+                    | qtc.Qt.ItemIsDragEnabled
+                    | qtc.Qt.ItemIsUserCheckable
+                    | qtc.Qt.ItemIsEnabled
                 )
-            )[0]
-            self.ui.avail_method_lw.setCurrentItem(highlighted_method)
-        else:
-            self.ui.avail_method_lw.setCurrentIndex(-1)
-        highlighted_method = self.ui.avail_method_lw.currentItem().text()
-
-        self.ui.save_current_method_btn.setDisabled(False)
-        self.ui.del_step_btn.setDisabled(False)
-        self.ui.delete_method_btn.setDisabled(False)
-
-        steps = self.list_methods[highlighted_method]
-        for step in steps:
-            item = QListWidgetItem()
-            item.setFlags(
-                qtc.Qt.ItemIsSelectable
-                | qtc.Qt.ItemIsEditable
-                | qtc.Qt.ItemIsDragEnabled
-                | qtc.Qt.ItemIsUserCheckable
-                | qtc.Qt.ItemIsEnabled
-            )
-            item.setText(f"{step}")
-            self.ui.method_step_Lw.addItem(item)
+                item.setText(f"{step}")
+                self.ui.method_step_Lw.addItem(item)
 
     def show_run_method_step(self) -> None:
         """
@@ -1254,6 +1462,33 @@ class Update_UI(QMainWindow, SystemPara):
         else:
             self.save_method()
 
+    def save_sequence(self, new: bool) -> None:
+        """
+        save method lists into a sequence
+        """
+        method_list = []
+        length = self.ui.sequence_step_lw.count()
+        for i in range(length):
+            step = self.ui.sequence_step_lw.item(i).text()
+            method_list.append(step)
+        if self.ui.avail_seq_lw.currentItem():
+            filename = self.ui.avail_seq_lw.currentItem().text()
+        else:
+            new = True
+        if new:
+            filename, okPressed = QInputDialog.getText(
+                None, "Sequence Name", "Sequence name", QLineEdit.Normal, ""
+            )
+        if filename:
+            seq = {filename: method_list}
+            self.list_sequences.update(seq)
+            self.save_method_json()
+            self.update_sequence()
+            highlighted_method = (
+                self.ui.avail_seq_lw.findItems(filename, qtc.Qt.MatchExactly)
+            )[0]
+            self.ui.avail_seq_lw.setCurrentItem(highlighted_method)
+
     def step_check(self, step_line: str, num: int) -> bool:
         """
         check the step whether it meets certain format
@@ -1266,10 +1501,6 @@ class Update_UI(QMainWindow, SystemPara):
             step number
         """
         words = step_line.split()
-        # port_list = list(self.sampling_valve_ports.keys()) + [
-        #     "current sample",
-        #     "next sample",
-        # ]
         if step_line.startswith("Aspirate") or step_line.startswith(
             "Dispense"
         ):
@@ -1287,6 +1518,12 @@ class Update_UI(QMainWindow, SystemPara):
                 self.show_msg(
                     "Check number", f"Check Volume number in step {num}!"
                 )
+                return False
+            return True
+        elif step_line.startswith("Home"):
+            pump = " ".join(words[1:])
+            if pump not in self.liquid_pump_list:
+                self.show_msg("Pump name not found", f"Check step {num}")
                 return False
             return True
         elif step_line.startswith("Wait"):
@@ -1347,8 +1584,34 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             if uv_sel_name not in self.uv_list:
                 self.show_msg(
-                    "UV detector name not found", f"Check step {num}")
+                    "UV detector name not found", f"Check step {num}"
+                )
                 return False
+            return True
+        elif step_line.startswith("Balance"):
+            uv_sel_name = " ".join(words[1:])
+            if uv_sel_name not in self.uv_list:
+                self.show_msg(
+                    "UV detector name not found", f"Check step {num}"
+                )
+                return False
+            return True
+        elif step_line.startswith("Run"):
+            name_index = words.index("CFP")
+            flowrate_index = words.index("at")
+            cfp_sel_name = " ".join(words[name_index + 1:flowrate_index])
+            flowrate = " ".join(words[flowrate_index + 1:-1])
+            if cfp_sel_name not in self.cfp_list:
+                self.show_msg(
+                    "CFP name not found", f"Check step {num}"
+                )
+                return False
+            if not flowrate.isnumeric():
+                self.show_msg(
+                    "Check number", f"Check Flow Rate number in step {num}!"
+                )
+                return False
+            return True
         else:
             self.show_msg("Check step", f"Please check step {num} text")
             return False
@@ -1362,53 +1625,83 @@ class Update_UI(QMainWindow, SystemPara):
         if highlighted_method:
             chosen_method = highlighted_method.text()
             if chosen_method in self.list_methods.keys():
-                self.list_methods.pop(chosen_method)
-                # while chosen_method in self.full_run_method:
-                #     self.full_run_method.remove(chosen_method)
-                #     self.save_json()
-                self.show_full_list()
-                self.update_method()
-                if self.ui.avail_method_lw.count() > highlighted_num:
-                    self.ui.avail_method_lw.setCurrentRow(highlighted_num)
-                elif self.ui.avail_method_lw.count() > 0:
-                    self.ui.avail_method_lw.setCurrentRow(0)
+                delete_item = True
+                for key, seq in self.list_sequences.items():
+                    for line in seq:
+                        if chosen_method == line:
+                            del_method = QMessageBox.question(
+                                self,
+                                f"Method in Sequences {key}",
+                                "Are you sure that you want to delete?",
+                                QMessageBox.Yes | QMessageBox.No,
+                            )
+                            if del_method == QMessageBox.No:
+                                delete_item = False
+                            break
+                    if not delete_item:
+                        break
+                if delete_item:
+                    self.list_methods.pop(chosen_method)
+                    for seq in self.list_sequences:
+                        if chosen_method in self.list_sequences[seq]:
+                            self.list_sequences[seq] = [
+                                line
+                                for line in self.list_sequences[seq]
+                                if line != chosen_method
+                            ]
+                    self.save_method_json()
+                    self.update_method()
+                    if self.ui.avail_method_lw.count() > highlighted_num:
+                        self.ui.avail_method_lw.setCurrentRow(highlighted_num)
+                    elif self.ui.avail_method_lw.count() > 0:
+                        self.ui.avail_method_lw.setCurrentRow(0)
             else:
                 self.update_method()
             self.method_step()
-
-    def show_full_list(self) -> None:
-        """
-        show sequence run method list on GUI
-        """
-        self.ui.sequenc_step_lw.clear()
-        self.ui.sequenc_step_lw.addItems(self.full_run_method)
-
-    def full_run_list(self) -> None:
-        """
-        update the full_run_method
-        """
-        self.full_run_method = []
-        self.full_run_method.append([])
-        for number in range(self.ui.sequenc_step_lw.count()):
-            method = self.ui.sequenc_step_lw.item(number).text()
-            if method in self.list_methods:
-                self.full_run_method[number].append(method)
-            else:
-                QMessageBox.information(
-                    self, "Method Error", f"{method} not in method list"
-                )
-        self.save_json()
 
     def show_method(self) -> None:
         """
         match method from two listwidgets
         """
-        if self.ui.sequenc_step_lw.currentItem():
-            chosen_method = self.ui.sequenc_step_lw.currentItem().text()
+        if self.ui.sequence_step_lw.currentItem():
+            chosen_method = self.ui.sequence_step_lw.currentItem().text()
             item = self.ui.avail_method_lw_4.findItems(
                 chosen_method, qtc.Qt.MatchExactly
             )[0]
             self.ui.avail_method_lw_4.setCurrentItem(item)
+
+    def show_sequence_list(self) -> None:
+        """
+        match sequence from two listwidgets
+        """
+        self.ui.sequence_step_lw.clear()
+        highlighted_seq = self.ui.avail_seq_lw.currentItem()
+        if highlighted_seq:
+            chosen_sequence = highlighted_seq.text()
+            if self.ui.avail_seq_lw.count() != len(self.list_sequences):
+                self.update_sequence()
+            if chosen_sequence in self.list_sequences:
+                highlighted_seq = (
+                    self.ui.avail_seq_lw.findItems(
+                        chosen_sequence, qtc.Qt.MatchExactly
+                    )
+                )[0]
+                self.ui.avail_seq_lw.setCurrentItem(highlighted_seq)
+            else:
+                self.ui.avail_seq_lw.setCurrentItem(-1)
+            methods = self.list_sequences[chosen_sequence]
+            for method in methods:
+                item = QListWidgetItem()
+                item.setFlags(
+                    qtc.Qt.ItemIsSelectable
+                    | qtc.Qt.ItemIsEditable
+                    | qtc.Qt.ItemIsDragEnabled
+                    | qtc.Qt.ItemIsUserCheckable
+                    | qtc.Qt.ItemIsEnabled
+                )
+                item.setText(f"{method}")
+                self.ui.sequence_step_lw.addItem(item)
+            self.ui.sequence_step_lw.setCurrentRow(0)
 
     @qtc.Slot(list)
     def listview_update(self, position: list) -> None:
@@ -1421,8 +1714,8 @@ class Update_UI(QMainWindow, SystemPara):
             [cycle number, method number, step number, is_full_run]
         """
         if position[3]:
-            self.ui.sequenc_step_lw.clearSelection()
-            self.ui.sequenc_step_lw.setCurrentRow(position[1])
+            self.ui.sequence_step_lw.clearSelection()
+            self.ui.sequence_step_lw.setCurrentRow(position[1])
             self.ui.method_step_Lw_2.clearSelection()
             self.ui.method_step_Lw_2.setCurrentRow(position[2])
             method = self.ui.avail_method_lw_4.currentItem().text()
@@ -1460,7 +1753,7 @@ class Update_UI(QMainWindow, SystemPara):
             valid_step = True
             self.log_file = False
             for x, step in enumerate(selected_item):
-                if self.step_check(step, selected_num[x]+1):
+                if self.step_check(step, selected_num[x] + 1):
                     seqlist.append(step)
                 else:
                     valid_step = False
@@ -1527,22 +1820,29 @@ class Update_UI(QMainWindow, SystemPara):
         """
         runlist = []
         seqlist = []
-        has_item = False
         log.info("Start sequence run")
-        has_error = False
-        valid_step = True
         count_num = 0
-
-        if self.ui.sequenc_step_lw.count() > 0:
-            has_item = True
+        if not self.ui.avail_seq_lw.currentItem():
+            QMessageBox.information(
+                self,
+                "No Sequence is chosen",
+                "Please add a sequence list to run!",
+            )
+            return
+        if self.ui.sequence_step_lw.count() > 0:
             runlist.append([])
             seqlist.append([])
             cycle_num = int(self.ui.run_times.text())
-            for x in range((self.ui.sequenc_step_lw.count())):
-                method = self.ui.sequenc_step_lw.item(x).text()
+            for x in range((self.ui.sequence_step_lw.count())):
+                method = self.ui.sequence_step_lw.item(x).text()
                 runlist[count_num].append(method)
                 if method not in self.list_methods.keys():
-                    has_error = True
+                    QMessageBox.information(
+                        self,
+                        "Method Error",
+                        "Method Error! Not in Method list",
+                    )
+                    return
                 else:
                     for num, step in enumerate(self.list_methods[method]):
                         if not self.step_check(step, num + 1):
@@ -1550,29 +1850,15 @@ class Update_UI(QMainWindow, SystemPara):
                                 "Check Method",
                                 f"Check step {num+1} of {method}",
                             )
-                            valid_step = False
-                            self.ui.sequenc_step_lw.setCurrentRow(x)
+                            self.ui.sequence_step_lw.setCurrentRow(x)
                             self.ui.method_step_Lw.setCurrentRow(num)
                             break
-                    if valid_step:
-                        seqlist[count_num].append(self.list_methods[method])
+                    seqlist[count_num].append(self.list_methods[method])
             count_num += 1
 
-        if not has_error and valid_step:
-            self.sequence_generated.emit(
-                cycle_num, runlist, seqlist, True, False, []
-            )
-        else:
-            QMessageBox.information(
-                self, "Method Error", "Method Error! Not in Method list"
-            )
-
-        if not has_item:
-            QMessageBox.information(
-                self,
-                "No Sequence list chosen",
-                "Please add a sequence list to run!",
-            )
+        self.sequence_generated.emit(
+            cycle_num, runlist, seqlist, True, False, []
+        )
 
     @qtc.Slot(str)
     def status_bar_update(self, status_update: str) -> None:
@@ -1612,15 +1898,15 @@ class Update_UI(QMainWindow, SystemPara):
         add a method to full run list
         """
         highlighted_method = self.ui.avail_method_lw_4.currentItem().text()
-        self.ui.sequenc_step_lw.addItem(highlighted_method)
+        self.ui.sequence_step_lw.addItem(highlighted_method)
         # self.ui.run_list_lw.addItem(highlighted_method)
 
     def delete_from_full_run(self, num) -> None:
         """
         delete a method from full run list
         """
-        highlighted_method = self.ui.sequenc_step_lw.currentRow()
-        self.ui.sequenc_step_lw.takeItem(highlighted_method)
+        highlighted_method = self.ui.sequence_step_lw.currentRow()
+        self.ui.sequence_step_lw.takeItem(highlighted_method)
 
     def set_folder(self) -> None:
         """
@@ -1701,3 +1987,78 @@ class Update_UI(QMainWindow, SystemPara):
             else:
                 if int(filename_list[1]) > self.folder_filelist[filelist]:
                     self.folder_filelist[filelist] = int(filename_list[1])
+
+    def initilize_method_dev(self) -> None:
+        """
+        initialize the UI for method devlopment
+        """
+        self.ui.pump_list_combo.addItems(self.liquid_pump_list)
+        self.ui.pump_list_combo_2.addItems(self.liquid_pump_list)
+        self.ui.valve_list_combo.addItems(self.valve_list)
+        self.ui.vacuum_list_combo.addItems(self.degasser_list)
+        self.ui.uv_cb.addItems(self.uv_list)
+        self.ui.uv_cb_2.addItems(self.uv_list)
+        self.ui.cfp_cb.addItems(self.cfp_list)
+        self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
+        if len(self.liquid_pump_list) == 0:
+            self.ui.frame_35.setVisible(False)
+            self.ui.line_2.setVisible(False)
+        if len(self.degasser_list) == 0:
+            self.ui.frame_86.setVisible(False)
+            self.ui.line_9.setVisible(False)
+        if len(self.valve_list) == 0:
+            self.ui.frame_89.setVisible(False)
+            self.ui.line_8.setVisible(False)
+        if len(self.uv_list) == 0:
+            self.ui.frame_34.setVisible(False)
+            self.ui.line_5.setVisible(False)
+        if len(self.cfp_list) == 0:
+            self.ui.line_20.setVisible(False)
+            self.ui.frame_38.setVisible(False)
+
+    def set_y1_list(self) -> None:
+        """
+        set y1 checkbox list in live_plot window
+        """
+        plot_ui = self.live_plot_window.ui
+        if plot_ui.left_y_cb.currentIndex() < 1:
+            plot_ui.frame_5.setVisible(False)
+            self.live_plot_window.ui.show_right_yaxis_chb.setChecked(False)
+        else:
+            plot_ui.frame_5.setVisible(True)
+            num = plot_ui.left_y_cb.currentIndex() - 1
+            item_length = len(self.signal_name_list[num])
+            for chk in self.y1_chb_list:
+                plot_ui.verticalLayout_6.removeWidget(chk)
+                chk.deleteLater()
+            self.y1_chb_list.clear()
+            self.y1_chb_list = [
+                f"{plot_ui}.y1_chb{i}" for i in range(item_length)]
+            for i, item in enumerate(self.signal_list[num]):
+                self.y1_chb_list[i] = QCheckBox(plot_ui.frame_5)
+                self.y1_chb_list[i].setText(f"{item}")
+                plot_ui.verticalLayout_6.addWidget(self.y1_chb_list[i])
+                self.y1_chb_list[i].setChecked(True)
+
+    def set_y2_list(self) -> None:
+        """
+        set y2 checkbox list in live_plot window
+        """
+        plot_ui = self.live_plot_window.ui
+        if plot_ui.right_y_cb.currentIndex() < 1:
+            plot_ui.frame_7.setVisible(False)
+        else:
+            plot_ui.frame_7.setVisible(True)
+            num = plot_ui.right_y_cb.currentIndex() - 1
+            item_length = len(self.signal_name_list[num])
+            for chk in self.y2_chb_list:
+                plot_ui.verticalLayout_5.removeWidget(chk)
+                chk.deleteLater()
+            self.y2_chb_list.clear()
+            self.y2_chb_list = [
+                f"{plot_ui}.y2_chb{i}" for i in range(item_length)]
+            for i, item in enumerate(self.signal_list[num]):
+                self.y2_chb_list[i] = QCheckBox(plot_ui.frame_7)
+                self.y2_chb_list[i].setText(f"{item}")
+                plot_ui.verticalLayout_5.addWidget(self.y2_chb_list[i])
+                self.y2_chb_list[i].setChecked(True)

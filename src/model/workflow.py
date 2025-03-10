@@ -84,6 +84,16 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [running_pump, pump_index, bool, flow_rate, volume]
                         )
+                    elif "Home" in text:
+                        pump_name = " ".join(text[1:])
+                        running_pump = self.running_pumps[pump_name]
+                        pump_index = self.liquid_pump_list.index(pump_name)
+                        self.func[sample_num][method_number].append(
+                            self.home_liquid_pump
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [pump_index, running_pump]
+                        )
                     elif "Wait" in text:
                         if (
                             "minutes" in text
@@ -107,7 +117,9 @@ class WorkFlow(Instrument):
                         index = text.index("to")
                         sel_valve_name = " ".join(text[1:index])
                         valve = self.running_valves[sel_valve_name]
-                        port = int(text[-1][8:])
+                        index = text.index("position")
+                        sel_valve_pos = " ".join(text[index + 1:])
+                        port = int(sel_valve_pos)
                         self.func[sample_num][method_number].append(
                             self.move_valve
                         )
@@ -146,6 +158,28 @@ class WorkFlow(Instrument):
                         )
                         self.vari[sample_num][method_number].append(
                             [uv_detector, state]
+                        )
+                    elif "Balance" in text:
+                        uv_name = " ".join(text[1:])
+                        uv_detector = self.running_uvs[uv_name]
+                        uv_index = self.uv_list.index(uv_name)
+                        self.func[sample_num][method_number].append(
+                            self.balance_uv
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [uv_index, uv_detector]
+                        )
+                    elif "CFP" in text:
+                        index = text.index("at")
+                        cfp_name = " ".join(text[2:index])
+                        cfp = self.running_cfps[cfp_name]
+                        flow_rate = float(text[text.index("uL/min") - 1])
+                        cfp_index = self.cfp_list.index(cfp_name)
+                        self.func[sample_num][method_number].append(
+                            self.run_cfp
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [cfp_index, cfp, flow_rate]
                         )
                     else:
                         self.msg_box.emit(
@@ -201,6 +235,10 @@ class WorkFlow(Instrument):
                     for step in range(len(self.func[sample_num][method_num])):
                         if self.stop_run:
                             break
+                        if is_quick_run:
+                            pos = [quick_run_pos[step], len(quick_run_pos)]
+                        else:
+                            pos = []
                         self.sequence_num.emit(
                             [
                                 cycle,
@@ -208,7 +246,7 @@ class WorkFlow(Instrument):
                                 step,
                                 is_full_run,
                                 is_quick_run,
-                                [quick_run_pos[step], len(quick_run_pos)],
+                                pos,
                             ]
                         )
                         self.func[sample_num][method_num][step](
@@ -226,7 +264,6 @@ class WorkFlow(Instrument):
             for running_pump in self.running_pumps:
                 self.full_dispense_pump(running_pump)
             self.run_status.emit(False)
-        self.save_json()
         self.log_and_show("Run Finished")
 
     def wait_time(self, time_sec: float) -> None:

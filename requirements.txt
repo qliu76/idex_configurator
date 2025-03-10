@@ -1,0 +1,6 @@
+PySide6_Essentials
+pandas
+pyinstaller
+pySerial
+pyqtgraph
+C:/Users/qliu/Desktop/Python/idex_configurator/ihslibrary-0.6-py3-none-any.whl

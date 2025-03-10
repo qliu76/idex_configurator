@@ -28,7 +28,8 @@ class Hardware(SystemHardware, SystemPara):
         np.ndarray,
         list,
         list,
-    )  # data signals (time, pressure, flowrate) to send for plotting
+    )  # data signals (time, y1 data, y2 data)
+    # to send for plotting
     delete_vline = qtc.Signal(bool)  # signal to delete vlines
     run_status = qtc.Signal(bool)
     status_update = qtc.Signal(str)
@@ -40,6 +41,8 @@ class Hardware(SystemHardware, SystemPara):
     data_send = qtc.Signal(list)  # data collected and send to plot
     pump_status = qtc.Signal(int, str)
     # pump status signal (pump number, status)
+    cfp_status = qtc.Signal(int, str)
+    # continuous flow pump status (cfp number, status)
 
     def __init__(self) -> None:
         super(Hardware, self).__init__()
@@ -47,6 +50,8 @@ class Hardware(SystemHardware, SystemPara):
         self.data_flag: bool = False
         self.valve_moved = False
         self.stop_run: bool = False  # flag for stopping run
+        self.y1_choice: list = [0, []]
+        self.y2_choice: list = [0, []]
         # self.pump_run: bool = False
 
     def get_data(self) -> list:
@@ -57,7 +62,7 @@ class Hardware(SystemHardware, SystemPara):
             list: list of pressure list and UV list
         """
         try:
-            data: list = [[], []]
+            data: list = [[], [], [], []]
             if len(self.PS200_list) > 0:
                 for ps200_name in self.PS200_list:
                     ps200_obj = self.running_ps200s[ps200_name]
@@ -70,6 +75,11 @@ class Hardware(SystemHardware, SystemPara):
                     data[1].append(
                         self.queue_function(uv_obj.get_high_res_adc)
                     )
+            if len(self.degasser_list) > 0:
+                for degasser_name in self.degasser_list:
+                    degasser_obj = self.running_degassers[degasser_name]
+                    data[2].append(self.get_vacuum_level(degasser_obj))
+                    data[3].append(self.get_vacuum_rpm(degasser_obj))
             return data
         except Exception as e:
             self.popup_info.emit("Error", f"get data error {e}")
@@ -123,7 +133,7 @@ class Hardware(SystemHardware, SystemPara):
             self.pump_status.emit(pump_num, f"Aspirating at {flow} uL/min")
         else:
             self.pump_status.emit(pump_num, f"Dispensing at {flow} uL/min")
-        run_time: int = int(volume / flow * 60)
+        # run_time: int = int(volume / flow * 60)
         if bool:
             self.queue_function(
                 liquid_pump.pump_aspirate, int(flow * 1000), int(volume * 1000)
@@ -132,16 +142,7 @@ class Hardware(SystemHardware, SystemPara):
             self.queue_function(
                 liquid_pump.pump_dispense, int(flow * 1000), int(volume * 1000)
             )
-        time1 = time.time()
-        for i in range(run_time + 1):
-            if self.stop_run:
-                self.queue_function(liquid_pump.pump_stop)
-                break
-            (
-                time.sleep(time1 + i + 1 - time.time())
-                if time1 + i + 1 - time.time() > 0
-                else time.sleep(0)
-            )
+        self.wait_for_pump_move(liquid_pump)
         pos = self.get_liquid_pump_position(liquid_pump)
         self.pump_status.emit(pump_num, f"Stopped at {pos}")
 
@@ -181,7 +182,31 @@ class Hardware(SystemHardware, SystemPara):
                                     of self.running_pumps dictionary
         """
         self.pump_status.emit(pump_num, "Homing Pump")
-        self.queue_function(liquid_pump.pump_home)
+        flowrate = (
+            self.liquid_pumps[self.liquid_pump_list[pump_num]]["Volume"] * 1000
+        )
+        self.queue_function(liquid_pump.pump_home, flowrate)
+        self.wait_for_pump_move(liquid_pump)
+
+    def wait_for_pump_move(self, pump: object) -> None:
+        """
+        wait for pump move
+
+        Args:
+            pump (object): pump object
+        """
+        success = False
+        failed = False
+        while not success and not failed:
+            time.sleep(1)
+            status = self.queue_function(pump.get_pump_status)[0]
+            failed = status == -1
+            success = status == 0
+        if failed:
+            log.error("Could not Communicate with pump")
+            return 0
+        else:
+            return 1
 
     def start_vacuum_pump(self, vac_pump: object, vac_level: int) -> None:
         """
@@ -244,6 +269,13 @@ class Hardware(SystemHardware, SystemPara):
                             of self.running_valves dictionary
             position (int): new valve position
         """
+        for i, value in enumerate(self.running_valves.values()):
+            if value == valve:
+                num = i
+                self.valves[self.valve_list[i]]["Status"] = position
+                self.save_json()
+                break
+        self.valve_pos[num] = position
         self.queue_function(valve.valve_position, position)
         self.valve_moved = True
 
@@ -303,3 +335,41 @@ class Hardware(SystemHardware, SystemPara):
             self.uv_status[uv_index] = True
         else:
             self.uv_status[uv_index] = False
+
+    def balance_uv(self, uv_num: int, uv: object) -> None:
+        """
+        balance UV
+
+        Args:
+            uv_num (int): uv index in self.uv_list
+            uv (object): UV detector
+        """
+        uv_level = self.queue_function(uv.get_high_res_adc)
+        self.zero_uv[uv_num] = uv_level
+        self.uvs[self.uv_list[uv_num]]["Status"] = uv_level
+        self.save_json()
+
+    def get_black_uv(self) -> None:
+        """
+        get uv ready with no power
+        """
+        self.black_uv = []
+        for uv in self.running_uvs.values():
+            self.black_uv.append(self.queue_function(uv.get_high_res_adc))
+
+    def run_cfp(self, cfp_num: int, cfp: object, flowrate: float) -> None:
+        """
+        run continuous flow pump at flowrate (ul/min)
+
+        Args:
+            cfp (object): continuous pump
+            flowrate (float): float rate in uL/min
+        """
+        if flowrate > 0:
+            self.queue_function(cfp.pump_flow, int(flowrate * 1000))
+            self.cfp_status.emit(cfp_num,
+                                 f"Running at {flowrate} uL/min")
+        else:
+            self.queue_function(cfp.pump_stop)
+            self.cfp_status.emit(cfp_num,
+                                 "Pump Stopped")

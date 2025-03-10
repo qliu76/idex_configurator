@@ -11,38 +11,39 @@ class Pyqtfig:
     def __init__(
         self,
         background: str = "w",
-        p_list: list = [],
-        uv_list: list = [],
+        y1_list: list = [],
+        y2_list: list = [],
         title: str = "",
         xlabel: str = "",
         ylabel: str = "",
-        y2label: str = "",
-        with_legend: bool = False,
+        # y2label: str = "",
+        with_legend: bool = True,
     ) -> None:
         """
         initiate Pyqtfig class
 
         Args:
             background (str, optional): background color. Defaults to "w".
-            p_list (list): pressure name list. Defaults to empty list.
-            uv_list (list): uv name list. Defaults to empty list.
+            y1_list (list): y1 name list. Defaults to empty list.
+            y2_list (list): y2 name list. Defaults to empty list.
             title (str, optional): plot title. Defaults to "".
             xlabel (str, optional): plot x axis label. Defaults to "".
             ylabel (str, optional): plot y axis label. Defaults to "".
             y2label (str, optional): y2 axis label. Defaults to "".
-            with_legend (bool, optional): w/wo legend. Defaults to False.
+            with_legend (bool, optional): w/wo legend. Defaults to True.
         """
         super(Pyqtfig, self).__init__()
-        self.p_list = p_list
-        self.uv_list = uv_list
+        self.colors = ["k", "r", "b", "g", "c", "m", "y", "d"]
+        self.y1_list = y1_list
+        self.y2_list = y2_list
         self.background = background
         self.title = title
         self.xlabel = xlabel
         self.ylabel = ylabel
-        self.y2label = y2label
+        # self.y2label = y2label
         self.with_legend = with_legend
 
-        styles = {"font-size": "18px"}
+        styles = {"font-size": "20px"}
         tick_font = QFont("Times", 10, QFont.Bold)
         self.canvas = pg.PlotWidget()
         grid = pg.GridItem()
@@ -57,11 +58,14 @@ class Pyqtfig:
         self.y_axis.setStyle(tickTextOffset=10)
         self.x_axis.setTickFont(tick_font)
         self.canvas.setBackground(self.background)
-        self.pen1 = pg.mkPen(color="k", width=2)
         self.canvas.setTitle(self.title, color="black", size="18pt")
         self.y_axis.setLabel(self.ylabel, **styles)
         self.x_axis.setLabel(self.xlabel, **styles)
-
+        self.y1_lines = {}
+        self.y2_lines = {}
+        self.ax2 = self.p1.getAxis("right")
+        tick_font = QFont("Times", 10, QFont.Bold)
+        self.ax2.setTickFont(tick_font)
         if self.with_legend:
             self.canvas.addLegend()
 
@@ -70,44 +74,60 @@ class Pyqtfig:
         initialize the lines in the plot
         """
         count = 0
-        if len(self.p_list) != 0:
+        if len(self.y1_list) != 0:
             count += 1
-        if len(self.uv_list) != 0:
+            self.ylabel = self.y1_list[0]
+        if len(self.y2_list) != 0:
             count += 1
-        self.line_count = count
-        if self.line_count == 2:
-            style2 = {"font-size": "18px", "color": "red"}
+            self.y2label = self.y2_list[0]
+        self.y_count = count
+        self.y1_line_number = 0
+        if self.y_count == 2:
+            self.p1.showAxis("right")
+            # style2 = {"font-size": "18px", "color": "red"}
             self.canvas.showAxis("right")
             self.vb2 = pg.ViewBox()
             self.p1.scene().addItem(self.vb2)
-            self.ax2 = self.p1.getAxis("right")
             self.ax2.linkToView(self.vb2)
-            tick_font = QFont("Times", 10, QFont.Bold)
-            self.ax2.setTickFont(tick_font)
             self.vb2.setXLink(self.p1)
-            self.ax2.setLabel(self.y2label, **style2)
+            # self.ax2.setLabel(self.y2label, **style2)
             self.pen2 = pg.mkPen(color="red", width=2)
-
-        if len(self.p_list) != 0:
-            self.pressure_lines = {}
-            for pressure in self.p_list:
-                self.pressure_lines[pressure] = self.canvas.plot(
-                    [],
-                    [],
-                    name=pressure,
-                    pen=self.pen1,
-                )
-        if len(self.uv_list) != 0:
-            self.uv_lines = {}
-            for uv_name in self.uv_list:
-                self.uv_lines[uv_name] = self.canvas.plot(
-                    [],
-                    [],
-                    name=uv_name,
-                    pen=self.pen2,
-                )
-                self.vb2.addItem(self.uv_lines[uv_name])
             self.p1.vb.sigResized.connect(self.updateViews)
+        else:
+            self.p1.hideAxis("right")
+        if len(self.y1_list) != 0:
+            self.y1_lines = {}
+            for i, line_name in enumerate(self.y1_list):
+                if i > 7:
+                    pen_color = pg.intColor(i-8)
+                else:
+                    pen_color = self.colors[i]
+                if len(self.y2_list) == 0:
+                    l_name = line_name
+                else:
+                    l_name = line_name + "-left"
+                self.y1_lines[line_name] = self.canvas.plot(
+                    [],
+                    [],
+                    name=l_name,
+                    pen=pg.mkPen(color=pen_color, width=2),
+                )
+                self.y1_line_number += 1
+                self.p1.vb.addItem(self.y1_lines[line_name])
+        if len(self.y2_list) != 0:
+            self.y2_lines = {}
+            for i, line_name in enumerate(self.y2_list):
+                if i + self.y1_line_number > 7:
+                    pen_color = pg.intColor(self.y1_line_number + i)
+                else:
+                    pen_color = self.colors[i + self.y1_line_number]
+                self.y2_lines[line_name] = self.canvas.plot(
+                    [],
+                    [],
+                    name=line_name + "-right",
+                    pen=pg.mkPen(color=pen_color, width=2),
+                )
+                self.vb2.addItem(self.y2_lines[line_name])
 
     def updateViews(self) -> None:
         """
@@ -135,24 +155,22 @@ class Plot_fig:
     inherited from qtc.QObject
     """
 
-    def __init__(self, p_list, uv_list) -> None:
+    def __init__(self, y1_list, y2_list) -> None:
         """
         initiate a canvas to draw real time plot
 
         Parameters
         ----------
-        p_list (list): pressure name list..
-        uv_list (list/): uv name list.
+        y1_list (list): pressure name list..
+        y2_list (list/): uv name list.
         """
         super(Plot_fig, self).__init__()
         self.rt_plot_fig = Pyqtfig(
             background="w",
-            p_list=p_list,
-            uv_list=uv_list,
+            y1_list=y1_list,
+            y2_list=y2_list,
             title="Real Time Plot",
             xlabel="Time (sec)",
-            ylabel="Pressure (psi)",
-            y2label="UV (mAu)",
             with_legend=True,
         )
         self.plot_vline: bool = False
@@ -190,8 +208,8 @@ class Plot_fig:
     def plot_update(
         self,
         time: list[float],
-        pressure: list[list[float]],
-        uv: list[list[float]],
+        y1_data_list: list[list[float]],
+        y2_data_list: list[list[float]],
     ) -> None:
         """
         plot real time pressure and UV curves
@@ -205,19 +223,24 @@ class Plot_fig:
         uv : list[float]
             uv adsorption unit array
         """
-        if len(pressure) > 0:
-            if len(pressure[0] > 0):
-                for i, pressure_data in enumerate(pressure):
-                    self.rt_plot_fig.pressure_lines[
-                        self.rt_plot_fig.p_list[i]
-                    ].setData(time, pressure_data)
-        if len(uv) > 0:
-            if len(uv[0] > 0):
-                for i, uv_data in enumerate(uv):
-                    self.rt_plot_fig.uv_lines[
-                        self.rt_plot_fig.uv_list[i]
-                    ].setData(time, uv_data)
-
+        if len(y1_data_list) > 0:
+            if len(y1_data_list[0] > 0):
+                for i, y1_data in enumerate(y1_data_list):
+                    self.rt_plot_fig.y1_lines[
+                        self.rt_plot_fig.y1_list[i]
+                    ].setData(time, y1_data)
+            self.rt_plot_fig.p1.vb.autoRange(
+                items=self.rt_plot_fig.y1_lines.values()
+            )
+        if len(y2_data_list) > 0:
+            if len(y2_data_list[0] > 0):
+                for i, y2_data in enumerate(y2_data_list):
+                    self.rt_plot_fig.y2_lines[
+                        self.rt_plot_fig.y2_list[i]
+                    ].setData(time, y2_data)
+            self.rt_plot_fig.vb2.autoRange(
+                items=self.rt_plot_fig.y2_lines.values()
+            )
         if self.plot_vline:
             vline1 = self.rt_plot_fig.p1.addLine(
                 x=time[-1], pen={"color": "#6080b3"}

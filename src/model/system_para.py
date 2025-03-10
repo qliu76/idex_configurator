@@ -24,6 +24,9 @@ class SystemPara:
         self.Conn_Flag: bool = False  # flag whether the hardware is connected
         self.config_file_path = ""  # initializing config file path
         self.method_file_path = ""  # initializing method file path
+        self.valve_pos = []
+        self.zero_uv = []
+        self.timer_list = []
 
     def create_file_path(self) -> None:
         """
@@ -64,12 +67,18 @@ class SystemPara:
             self.degassers: dict = configure["hardware"]["degasser"]
             self.PS200s: dict = configure["hardware"]["PS200"]
             self.uvs: dict = configure["hardware"]["UV"]
+            self.cfps: dict = configure["hardware"]["CFP"]
             self.com_ports_list: list = list(self.com_ports.keys())
             self.valve_list: list = list(self.valves.keys())
+            for valve in self.valves.values():
+                self.valve_pos.append(valve["Status"])
             self.liquid_pump_list: list = list(self.liquid_pumps.keys())
             self.degasser_list: list = list(self.degassers.keys())
             self.PS200_list: list = list(self.PS200s.keys())
             self.uv_list: list = list(self.uvs.keys())
+            for uv in self.uvs.values():
+                self.zero_uv.append(uv["Status"])
+            self.cfp_list: list = list(self.cfps.keys())
             self.hardware_list: list = configure["hardware"].keys()
             self.all_items: list = [
                 self.valves,
@@ -77,6 +86,7 @@ class SystemPara:
                 self.degassers,
                 self.PS200s,
                 self.uvs,
+                self.cfps
             ]
             self.item_list: list = (
                 self.valve_list
@@ -84,7 +94,14 @@ class SystemPara:
                 + self.degasser_list
                 + self.PS200_list
                 + self.uv_list
+                + self.cfp_list
             )
+            self.signal_list = [
+                self.PS200_list,
+                self.uv_list,
+                self.degasser_list,
+                self.degasser_list]
+            self.signal_name_list = []
             self.project_name: str = configure["project name"]
         except Exception as e:
             log.error(e)
@@ -99,9 +116,11 @@ class SystemPara:
         self.degassers = {}
         self.PS200s = {}
         self.uvs = {}
+        self.cfps = {}
         self.project_name = ""
         self.save_json()
         self.list_methods = {}
+        self.list_sequences = {}
         self.save_method_json()
 
     def save_json(self) -> None:
@@ -117,6 +136,7 @@ class SystemPara:
                 "degasser": self.degassers,
                 "PS200": self.PS200s,
                 "UV": self.uvs,
+                "CFP": self.cfps
             }
             data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:
@@ -156,7 +176,9 @@ class SystemPara:
         """
         try:
             with open(self.method_file_path, "r", encoding="utf-8") as f:
-                self.list_methods = json.load(f)
+                method_conf = json.load(f)
+            self.list_methods = method_conf["method"]
+            self.list_sequences = method_conf["sequence"]
         except Exception as e:
             self.popup_info.emit("Error", e)
             log.error(e)
@@ -166,8 +188,11 @@ class SystemPara:
         save methods list to method json file
         """
         try:
+            data = {}
+            data["method"] = self.list_methods
+            data["sequence"] = self.list_sequences
             with open(self.method_file_path, "w", encoding="utf-8") as f:
-                json.dump(self.list_methods, f, indent=2)
+                json.dump(data, f, indent=2)
         except Exception as e:
             self.popup_info.emit("Error", e)
             log.error(e)

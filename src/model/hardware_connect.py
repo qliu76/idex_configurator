@@ -2,7 +2,7 @@
 
 import logging
 
-from ihslibrary import htrs, i2cadapter, idexdegasser
+from ihslibrary import htrs, i2cadapter, idexdegasser, dpp
 
 from .system_para import SystemPara
 
@@ -41,29 +41,38 @@ class SystemHardware(SystemPara):
                 self.com_control[com] = com_obj
             else:
                 self.com_control[com] = self.com_ports[com]["COM_port"]
-
+        avail_com = list(self.com_control.keys())
         self.running_valves = {}
         for i, valve in enumerate(self.valves):
             try:
-                for name in list(self.com_control.keys()):
-                    if self.valves[valve]["COM"] == name:
-                        serial_main_1 = self.com_control[name]
-                        i2c = self.com_ports[name]["Is_I2C"]
-                        if i2c:
-                            valve_obj = htrs.ValveHTRS(
-                                serial_main=serial_main_1,
-                                device_address=self.valves[valve][
-                                    "Address"
-                                ],
-                                is_i2c=True,
-                            )
-                        else:
-                            valve_obj = htrs.ValveHTRS(port=serial_main_1)
-                        valve_obj.valve_home()
-                        self.running_valves[
-                            self.valve_list[i]
-                        ] = valve_obj
-                        break
+                com_name = self.valves[valve]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    address = self.valves[valve]["Address"]
+                    if address:
+                        i2c = True
+                        serial_main_1 = i2cadapter.I2CAdapter(
+                            port=com_name
+                        )
+                    else:
+                        i2c = False
+                        serial_main_1 = com_name
+                if i2c:
+                    valve_obj = htrs.ValveHTRS(
+                        serial_main=serial_main_1,
+                        device_address=self.valves[valve][
+                            "Address"
+                        ],
+                        is_i2c=True,
+                    )
+                else:
+                    valve_obj = htrs.ValveHTRS(port=serial_main_1)
+                valve_obj.valve_home()
+                self.running_valves[
+                    self.valve_list[i]
+                ] = valve_obj
 
             except Exception as e:
                 log.error(e)
@@ -75,24 +84,34 @@ class SystemHardware(SystemPara):
         self.running_pumps = {}
         for i, pump in enumerate(self.liquid_pumps):
             try:
-                for name in list(self.com_control.keys()):
-                    if self.liquid_pumps[pump]["COM"] == (name):
-                        serial_main_1 = self.com_control[name]
-                        i2c = self.com_ports[name]["Is_I2C"]
-                        if i2c:
-                            pump_obj = htrs.PumpHTRS(
-                                serial_main=serial_main_1,
-                                device_address=self.liquid_pumps[pump][
-                                    "Address"
-                                ],
-                                is_i2c=True,
-                            )
-                        else:
-                            pump_obj = htrs.PumpHTRS(port=serial_main_1)
-                        self.running_pumps[self.liquid_pump_list[i]] = (
-                            pump_obj
+                com_name = self.liquid_pumps[pump]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = com_name
+                    address = self.liquid_pumps[pump]["Address"]
+                    if address:
+                        i2c = True
+                        serial_main_1 = i2cadapter.I2CAdapter(
+                            port=com_name
                         )
-                        break
+                    else:
+                        i2c = False
+                        serial_main_1 = com_name
+                if i2c:
+                    pump_obj = htrs.PumpHTRS(
+                        serial_main=serial_main_1,
+                        device_address=self.liquid_pumps[pump][
+                            "Address"
+                        ],
+                        is_i2c=True,
+                    )
+                else:
+                    pump_obj = htrs.PumpHTRS(port=serial_main_1)
+                self.running_pumps[self.liquid_pump_list[i]] = (
+                    pump_obj
+                )
 
             except Exception as e:
                 log.error(e)
@@ -104,27 +123,37 @@ class SystemHardware(SystemPara):
         self.running_degassers = {}
         for i, vacuum_pump in enumerate(self.degassers):
             try:
-                for name in list(self.com_control.keys()):
-                    if self.degassers[vacuum_pump]["COM"] == name:
-                        serial_main_1 = self.com_control[name]
-                        i2c = self.com_ports[name]["Is_I2C"]
-                        if i2c:
-                            degasser_obj = idexdegasser.IdexDegasser(
-                                is_i2c=True,
-                                serial_controller=serial_main_1,
-                                device_address=self.degassers[vacuum_pump][
-                                    "Address"
-                                ],
-                            )
-                        else:
-                            degasser_obj = idexdegasser.IdexDegasser(
-                                port=serial_main_1
-                            )
-                        degasser_obj.pump_start()
-                        self.running_degassers[
-                            self.degasser_list[i]
-                        ] = degasser_obj
-                        break
+                com_name = self.degassers[vacuum_pump]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = com_name
+                    address = self.degassers[vacuum_pump]["Address"]
+                    if address:
+                        i2c = True
+                        serial_main_1 = i2cadapter.I2CAdapter(
+                            port=com_name
+                        )
+                    else:
+                        i2c = False
+                        serial_main_1 = com_name
+                if i2c:
+                    degasser_obj = idexdegasser.IdexDegasser(
+                        is_i2c=True,
+                        serial_controller=serial_main_1,
+                        device_address=self.degassers[vacuum_pump][
+                            "Address"
+                        ],
+                    )
+                else:
+                    degasser_obj = idexdegasser.IdexDegasser(
+                        port=serial_main_1
+                    )
+                degasser_obj.pump_start()
+                self.running_degassers[
+                    self.degasser_list[i]
+                ] = degasser_obj
             except Exception as e:
                 log.error(e)
                 raise SystemExit(
@@ -135,24 +164,28 @@ class SystemHardware(SystemPara):
         self.running_ps200s = {}
         for i, pressure_sensor in enumerate(self.PS200s):
             try:
-                for name in list(self.com_control.keys()):
-                    if self.PS200s[pressure_sensor]["COM"] == name:
-                        serial_main_1 = self.com_control[name]
-                        i2c = self.com_ports[name]["Is_I2C"]
-                        if i2c:
-                            pressure_obj = i2cadapter.PS200(
-                                serial_main=serial_main_1,
-                                device_address=self.PS200s[
-                                    pressure_sensor
-                                ]["Address"],
-                                pressure_unit="psi",
-                            )
-                            self.running_ps200s[
-                                self.PS200_list[i]
-                            ] = pressure_obj
-                            break
-                        else:
-                            raise SystemExit("PS200 I2C Address not set")
+                com_name = self.PS200s[pressure_sensor]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = i2cadapter.I2CAdapter(
+                        port=com_name
+                    )
+                    i2c = True
+                if i2c:
+                    pressure_obj = i2cadapter.PS200(
+                        serial_main=serial_main_1,
+                        device_address=self.PS200s[
+                            pressure_sensor
+                        ]["Address"],
+                        pressure_unit="psi",
+                    )
+                    self.running_ps200s[
+                        self.PS200_list[i]
+                    ] = pressure_obj
+                else:
+                    raise SystemExit("PS200 I2C Address not set")
             except Exception as e:
                 log.error(e)
                 raise SystemExit(
@@ -164,24 +197,62 @@ class SystemHardware(SystemPara):
         self.uv_status = []
         for i, uv_detector in enumerate(self.uvs):
             try:
-                for name in list(self.com_control.keys()):
-                    if self.uvs[uv_detector]["COM"] == name:
-                        serial_main_1 = self.com_control[name]
-                        i2c = self.com_ports[name]["Is_I2C"]
-                        if i2c:
-                            uv_obj = i2cadapter.SIB(
-                                serial_main=serial_main_1,
-                                # device_address=self.uvs[
-                                #     uv_detector
-                                # ]["Address"],
-                            )
-                            self.running_uvs[
-                                self.uv_list[i]
-                            ] = uv_obj
-                            self.uv_status.append(False)
-                            break
-                        else:
-                            raise SystemExit("SIB I2C Address not set")
+                com_name = self.uvs[uv_detector]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = i2cadapter.I2CAdapter(
+                        port=com_name
+                        )
+                    i2c = True
+
+                if i2c:
+                    uv_obj = i2cadapter.SIB(
+                        serial_main=serial_main_1,
+                        # device_address=self.uvs[
+                        #     uv_detector
+                        # ]["Address"],
+                    )
+                    self.running_uvs[
+                        self.uv_list[i]
+                    ] = uv_obj
+                    self.uv_status.append(False)
+                else:
+                    raise SystemExit("SIB I2C Address not set")
+            except Exception as e:
+                log.error(e)
+                raise SystemExit(
+                    "Unable to initialize vacuum pump, make sure "
+                    "that devices are connected and powered on"
+                )
+
+        self.running_cfps = {}
+        for i, cfp in enumerate(self.cfps):
+            try:
+                com_name = self.cfps[cfp]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = i2cadapter.I2CAdapter(
+                        port=com_name
+                    )
+                    i2c = True
+
+                if i2c:
+                    cfp_obj = dpp.DPP(
+                        serial_main=serial_main_1,
+                        device_address=self.cfps[
+                            cfp
+                        ]["Address"],
+                        is_i2c=True,
+                    )
+                    self.running_cfps[
+                        self.cfp_list[i]
+                    ] = cfp_obj
+                else:
+                    raise SystemExit("CC board I2C Address not set")
             except Exception as e:
                 log.error(e)
                 raise SystemExit(
@@ -194,8 +265,9 @@ class SystemHardware(SystemPara):
         """
         disconnect the hardware!
         """
-        for connection in self.com_control:
-            self.com_control[connection]._ser.close()
+        for connection in self.com_control.values():
+            if type(connection) is not str:
+                connection._ser.close()
         log.info("system disconnected")
 
 
