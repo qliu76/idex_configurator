@@ -13,6 +13,8 @@ from .hardware import Hardware
 log = logging.getLogger(__name__)
 point_num = 720
 
+logging.getLogger("ihslibrary.IdexDegasser").setLevel(logging.FATAL)
+
 
 class Instrument(Hardware):
     """
@@ -36,6 +38,7 @@ class Instrument(Hardware):
         self.start_time2 = time.time()
 
         self.start_run: bool = False  # flag to start run
+        self.inter = 500
 
     def create_data_lists(
         self, pressure_length: int, uv_length: int, degasser_length: int
@@ -111,61 +114,26 @@ class Instrument(Hardware):
         pre_length = len(self.pressure_data)
         for i, uv_data in enumerate(self.uv_data):
             uv_raw_data = data_list[i + 2 + pre_length]
-            if uv_raw_data < 10:
-                uv_raw_data = 40
-            self.uv_data.append(
-                round(
-                    1000
-                    * math.log10(
-                        (self.zero_uv[i] - self.black_uv[i])
-                        / (uv_raw_data - self.black_uv[i])
-                        if self.uv_status[i]
-                        else 1
-                    ),
-                    3,
+            if uv_raw_data is not np.nan:
+                if uv_raw_data < self.black_uv[i] + 10:
+                    uv_raw_data = self.black_uv[i] + 10
+                uv_data.append(
+                    round(
+                        1000
+                        * math.log10(
+                            (self.zero_uv[i] - self.black_uv[i])
+                            / (uv_raw_data - self.black_uv[i])
+                            if self.uv_status[i]
+                            else 1
+                        ),
+                        3,
+                    )
                 )
-            )
+            else:
+                uv_data.append(np.nan)
         uv_len = len(self.uv_data)
         for i, vac_level in enumerate(self.vacuum_level_data):
             vac_level.append(data_list[i + 2 + pre_length + uv_len])
         vac_len = len(self.vacuum_level_data)
         for i, vac_rpm in enumerate(self.vacuum_rpm_data):
             vac_rpm.append(data_list[i + 2 + pre_length + uv_len + vac_len])
-
-        # self.data_generated.emit(
-        #     np.array(self.time_save),
-        #     np.array(self.pressure_data),
-        #     np.array(self.uv_data),
-        #     np.array(self.vacuum_level_data),
-        #     np.array(self.vacuum_rpm_data)
-        # )
-
-    def turn_logging(self, sig: str) -> None:
-        """
-        function to start/stop logging
-
-        Parameters
-        ----------
-        sig : str
-            "Start":start logging
-            "Stop": stop logging
-        """
-        if sig == "Start":
-            log.info("start logging")
-            self.data_list = []
-            self.data_count = 0
-            self.log_flag = True
-            # self.delete_vline.emit(True)
-        else:
-            self.log_flag = False
-            log.info("stop logging")
-            # if not self.stop_run:
-            #     self.save_log_data()
-            self.data_list.clear()
-
-    def stop_current_run(self) -> None:
-        """
-        turn stop_run signal to True and stop the current run
-        """
-        self.stop_run = True
-        self.msg_box.emit("Wait", "Please wait for current step to finish!")

@@ -43,6 +43,9 @@ class Hardware(SystemHardware, SystemPara):
     # pump status signal (pump number, status)
     cfp_status = qtc.Signal(int, str)
     # continuous flow pump status (cfp number, status)
+    inter_change = qtc.Signal(float)  # signal to change timer1 interval time
+    start_log_timer = qtc.Signal(float)  # signal to start logging timer
+    uv_log_sig = qtc.Signal(object)
 
     def __init__(self) -> None:
         super(Hardware, self).__init__()
@@ -61,29 +64,58 @@ class Hardware(SystemHardware, SystemPara):
         Returns:
             list: list of pressure list and UV list
         """
-        try:
-            data: list = [[], [], [], []]
-            if len(self.PS200_list) > 0:
-                for ps200_name in self.PS200_list:
-                    ps200_obj = self.running_ps200s[ps200_name]
-                    data[0].append(
-                        round(self.queue_function(ps200_obj.get_pressure), 2)
-                    )
-            if len(self.uv_list) > 0:
-                for uv_name in self.uv_list:
-                    uv_obj = self.running_uvs[uv_name]
-                    data[1].append(
-                        self.queue_function(uv_obj.get_high_res_adc)
-                    )
-            if len(self.degasser_list) > 0:
-                for degasser_name in self.degasser_list:
-                    degasser_obj = self.running_degassers[degasser_name]
-                    data[2].append(self.get_vacuum_level(degasser_obj))
-                    data[3].append(self.get_vacuum_rpm(degasser_obj))
-            return data
-        except Exception as e:
-            self.popup_info.emit("Error", f"get data error {e}")
-            log.error(e)
+
+        data: list = [[], [], [], []]
+        if len(self.PS200_list) > 0:
+            for ps200_name in self.PS200_list:
+                ps200_obj = self.running_ps200s[ps200_name]
+                try:
+                    pdata = self.queue_function(ps200_obj.get_pressure)
+                    if pdata is not None:
+                        p_data = round(pdata, 2)
+                    else:
+                        p_data = np.nan
+                except Exception as e:
+                    log.error(e)
+                    p_data = np.nan
+                data[0].append(p_data)
+        if len(self.uv_list) > 0:
+            for uv_name in self.uv_list:
+                uv_obj = self.running_uvs[uv_name]
+                try:
+                    uv_data = self.queue_function(uv_obj.get_high_res_adc)
+                except Exception as e:
+                    log.error(e)
+                    uv_data = np.nan
+                data[1].append(uv_data)
+        if len(self.degasser_list) > 0:
+            for degasser_name in self.degasser_list:
+                degasser_obj = self.running_degassers[degasser_name]
+                try:
+                    dg_vac_raw = self.queue_function(
+                        degasser_obj.get_average_vacuum)
+                    if dg_vac_raw is not None:
+                        dg_vac = dg_vac_raw
+                    else:
+                        dg_vac = np.nan
+                    # dg_vac = self.get_vacuum_level(degasser_obj)
+                except Exception as e:
+                    log.error(e)
+                    dg_vac = np.nan
+                data[2].append(dg_vac)
+                try:
+                    dg_vac_raw = self.queue_function(
+                        degasser_obj.get_average_rpm)
+                    if dg_vac_raw is not None:
+                        dg_rpm = dg_vac_raw
+                    else:
+                        dg_rpm = np.nan
+                    # dg_rpm = self.get_vacuum_rpm(degasser_obj)
+                except Exception as e:
+                    log.error(e)
+                    dg_rpm = np.nan
+                data[3].append(dg_rpm)
+        return data
 
     def queue_function(self, func, *args, **kwargs) -> typing.Any:
         """
@@ -104,9 +136,13 @@ class Hardware(SystemHardware, SystemPara):
             try:
                 result = func(*args, **kwargs)
                 self.data_flag = False
-                return result
+                if result is not None:
+                    return result
+                else:
+                    return None
             except Exception as e:
                 log.error(e)
+                return None
 
         return wrapper()
 
@@ -313,7 +349,11 @@ class Hardware(SystemHardware, SystemPara):
         Returns:
             int: vacuum pump status, 0 means off, 1 means on
         """
-        return self.queue_function(vac_pump.get_system_state)[0]
+        status = self.queue_function(vac_pump.get_system_state)
+        if status is not None:
+            return status[0]
+        else:
+            return None
 
     def set_uv_state(self, uv: object, state: int) -> None:
         """

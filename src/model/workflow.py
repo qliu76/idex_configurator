@@ -126,13 +126,30 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [valve, port]
                         )
-                    elif "logging" in text:
-                        on_off = text[text.index("logging") - 1]
+                    elif "System" in text:
+                        on_off = text[text.index("logging") + 1]
+                        if on_off == "Start":
+                            index1 = text.index("at")
+                            index2 = text.index("sec/sample")
+                            speed = " ".join(text[index1+1:index2])
+                            freq = float(speed)
+                        else:
+                            freq = 0
                         self.func[sample_num][method_number].append(
                             self.turn_logging
                         )
-                        self.vari[sample_num][method_number].append([on_off])
-                        self.log_file = True
+                        self.vari[sample_num][method_number].append(
+                            [on_off, freq])
+                    elif "UV" in text and "logging" in text:
+                        on_off = text[-1]
+                        uv_name = " ".join(text[2:-1])
+                        uv_detector = self.running_uvs[uv_name]
+                        uv_index = self.uv_list.index(uv_name)
+                        self.func[sample_num][method_number].append(
+                            self.uv_high_logging
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [uv_index, uv_detector, on_off])
                     elif "Set" in text:
                         index = text.index("at")
                         vac_pump_sel_name = " ".join(text[1:index])
@@ -144,7 +161,6 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [vac_pump, vac_level]
                         )
-                        self.log_file = True
                     elif "Turn" in text:
                         action = text[1]
                         uv_name = " ".join(text[2:])
@@ -275,7 +291,13 @@ class WorkFlow(Instrument):
         time_sec : float
             time to wait, in seconds
         """
-        time.sleep(float(time_sec))
+        time1 = time.time()
+        start = 0
+        while start < time_sec and not self.stop_run:
+            (time.sleep(time1 + start + 1 - time.time())
+             if time1 + start + 1 - time.time() > 0
+             else time.sleep(0))
+            start += 1
 
     def full_dispense_pump(self, pump_name) -> None:
         """

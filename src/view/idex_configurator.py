@@ -1,5 +1,9 @@
 import logging
 import numpy as np
+from datetime import datetime
+import csv
+import math
+import time
 
 import PySide6.QtCore as qtc
 from PySide6.QtWidgets import QMessageBox
@@ -55,6 +59,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.live_plot_window.ui.show_right_yaxis_chb.stateChanged.connect(
             self.set_live_plot_config
         )
+        self.inter_change.connect(self.change_timer1_interval)
+        self.log_name.connect(self.show_filename)
+        self.start_log_timer.connect(self.start_system_log)
+        self.uv_log_sig.connect(self.start_uv_log)
 
     def get_vavle_pos(self) -> None:
         """
@@ -185,6 +193,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.label_25.setText(f"{self.project_name}\\")
                 self.ui.project_name_le.setText(self.project_name)
                 self.btn_status_ready()
+
+                if len(self.signal_list) != 0:
+                    self.status1.show()
+                if len(self.uv_list) != 0:
+                    self.status2.show()
                 for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
@@ -193,7 +206,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 self.get_black_uv()
-                self.inter = 500
+
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
@@ -210,11 +223,25 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     timeout=self.start_live_plot, interval=self.inter
                 )
                 self.timer_list.append(self.plot_timer)
+
+                self.log_timer = qtc.QTimer(
+                    timeout=self.system_log, interval=1000
+                )
+                self.timer_list.append(self.log_timer)
+
+                self.uv_log_timer = qtc.QTimer(
+                    timeout=self.start_uv_log, interval=100
+                )
+                self.timer_list.append(self.uv_log_timer)
             else:
                 self.msg_box.emit(
                     "Connect Failed",
                     "Please verify the COM ports and try again!",
                 )
+            # frame_81_size = self.ui.frame_81.frameGeometry().height()
+            # list_vise_size = self.ui.avail_method_lw.size().height()
+            # print(frame_81_size)
+            # print(list_vise_size)
         except Exception as e:
             self.popup_info.emit("Error", e)
 
@@ -228,13 +255,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pressure = self.pressure_data[i][-1]
                     self.items[sensor].set_status(f"{pressure} psi")
             for i, vac_pump in enumerate(self.degasser_list):
-                if (
-                    self.get_vacuum_pump_status(
-                        self.running_degassers[vac_pump]
-                    )
-                    == 0
-                ):
+                status = self.get_vacuum_pump_status(
+                        self.running_degassers[vac_pump])
+                if (status == 0):
                     self.items[vac_pump].set_status("Vacuum Pump is OFF")
+                elif status is None:
+                    self.items[vac_pump].set_status(
+                        "Vacuum Pump is disconnected")
                 else:
                     if len(self.vacuum_level_data[i]) > 0:
                         vac = self.vacuum_level_data[i][-1]
@@ -248,6 +275,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     target = self.valve_pos[i]
                     if pos == self.valve_pos[i]:
                         self.items[valve].set_status(f"At Position {pos}")
+                    elif pos == np.nan:
+                        self.items[valve].set_status("Valve disconnected")
                     else:
                         self.move_valve(self.running_valves[valve], target)
                         pos1 = self.get_valve_position(
@@ -288,8 +317,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
-            self.plot_window_opened += 1
-            # if self.plot_window_opened == 1:
             self.live_plot_window.item_list = ["None"]
             for i, signal in enumerate(self.signal_list):
                 if len(signal) > 0:
@@ -359,7 +386,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for i, chbox in enumerate(self.y1_chb_list):
                 if chbox.isChecked():
                     y1_choice[1].append(True)
-                    y1_name_list.append(self.signal_list[y1_cb_choice - 1][i])
+                    y1_name_list.append(
+                        self.signal_name_list[y1_cb_choice - 1][i])
                 else:
                     y1_choice[1].append(False)
 
@@ -372,7 +400,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         if len(y1_name_list) > 0:
                             y2_choice[1].append(True)
                             y2_name_list.append(
-                                self.signal_list[y2_cb_choice - 1][i]
+                                self.signal_name_list[y2_cb_choice - 1][i]
                             )
                         else:
                             QMessageBox.information(
@@ -398,3 +426,190 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.live_plot_window.item_list[y2_cb_choice],
                     **{"font-size": "20px", "color": "black"},
                 )
+
+    def uv_high_logging(
+        self, uv_index: int, uv_detector: object, sig: str
+    ) -> None:
+        """
+        start/stop uv high speed logging (every 0.1 second)
+
+        Args:
+            sig (str): start or stop
+        """
+        if sig == "Start":
+            log.info("start UV high frequency logging")
+            self.status2.setText("UV logging now...")
+            self.status2.setStyleSheet("border: 0; color: red;")
+            self.data_list = []
+            self.start_uv_log(uv_detector)
+            self.uv_log_sig.emit(uv_detector)
+            self.uv_log_timer.start()
+        else:
+            log.info("stop UV high frequency logging")
+            self.status2.setText("UV not Logging")
+            self.status2.setStyleSheet("border: 0; color: green;")
+            self.uv_log_timer.stop()
+            if not self.stop_run:
+                self.save_uv_log_data(uv_index)
+            self.data_list.clear()
+
+    def start_uv_log(self, uv_detector: object) -> None:
+        """
+        to start UV log
+
+        Args:
+            uv_detector (object): uv detector
+        """
+        time_stamp = datetime.now()
+        uv_sig = self.queue_function(uv_detector.get_high_res_adc)
+        self.data_list.append([time_stamp, uv_sig])
+
+    def save_uv_log_data(self, uv_index) -> None:
+        """
+        save uv data
+        """
+        self.filename_generate(self.uv_list[uv_index])
+        field_names = [
+            "Date/Time",
+            "Time [sec]",
+            "UV Absorbance [mAu]",
+            "UV Raw ADC",
+        ]
+        try:
+            with open(self.DATA_PATH, "a", newline="") as file:
+                writer = csv.writer(file, delimiter=",")
+                writer.writerow(field_names)
+                first_time = self.data_list[0][1]
+                for data in self.data_list:
+                    date_data = data[0]
+                    time_data = round((data[1] - first_time), 2)
+                    if data[1] < self.black_uv[uv_index] + 10:
+                        uv_raw_data = self.black_uv[uv_index] + 10
+                    else:
+                        uv_raw_data = data[1]
+                    uv_data = round(
+                        1000
+                        * math.log10(
+                            (self.zero_uv[uv_index] - self.black_uv[uv_index])
+                            / (uv_raw_data - self.black_uv[uv_index])
+                        ),
+                        3,
+                    )
+                    saved_data = [
+                        date_data,
+                        time_data,
+                        uv_data,
+                        uv_raw_data,
+                    ]
+                    writer.writerow(saved_data)
+        except Exception as e:
+            log.error(e)
+            log.error("Data not saved")
+
+    def turn_logging(self, sig: str, freq: float) -> None:
+        """
+        function to start/stop logging
+
+        Parameters
+        ----------
+        sig : str
+            "Start":start logging
+            "Stop": stop logging
+        freq: float
+            logging frequence (sec/sample)
+        """
+        if sig == "Start":
+            freq_time = int(freq * 1000)
+            log.info("start logging")
+            self.status1.setText("System logging now...")
+            self.status1.setStyleSheet("border: 0; color: red;")
+            if freq_time < self.inter:
+                self.inter_change.emit(freq_time)
+            self.log_flag = True
+            self.fieldname = ["Date/Time", "Time [sec]"]
+            for name in self.PS200_list:
+                self.fieldname.append(f"{name} [psi]")
+            for name in self.uv_list:
+                self.fieldname.append(f"{name} [mAu]")
+            for name in self.degasser_list:
+                self.fieldname.append(f"{name} [mmHg]")
+            for name in self.degasser_list:
+                self.fieldname.append(f"{name} [RPM]")
+            time.sleep(0.3)
+            self.system_log()
+            self.start_log_timer.emit(freq_time)
+
+        else:
+            self.log_flag = False
+            self.status1.setText("System not Logging")
+            self.status1.setStyleSheet("border: 0; color: green;")
+            log.info("stop logging")
+            self.inter_change.emit(self.inter)
+            self.start_log_timer.emit(0)
+
+    def start_system_log(self, freq: float) -> None:
+        """
+        to start log
+
+        Args:
+            sig (bool): to start logging
+        """
+        if freq > 0:
+            self.log_timer.setInterval(freq)
+            self.log_timer.start()
+        else:
+            self.log_timer.stop()
+
+    def system_log(self) -> None:
+        """
+        system logging
+        """
+        to_save_data = {}
+        data = [datetime.now(), self.time_save[-1]]
+        for pressure in self.pressure_data:
+            data.append(pressure[-1])
+        for uv_sig in self.uv_data:
+            data.append(uv_sig[-1])
+        for vac_level in self.vacuum_level_data:
+            data.append(vac_level[-1])
+        for vac_rpm in self.vacuum_rpm_data:
+            data.append(vac_rpm[-1])
+
+        for i, save_data in enumerate(data):
+            to_save_data[self.fieldname[i]] = save_data
+
+        self.save_data(self.DATA_PATH, to_save_data, self.fieldname)
+
+    def change_timer1_interval(self, inter_time: float) -> None:
+        """
+        change timer1 interval
+
+        Args:
+            inter_time (float): time
+        """
+        self.timer1.setInterval(inter_time)
+
+    def stop_current_run(self) -> None:
+        """
+        turn stop_run signal to True and stop the current run
+        """
+        self.stop_run = True
+        if self.log_timer.isActive():
+            stop_logging = QMessageBox.question(
+                self,
+                "Still Logging",
+                "Do you want to stop logging",
+                QMessageBox.Yes | QMessageBox.No,
+            )
+            if stop_logging == QMessageBox.Yes:
+                self.status1.setText("System not Logging")
+                self.status1.setStyleSheet("border: 0; color: green;")
+                self.log_timer.stop()
+
+                # self.start_log_timer.emit(0)
+        if self.uv_log_timer.isActive():
+            self.uv_log_timer.stop()
+            self.status2.setText("UV not Logging")
+            self.status2.setStyleSheet("border: 0; color: green;")
+            self.data_list.clear()
+        self.msg_box.emit("Wait", "Please wait for current step to finish!")

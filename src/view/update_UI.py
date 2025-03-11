@@ -1,7 +1,6 @@
 import logging
 import os
 import time
-from datetime import datetime
 
 import PySide6.QtCore as qtc
 import serial.tools.list_ports as ps
@@ -14,7 +13,8 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QInputDialog,
     QLineEdit,
-    QCheckBox
+    QCheckBox,
+    QLabel
 )
 
 from model import SystemPara
@@ -22,14 +22,14 @@ from model import SystemPara
 from .idex_configurator_ui import Ui_MainWindow
 from .i2c_search import search_i2c
 from .live_plot import plot_data_live
-from shared import idex_item
+from shared import idex_item, VLine
 
 log = logging.getLogger(__name__)
 
 pump_action: dict = {"Aspirate": 1, "Dispense": 2}
 loggings: dict = {
-    "Start logging data": 1,
-    "End logging data": 2,
+    "Start": 1,
+    "End": 2,
 }
 
 
@@ -127,7 +127,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.find_i2c_btn.clicked.connect(self.open_i2c_window)
 
         self.ui.pump_combo.addItems(list(pump_action.keys()))
-        self.ui.logging_combo.addItems(list(loggings.keys()))
+        self.ui.system_logging_cb.addItems(list(loggings.keys()))
 
         self.btn_status_ready()
         self.live_plot_window = plot_data_live([], [])
@@ -143,7 +143,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.save_seq_btn.clicked.connect(lambda: self.save_sequence(False))
         self.ui.avail_seq_lw.itemClicked.connect(self.show_sequence_list)
         self.ui.clear_seq_btn.clicked.connect(self.ui.sequence_step_lw.clear)
-        self.ui.clear_method_btn.clicked.connect(self.ui.method_step_Lw.clear)
+        self.ui.clear_method_btn.clicked.connect(self.clear_method_lw)
         self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
         self.live_plot_window.ui.left_y_cb.currentIndexChanged.connect(
@@ -155,13 +155,50 @@ class Update_UI(QMainWindow, SystemPara):
         self.i2c_window = search_i2c()
         self.y1_chb_list = []
         self.y2_chb_list = []
-        self.plot_window_opened = 0
+        self.ui.system_logging_cb.currentIndexChanged.connect(
+            self.hide_log_frequence)
+
+        self.status1 = QLabel("System not Logging")
+        self.status1.setStyleSheet(
+            'border: 0; \
+            font:  75 10pt "Arial"; \
+            color:  green;'
+        )
+        self.status2 = QLabel("UV not Logging")
+        self.status2.setStyleSheet(
+            'border: 0; \
+            font:  75 10pt "Arial"; \
+            color:  green;'
+        )
+        self.ui.statusBar.addPermanentWidget(VLine())
+        self.ui.statusBar.addPermanentWidget(self.status1)
+        self.ui.statusBar.addPermanentWidget(VLine())
+        self.ui.statusBar.addPermanentWidget(self.status2)
+        self.status1.hide()
+        self.status2.hide()
+
+    def hide_log_frequence(self) -> None:
+        """
+        hide the logging frequence frame
+        """
+        if self.ui.system_logging_cb.currentIndex() == 0:
+            self.ui.frame_41.setVisible(True)
+        else:
+            self.ui.frame_41.setVisible(False)
 
     def open_i2c_window(self) -> None:
         """
         to open the search i2c window
         """
         self.i2c_window.show()
+
+    def clear_method_lw(self) -> None:
+        """
+        clear the method develop list widget and deselect from
+        available methods list
+        """
+        self.ui.method_step_Lw.clear()
+        self.ui.avail_method_lw.selectionModel().clear()
 
     def btn_status_connected(self) -> None:
         """
@@ -183,7 +220,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.frame.setEnabled(True)
         self.ui.stop_run_btn.setEnabled(False)
 
-        self.ui.frame_15.setEnabled(True)
+        self.ui.frame_94.setEnabled(True)
         self.ui.frame_80.setEnabled(True)
         self.ui.frame_77.setEnabled(True)
         self.ui.method_step_Lw.setEnabled(True)
@@ -202,7 +239,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.frame.setEnabled(False)
         self.ui.stop_run_btn.setEnabled(True)
 
-        self.ui.frame_15.setEnabled(False)
+        self.ui.frame_94.setEnabled(False)
         self.ui.frame_80.setEnabled(False)
         self.ui.frame_77.setEnabled(False)
         self.ui.method_step_Lw.setEnabled(False)
@@ -794,8 +831,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Status": None,
-                "Position": [10 + row * 250, 10 + column * 250],
-                "Level": None,
+                "Position": [10 + row * 250, 10 + column * 250]
             }
             self.added_item = True
         except Exception as e:
@@ -1082,7 +1118,34 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsUserCheckable
             | qtc.Qt.ItemIsEnabled
         )
-        item.setText(self.ui.logging_combo.currentText())
+        if self.ui.system_logging_cb.currentIndex() == 0:
+            item.setText(
+                "System logging "
+                + f"{self.ui.system_logging_cb.currentText()}"
+                + f" at {self.ui.system_log_speed_le.text()} "
+                + "sec/sample")
+        else:
+            item.setText(
+                "System logging "
+                + self.ui.system_logging_cb.currentText())
+        self.ui.method_step_Lw.addItem(item)
+
+    def add_uv_logging_action_to_list(self) -> None:
+        """
+        add a UV logging command to the method step
+        """
+        item = QListWidgetItem()
+        item.setFlags(
+            qtc.Qt.ItemIsSelectable
+            | qtc.Qt.ItemIsEditable
+            | qtc.Qt.ItemIsDragEnabled
+            | qtc.Qt.ItemIsUserCheckable
+            | qtc.Qt.ItemIsEnabled
+        )
+        item.setText(
+            "UV logging "
+            + self.ui.uv_cb_3.currentText()
+            + self.ui.uv_log_cb.currentText())
         self.ui.method_step_Lw.addItem(item)
 
     def add_moving_valve_to_list(self) -> None:
@@ -1557,8 +1620,31 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 return False
             return True
-        elif "logging" in words:
-            on_off = words[words.index("logging") - 1]
+        elif step_line.startswith("System logging"):
+            on_off = words[words.index("logging") + 1]
+            if on_off in ["Start", "End"]:
+                if on_off == "Start":
+                    index1 = words.index("at")
+                    index2 = words.index("sec/sample")
+                    speed = " ".join(words[index1+1:index2])
+                    if not speed.replace(".", "").isnumeric():
+                        self.show_msg(
+                            "Check number",
+                            f"Check Volume number in step {num}!"
+                        )
+                        return False
+                return True
+            else:
+                self.show_msg("Check logging step", f"Check step {num} text")
+                return False
+        elif step_line.startswith("UV logging"):
+            uv_sel_name = " ".join(words[2:-1])
+            if uv_sel_name not in self.uv_list:
+                self.show_msg(
+                    "UV detector name not found", f"Check step {num}"
+                )
+                return False
+            on_off = words[-1]
             if on_off in ["Start", "End"]:
                 return True
             else:
@@ -1746,27 +1832,25 @@ class Update_UI(QMainWindow, SystemPara):
         """
         seqlist = []
         log.info("Start single method run ")
+        name = "Quick_Test"
+        self.filename_generate(name)
         selected_index = self.ui.method_step_Lw.selectedIndexes()
         selected_num = [index.row() for index in selected_index]
         selected_item = [index.data() for index in selected_index]
         if len(selected_num) > 0:
-            valid_step = True
             self.log_file = False
             for x, step in enumerate(selected_item):
                 if self.step_check(step, selected_num[x] + 1):
                     seqlist.append(step)
                 else:
-                    valid_step = False
                     self.ui.method_step_Lw.setCurrentItem(step)
-                    break
-            if valid_step:
-                self.sequence_generated.emit(
-                    1, [["quick"]], [[seqlist]], False, True, selected_num
-                )
-
+                    return
+            self.sequence_generated.emit(
+                1, [["quick"]], [[seqlist]], False, True, selected_num
+            )
         else:
             QMessageBox.information(
-                self, "No method is chosen", "Please choose a method to run!"
+                self, "No line is chosen", "Please choose line to run!"
             )
 
     def generate_single_run(self) -> None:
@@ -1777,37 +1861,34 @@ class Update_UI(QMainWindow, SystemPara):
         log.info("Start single method run ")
         if self.ui.method_step_Lw_2.count() > 0:
             method = self.ui.avail_method_lw_4.currentItem().text()
-            valid_step = True
             self.log_file = False
             for x in range(self.ui.method_step_Lw_2.count()):
                 step = self.ui.method_step_Lw_2.item(x).text()
                 if self.step_check(step, x + 1):
                     seqlist.append(step)
-                    if "Start logging" in step:
+                    if "logging" in step:
                         self.log_file = True
                 else:
-                    valid_step = False
                     self.ui.method_step_Lw_2.setCurrentRow(x)
-                    break
-            if valid_step:
-                if self.log_file:
-                    name = self.ui.lineEdit.text()
-                    if not name:
-                        QMessageBox.information(
-                            self,
-                            "No File name",
-                            "Please add a file name to save data!",
-                        )
-                        self.log_file = False
-                    else:
-                        self.filename_generate(name)
-                        self.sequence_generated.emit(
-                            1, [[method]], [[seqlist]], False, False, []
-                        )
+                    return
+            if self.log_file:
+                name = self.ui.lineEdit.text()
+                if not name:
+                    QMessageBox.information(
+                        self,
+                        "No File name",
+                        "Please add a file name to save data!",
+                    )
+                    self.log_file = False
                 else:
+                    self.filename_generate(name)
                     self.sequence_generated.emit(
                         1, [[method]], [[seqlist]], False, False, []
                     )
+            else:
+                self.sequence_generated.emit(
+                    1, [[method]], [[seqlist]], False, False, []
+                )
 
         else:
             QMessageBox.information(
@@ -1829,6 +1910,8 @@ class Update_UI(QMainWindow, SystemPara):
                 "Please add a sequence list to run!",
             )
             return
+        self.running_list_name = self.ui.avail_seq_lw.currentItem().text()
+        self.filename_generate(self.running_list_name)
         if self.ui.sequence_step_lw.count() > 0:
             runlist.append([])
             seqlist.append([])
@@ -1936,7 +2019,7 @@ class Update_UI(QMainWindow, SystemPara):
             # )
         self.save_json()
 
-    def filename_generate(self, file_name: str) -> None:
+    def show_filename(self, file_name: str) -> None:
         """
         generate a file name for saving data.  If a number is
         giving, check whether it exists.  if it exists, add 1 to counter
@@ -1947,46 +2030,12 @@ class Update_UI(QMainWindow, SystemPara):
         file_name : str
             given a file name
         """
-        self.file_list()
-        if file_name in self.folder_filelist:
-            num = self.folder_filelist[file_name] + 1
-        else:
-            num = 1
-        self.run_filename = (
-            f"{file_name}-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}"
-            + "-data.csv"
-        )
-        self.filename_last = (
-            f"-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}" + "-data.csv"
-        )
         self.ui.lineEdit.setText(file_name)
         if file_name != "":
             self.ui.label_24.setText(self.filename_last)
         else:
             self.ui.label_24.setText("-data.csv")
         log.info(f"data saved in {self.run_filename}")
-
-        self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
-
-    def file_list(self) -> None:
-        """
-        get all csv file names and count the number of files with same first
-        part of name.
-        """
-        self.folder_filelist = {}
-        tempfolderlist = []
-        for filename in os.listdir(self.RESULTS_PATH):
-            if filename[-8:] == "data.csv":
-                tempfolderlist.append(filename)
-
-        for count, filename in enumerate(tempfolderlist):
-            filename_list = filename.split("-")
-            filelist = filename_list[0]
-            if filelist not in self.folder_filelist:
-                self.folder_filelist[filelist] = 1
-            else:
-                if int(filename_list[1]) > self.folder_filelist[filelist]:
-                    self.folder_filelist[filelist] = int(filename_list[1])
 
     def initilize_method_dev(self) -> None:
         """
@@ -2002,19 +2051,24 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
         if len(self.liquid_pump_list) == 0:
             self.ui.frame_35.setVisible(False)
-            self.ui.line_2.setVisible(False)
+            self.ui.line_21.setVisible(False)
         if len(self.degasser_list) == 0:
             self.ui.frame_86.setVisible(False)
-            self.ui.line_9.setVisible(False)
+            self.ui.line_8.setVisible(False)
         if len(self.valve_list) == 0:
             self.ui.frame_89.setVisible(False)
-            self.ui.line_8.setVisible(False)
+            self.ui.line_2.setVisible(False)
         if len(self.uv_list) == 0:
             self.ui.frame_34.setVisible(False)
-            self.ui.line_5.setVisible(False)
+            self.ui.line_4.setVisible(False)
         if len(self.cfp_list) == 0:
             self.ui.line_20.setVisible(False)
             self.ui.frame_38.setVisible(False)
+        # frame_81_size = self.ui.frame_81.frameGeometry().height()
+        # add_height = 400 - frame_81_size
+        # list_vise_size = self.ui.avail_method_lw.size().height()
+        # width = self.ui.avail_method_lw.size().width()
+        # self.ui.avail_method_lw.resize(width, list_vise_size + add_height)
 
     def set_y1_list(self) -> None:
         """
@@ -2034,7 +2088,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.y1_chb_list.clear()
             self.y1_chb_list = [
                 f"{plot_ui}.y1_chb{i}" for i in range(item_length)]
-            for i, item in enumerate(self.signal_list[num]):
+            for i, item in enumerate(self.signal_name_list[num]):
                 self.y1_chb_list[i] = QCheckBox(plot_ui.frame_5)
                 self.y1_chb_list[i].setText(f"{item}")
                 plot_ui.verticalLayout_6.addWidget(self.y1_chb_list[i])
@@ -2057,7 +2111,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.y2_chb_list.clear()
             self.y2_chb_list = [
                 f"{plot_ui}.y2_chb{i}" for i in range(item_length)]
-            for i, item in enumerate(self.signal_list[num]):
+            for i, item in enumerate(self.signal_name_list[num]):
                 self.y2_chb_list[i] = QCheckBox(plot_ui.frame_7)
                 self.y2_chb_list[i].setText(f"{item}")
                 plot_ui.verticalLayout_5.addWidget(self.y2_chb_list[i])

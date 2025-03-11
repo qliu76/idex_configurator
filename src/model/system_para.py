@@ -4,6 +4,7 @@ import os
 import shutil
 import sys
 import csv
+from datetime import datetime
 import PySide6.QtCore as qtc
 
 log = logging.getLogger(__name__)
@@ -15,6 +16,7 @@ class SystemPara:
     """
 
     popup_info = qtc.Signal(str, str)
+    log_name = qtc.Signal(str)
 
     def __init__(self) -> None:
         super(SystemPara, self).__init__()
@@ -51,7 +53,7 @@ class SystemPara:
             )
             self.system_config_path = os.path.join(self.APP_DIR, "src//config")
             os.makedirs(self.system_config_path, exist_ok=True)
-
+        self.RESULTS_PATH = self.APP_DIR
         self.icon_file_path = os.path.join(self.system_config_path, "icon.ico")
 
     def read_json(self) -> None:
@@ -196,3 +198,49 @@ class SystemPara:
         except Exception as e:
             self.popup_info.emit("Error", e)
             log.error(e)
+
+    def filename_generate(self, file_name: str) -> None:
+        """
+        generate a file name for saving data.  If a number is
+        giving, check whether it exists.  if it exists, add 1 to counter
+        and add to file name.  behind the counter, it also add the datetime
+
+        Parameters
+        ----------
+        file_name : str
+            given a file name
+        """
+        self.file_list()
+        if file_name in self.folder_filelist:
+            num = self.folder_filelist[file_name] + 1
+        else:
+            num = 1
+        self.run_filename = (
+            f"{file_name}-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}"
+            + "-data.csv"
+        )
+        self.filename_last = (
+            f"-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}" + "-data.csv"
+        )
+        self.log_name.emit(file_name)
+        self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
+
+    def file_list(self) -> None:
+        """
+        get all csv file names and count the number of files with same first
+        part of name.
+        """
+        self.folder_filelist = {}
+        tempfolderlist = []
+        for filename in os.listdir(self.RESULTS_PATH):
+            if filename[-8:] == "data.csv":
+                tempfolderlist.append(filename)
+
+        for count, filename in enumerate(tempfolderlist):
+            filename_list = filename.split("-")
+            filelist = filename_list[0]
+            if filelist not in self.folder_filelist:
+                self.folder_filelist[filelist] = 1
+            else:
+                if int(filename_list[1]) > self.folder_filelist[filelist]:
+                    self.folder_filelist[filelist] = int(filename_list[1])

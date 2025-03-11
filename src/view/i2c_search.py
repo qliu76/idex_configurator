@@ -10,7 +10,7 @@ import logging
 from .i2c_search_ui import Ui_Form
 from ihslibrary import htrs, i2cadapter, idexdegasser
 
-logging.getLogger("IHSLogger").setLevel(logging.CRITICAL)
+logging.getLogger("IHSLogger").setLevel(logging.FATAL)
 
 
 class search_i2c(QWidget, Ui_Form):

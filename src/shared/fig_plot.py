@@ -230,6 +230,7 @@ class Plot_fig:
                         self.rt_plot_fig.y1_list[i]
                     ].setData(time, y1_data)
             self.rt_plot_fig.p1.vb.autoRange(
+                padding=0.2,
                 items=self.rt_plot_fig.y1_lines.values()
             )
         if len(y2_data_list) > 0:
