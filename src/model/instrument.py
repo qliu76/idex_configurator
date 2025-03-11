@@ -108,6 +108,7 @@ class Instrument(Hardware):
                 maxlen=point_num,
             )
             self.start_time1 = self.start_time2
+            self.data_converted = True
         self.time_save.append(round((data_list[1] - self.start_time2), 1))
         for i, pressure in enumerate(self.pressure_data):
             pressure.append(data_list[i + 2])

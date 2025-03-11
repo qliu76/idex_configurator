@@ -29,6 +29,7 @@ class SystemPara:
         self.valve_pos = []
         self.zero_uv = []
         self.timer_list = []
+        self.data_converted = False
 
     def create_file_path(self) -> None:
         """

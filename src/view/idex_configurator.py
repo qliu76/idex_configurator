@@ -523,8 +523,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.info("start logging")
             self.status1.setText("System logging now...")
             self.status1.setStyleSheet("border: 0; color: red;")
-            if freq_time < self.inter:
-                self.inter_change.emit(freq_time)
+            if freq_time/2 < self.inter:
+                self.inter_change.emit(freq_time/2)
             self.log_flag = True
             self.fieldname = ["Date/Time", "Time [sec]"]
             for name in self.PS200_list:
@@ -535,7 +535,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.fieldname.append(f"{name} [mmHg]")
             for name in self.degasser_list:
                 self.fieldname.append(f"{name} [RPM]")
-            time.sleep(0.3)
+            while not self.data_converted:
+                time.sleep(0.01)
+            self.data_converted = False
             self.system_log()
             self.start_log_timer.emit(freq_time)
 

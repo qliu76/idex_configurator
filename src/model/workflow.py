@@ -236,6 +236,7 @@ class WorkFlow(Instrument):
             whether it is running from method development tab
         """
         self.stop_run = False
+        self.data_converted = False
         for cycle in range(cycle_num):
             for sample_num, current_sample in enumerate(self.func):
                 if self.stop_run:
