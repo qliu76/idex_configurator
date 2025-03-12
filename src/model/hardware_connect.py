@@ -218,6 +218,7 @@ class SystemHardware(SystemPara):
                         self.uv_list[i]
                     ] = uv_obj
                     self.uv_status.append(False)
+                    uv_obj.set_led_state(0)
                 else:
                     raise SystemExit("SIB I2C Address not set")
             except Exception as e:

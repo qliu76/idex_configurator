@@ -103,6 +103,9 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_logging_btn.clicked.connect(
             self.add_logging_action_to_list
         )
+        self.ui.add_uv_log_btn.clicked.connect(
+            self.add_uv_logging_action_to_list
+        )
         self.ui.add_valve_btn.clicked.connect(self.add_moving_valve_to_list)
         self.ui.add_degasser_btn.clicked.connect(self.add_degasser_to_list)
         self.ui.add_uv_btn.clicked.connect(self.add_uv_to_list)
@@ -128,6 +131,7 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.ui.pump_combo.addItems(list(pump_action.keys()))
         self.ui.system_logging_cb.addItems(list(loggings.keys()))
+        self.ui.uv_log_cb.addItems(list(loggings.keys()))
 
         self.btn_status_ready()
         self.live_plot_window = plot_data_live([], [])
@@ -568,7 +572,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         for i, item in enumerate(self.items):
             column, row = divmod(i, 2)
-            self.items[item].set_position(10 + row * 250, 10 + column * 250)
+            self.items[item].set_position(10 + row * 220, 10 + column * 220)
         self.save_configuration()
 
     def save_configuration(self) -> None:
@@ -708,7 +712,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Name": name,
                 "Total_pos": int(total_pos),
                 "Status": 1,
-                "Position": [10 + row * 250, 10 + column * 250],
+                "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
         except Exception as e:
@@ -782,7 +786,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Status": None,
-                "Position": [10 + row * 250, 10 + column * 250],
+                "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
                 "Steps": int(steps),
             }
@@ -831,7 +835,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Status": None,
-                "Position": [10 + row * 250, 10 + column * 250]
+                "Position": [10 + row * 220, 10 + column * 220]
             }
             self.added_item = True
         except Exception as e:
@@ -878,7 +882,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Status": None,
-                "Position": [10 + row * 250, 10 + column * 250],
+                "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
         except Exception as e:
@@ -925,7 +929,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": None,  # int(i2c_address),
                 "Name": name,
                 "Status": 40000,
-                "Position": [10 + row * 250, 10 + column * 250],
+                "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
         except Exception as e:
@@ -972,7 +976,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(i2c_address),
                 "Name": name,
                 "Status": "",
-                "Position": [10 + row * 250, 10 + column * 250],
+                "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
         except Exception as e:
@@ -1144,7 +1148,7 @@ class Update_UI(QMainWindow, SystemPara):
         )
         item.setText(
             "UV logging "
-            + self.ui.uv_cb_3.currentText()
+            + f"{self.ui.uv_cb_3.currentText()} "
             + self.ui.uv_log_cb.currentText())
         self.ui.method_step_Lw.addItem(item)
 
@@ -2047,6 +2051,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.vacuum_list_combo.addItems(self.degasser_list)
         self.ui.uv_cb.addItems(self.uv_list)
         self.ui.uv_cb_2.addItems(self.uv_list)
+        self.ui.uv_cb_3.addItems(self.uv_list)
         self.ui.cfp_cb.addItems(self.cfp_list)
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
         if len(self.liquid_pump_list) == 0:

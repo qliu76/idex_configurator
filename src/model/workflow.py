@@ -276,10 +276,9 @@ class WorkFlow(Instrument):
         if self.stop_run:
             log.info("Workflow terminated, dispense pump")
             self.stop_run = False
-            # self.threadpool.clear()
             self.run_status.emit(True)
-            for running_pump in self.running_pumps:
-                self.full_dispense_pump(running_pump)
+            for i, running_pump in enumerate(self.running_pumps):
+                self.full_dispense_pump(i, running_pump)
             self.run_status.emit(False)
         self.log_and_show("Run Finished")
 
@@ -300,7 +299,7 @@ class WorkFlow(Instrument):
              else time.sleep(0))
             start += 1
 
-    def full_dispense_pump(self, pump_name) -> None:
+    def full_dispense_pump(self, pump_num: int, running_pump: object) -> None:
         """
         dispense everything to waste line
         first get the pump position, and convert it to volume,
@@ -308,16 +307,15 @@ class WorkFlow(Instrument):
         """
         try:
             self.delete_vline.emit(True)
-            pump = self.running_pumps[pump_name]
-            pos = self.get_liquid_pump_position(pump)
+            pos = self.get_liquid_pump_position(running_pump)
             log.info(f"pump position at {pos}")
-            pump_step = self.liquid_pumps[pump_name]["Steps"]
-            pump_volume = self.liquid_pumps[pump_name]["Volume"]
+            pump_step = self.liquid_pumps[pump_num]["Steps"]
+            pump_volume = self.liquid_pumps[pump_num]["Volume"]
             vol = round((pump_step - pos) / pump_step * pump_volume + 10)
             self.log_and_show("Fully Dispensing pump")
-            self.run_liquid_pump(pump, False, 2500, vol)
+            self.run_liquid_pump(running_pump, pump_num, False, 2500, vol)
             self.log_and_show("pump fully dispensed")
-            pos = self.get_liquid_pump_position(pump)
+            pos = self.get_liquid_pump_position(running_pump)
             log.info(f"current pump position at {pos}")
         except Exception as e:
             log.error("failed to home pump")

@@ -52,7 +52,7 @@ if __name__ == "__main__":
         datefmt="%y-%m-%d %H:%M:%S ",
         handlers=[rfh],
     )
-    logging.getLogger("IHSLogger").setLevel(logging.FATAL)
+    logging.getLogger("IHSLogger").setLevel(logging.INFO)
     logging.info("--------------------------------")
     logging.info("Program starts!")
 

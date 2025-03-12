@@ -25,6 +25,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         super(IdexConfigurator, self).__init__()
 
         log.info("start IdexConfigurator class")
+        self.uv_logging = False
 
         self.ui.connect_btn.clicked.connect(self.connect_hardware)
         self.data_send.connect(self.send_data_to_plot)
@@ -62,7 +63,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.inter_change.connect(self.change_timer1_interval)
         self.log_name.connect(self.show_filename)
         self.start_log_timer.connect(self.start_system_log)
-        self.uv_log_sig.connect(self.start_uv_log)
+        self.start_uv_log_sig.connect(self.start_uv_log_timer)
 
     def get_vavle_pos(self) -> None:
         """
@@ -205,7 +206,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.pump_status.emit(i, f"Pump stopped at {pos}")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
-                self.get_black_uv()
 
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
@@ -233,6 +233,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     timeout=self.start_uv_log, interval=100
                 )
                 self.timer_list.append(self.uv_log_timer)
+                self.get_black_uv()
             else:
                 self.msg_box.emit(
                     "Connect Failed",
@@ -256,12 +257,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[sensor].set_status(f"{pressure} psi")
             for i, vac_pump in enumerate(self.degasser_list):
                 status = self.get_vacuum_pump_status(
-                        self.running_degassers[vac_pump])
-                if (status == 0):
+                    self.running_degassers[vac_pump]
+                )
+                if status == 0:
                     self.items[vac_pump].set_status("Vacuum Pump is OFF")
                 elif status is None:
                     self.items[vac_pump].set_status(
-                        "Vacuum Pump is disconnected")
+                        "Vacuum Pump is disconnected"
+                    )
                 else:
                     if len(self.vacuum_level_data[i]) > 0:
                         vac = self.vacuum_level_data[i][-1]
@@ -285,6 +288,16 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         if pos1 != target:
                             self.items[valve].set_status("Position Error")
                 self.valve_moved = False
+            for i, uv in enumerate(self.uv_list):
+                status = self.queue_function(
+                    self.running_uvs[uv].get_high_res_adc
+                )
+                if status == -1:
+                    self.items[uv].set_status("UV is disconnected")
+                elif not self.uv_status[i]:
+                    self.items[uv].set_status("UV is OFF")
+                else:
+                    self.items[uv].set_status(f"{status} counts")
         except Exception as e:
             log.error(e)
 
@@ -387,7 +400,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if chbox.isChecked():
                     y1_choice[1].append(True)
                     y1_name_list.append(
-                        self.signal_name_list[y1_cb_choice - 1][i])
+                        self.signal_name_list[y1_cb_choice - 1][i]
+                    )
                 else:
                     y1_choice[1].append(False)
 
@@ -437,56 +451,83 @@ class IdexConfigurator(Update_UI, WorkFlow):
             sig (str): start or stop
         """
         if sig == "Start":
+            if self.uv_logging:
+                QMessageBox.information(
+                    self,
+                    "One high speed UV logging allowed",
+                    "There is already one UV is logging!",
+                )
+                return
             log.info("start UV high frequency logging")
             self.status2.setText("UV logging now...")
             self.status2.setStyleSheet("border: 0; color: red;")
-            self.data_list = []
-            self.start_uv_log(uv_detector)
-            self.uv_log_sig.emit(uv_detector)
-            self.uv_log_timer.start()
+            self.data_list = [[], []]
+            self.logging_uv = uv_detector
+            self.uv_logging = True
+            if not self.uv_status[uv_index]:
+                self.set_uv_state(uv_detector, 1)
+            self.start_uv_log()
+            self.start_uv_log_sig.emit(True)
         else:
             log.info("stop UV high frequency logging")
             self.status2.setText("UV not Logging")
             self.status2.setStyleSheet("border: 0; color: green;")
-            self.uv_log_timer.stop()
+            self.start_uv_log_sig.emit(False)
+            self.uv_logging = False
+            self.set_uv_state(uv_detector, 0)
             if not self.stop_run:
                 self.save_uv_log_data(uv_index)
             self.data_list.clear()
 
-    def start_uv_log(self, uv_detector: object) -> None:
+    def start_uv_log_timer(self, sig: bool) -> None:
+        """
+        start uv log timer
+
+        Args:
+            sig (bool): signal to start/stop uv log timer
+        """
+        if sig:
+            self.uv_log_timer.start()
+        else:
+            self.uv_log_timer.stop()
+
+    def start_uv_log(self) -> None:
         """
         to start UV log
 
-        Args:
-            uv_detector (object): uv detector
         """
         time_stamp = datetime.now()
-        uv_sig = self.queue_function(uv_detector.get_high_res_adc)
-        self.data_list.append([time_stamp, uv_sig])
+        uv_sig = self.queue_function(self.logging_uv.get_high_res_adc)
+        self.data_list[0].append(time_stamp)
+        self.data_list[1].append(uv_sig)
 
     def save_uv_log_data(self, uv_index) -> None:
         """
         save uv data
         """
-        self.filename_generate(self.uv_list[uv_index])
+        name = self.ui.lineEdit.text()
+        whole_name = f"{self.uv_list[uv_index]}_{name}"
+        self.filename_generate(whole_name)
         field_names = [
             "Date/Time",
             "Time [sec]",
             "UV Absorbance [mAu]",
             "UV Raw ADC",
+            "Dark ADC",
+            "Zero UV ADC"
         ]
         try:
             with open(self.DATA_PATH, "a", newline="") as file:
                 writer = csv.writer(file, delimiter=",")
                 writer.writerow(field_names)
-                first_time = self.data_list[0][1]
-                for data in self.data_list:
-                    date_data = data[0]
-                    time_data = round((data[1] - first_time), 2)
-                    if data[1] < self.black_uv[uv_index] + 10:
+                first_time = self.data_list[0][0]
+                for index, data_time in enumerate(self.data_list[0]):
+                    time_data = round(
+                        ((data_time) - first_time).total_seconds(), 2)
+                    if self.data_list[1][index] < self.black_uv[uv_index] + 10:
                         uv_raw_data = self.black_uv[uv_index] + 10
                     else:
-                        uv_raw_data = data[1]
+                        uv_raw_data = self.data_list[1][index]
                     uv_data = round(
                         1000
                         * math.log10(
@@ -496,10 +537,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         3,
                     )
                     saved_data = [
-                        date_data,
+                        data_time,
                         time_data,
                         uv_data,
                         uv_raw_data,
+                        self.black_uv[uv_index],
+                        self.zero_uv[uv_index],
                     ]
                     writer.writerow(saved_data)
         except Exception as e:
@@ -523,8 +566,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.info("start logging")
             self.status1.setText("System logging now...")
             self.status1.setStyleSheet("border: 0; color: red;")
-            if freq_time/2 < self.inter:
-                self.inter_change.emit(freq_time/2)
+            if freq_time / 2 < self.inter:
+                self.inter_change.emit(freq_time / 2)
             self.log_flag = True
             self.fieldname = ["Date/Time", "Time [sec]"]
             for name in self.PS200_list:
