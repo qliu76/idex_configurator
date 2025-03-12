@@ -229,18 +229,15 @@ class Plot_fig:
                     self.rt_plot_fig.y1_lines[
                         self.rt_plot_fig.y1_list[i]
                     ].setData(time, y1_data)
-            self.rt_plot_fig.p1.vb.autoRange(
-                padding=0.2,
-                items=self.rt_plot_fig.y1_lines.values()
-            )
         if len(y2_data_list) > 0:
             if len(y2_data_list[0] > 0):
                 for i, y2_data in enumerate(y2_data_list):
                     self.rt_plot_fig.y2_lines[
                         self.rt_plot_fig.y2_list[i]
                     ].setData(time, y2_data)
-            self.rt_plot_fig.vb2.autoRange(
-                items=self.rt_plot_fig.y2_lines.values()
+            self.rt_plot_fig.p1.vb.autoRange(
+                padding=0.2,
+                items=self.rt_plot_fig.y1_lines.values()
             )
         if self.plot_vline:
             vline1 = self.rt_plot_fig.p1.addLine(

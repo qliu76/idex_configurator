@@ -907,14 +907,6 @@ class Ui_MainWindow(object):
         self.frame_27.setLineWidth(0)
         self.horizontalLayout_35 = QHBoxLayout(self.frame_27)
         self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
-        self.get_para_btn = QPushButton(self.frame_27)
-        self.get_para_btn.setObjectName(u"get_para_btn")
-        self.get_para_btn.setMinimumSize(QSize(22, 50))
-        self.get_para_btn.setMaximumSize(QSize(150, 16777215))
-        self.get_para_btn.setLayoutDirection(Qt.LeftToRight)
-
-        self.horizontalLayout_35.addWidget(self.get_para_btn)
-
         self.com_refresh_btn = QPushButton(self.frame_27)
         self.com_refresh_btn.setObjectName(u"com_refresh_btn")
         sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Maximum)
@@ -1952,7 +1944,7 @@ class Ui_MainWindow(object):
         self.avail_method_lw.setProperty(u"showDropIndicator", False)
         self.avail_method_lw.setDragEnabled(False)
         self.avail_method_lw.setDragDropOverwriteMode(False)
-        self.avail_method_lw.setDragDropMode(QAbstractItemView.DropOnly)
+        self.avail_method_lw.setDragDropMode(QAbstractItemView.NoDragDrop)
         self.avail_method_lw.setDefaultDropAction(Qt.IgnoreAction)
         self.avail_method_lw.setMovement(QListView.Static)
         self.avail_method_lw.setResizeMode(QListView.Fixed)
@@ -2183,7 +2175,7 @@ class Ui_MainWindow(object):
         self.avail_method_lw_4.setProperty(u"showDropIndicator", False)
         self.avail_method_lw_4.setDragEnabled(False)
         self.avail_method_lw_4.setDragDropOverwriteMode(False)
-        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.DragOnly)
+        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.NoDragDrop)
         self.avail_method_lw_4.setDefaultDropAction(Qt.IgnoreAction)
         self.avail_method_lw_4.setMovement(QListView.Free)
         self.avail_method_lw_4.setSortingEnabled(True)
@@ -2262,7 +2254,7 @@ class Ui_MainWindow(object):
         self.sequence_step_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.sequence_step_lw.setDragEnabled(True)
         self.sequence_step_lw.setDragDropOverwriteMode(False)
-        self.sequence_step_lw.setDragDropMode(QAbstractItemView.DragOnly)
+        self.sequence_step_lw.setDragDropMode(QAbstractItemView.InternalMove)
         self.sequence_step_lw.setMovement(QListView.Free)
 
         self.verticalLayout_15.addWidget(self.sequence_step_lw)
@@ -2469,6 +2461,7 @@ class Ui_MainWindow(object):
 
         self.avail_seq_lw = QListWidget(self.frame_30)
         self.avail_seq_lw.setObjectName(u"avail_seq_lw")
+        self.avail_seq_lw.setDragDropMode(QAbstractItemView.InternalMove)
 
         self.verticalLayout_19.addWidget(self.avail_seq_lw)
 
@@ -2691,7 +2684,6 @@ class Ui_MainWindow(object):
         self.label_28.setText(QCoreApplication.translate("MainWindow", u"Loaded Cconfiguration:", None))
         self.configure_lbl.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
         self.connect_lbl.setText(QCoreApplication.translate("MainWindow", u"Connect Hardware to port:", None))
-        self.get_para_btn.setText(QCoreApplication.translate("MainWindow", u"Reload Config File", None))
         self.com_refresh_btn.setText(QCoreApplication.translate("MainWindow", u"Refresh Port", None))
         self.label_10.setText(QCoreApplication.translate("MainWindow", u"main_com_lbl", None))
         self.label_11.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))

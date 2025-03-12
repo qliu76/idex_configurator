@@ -6,7 +6,7 @@ import math
 import time
 
 import PySide6.QtCore as qtc
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QMessageBox, QCheckBox
 
 from model import WorkFlow
 
@@ -64,6 +64,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.log_name.connect(self.show_filename)
         self.start_log_timer.connect(self.start_system_log)
         self.start_uv_log_sig.connect(self.start_uv_log_timer)
+
+        self.live_plot_window.ui.left_y_cb.currentIndexChanged.connect(
+            self.set_y1_list)
+        self.live_plot_window.ui.right_y_cb.currentIndexChanged.connect(
+            self.set_y2_list)
 
     def get_vavle_pos(self) -> None:
         """
@@ -339,10 +344,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.live_plot_window.update_combox()
             self.live_plot_window.ui.left_y_cb.setCurrentIndex(1)
             self.live_plot_window.ui.right_y_cb.setCurrentIndex(1)
-            for chb in self.y1_chb_list:
-                chb.stateChanged.connect(self.set_live_plot_config)
-            for chb in self.y2_chb_list:
-                chb.stateChanged.connect(self.set_live_plot_config)
+            # for chb in self.y1_chb_list:
+            #     chb.stateChanged.connect(self.set_live_plot_config)
+            # for chb in self.y2_chb_list:
+            #     chb.stateChanged.connect(self.set_live_plot_config)
             self.plot_timer.start()
         else:
             self.plot_timer.stop()
@@ -473,6 +478,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.status2.setText("UV not Logging")
             self.status2.setStyleSheet("border: 0; color: green;")
             self.start_uv_log_sig.emit(False)
+            self.start_uv_log()
             self.uv_logging = False
             self.set_uv_state(uv_detector, 0)
             if not self.stop_run:
@@ -585,6 +591,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_log_timer.emit(freq_time)
 
         else:
+            self.system_log()
             self.log_flag = False
             self.status1.setText("System not Logging")
             self.status1.setStyleSheet("border: 0; color: green;")
@@ -658,3 +665,54 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.status2.setStyleSheet("border: 0; color: green;")
             self.data_list.clear()
         self.msg_box.emit("Wait", "Please wait for current step to finish!")
+
+    def set_y1_list(self) -> None:
+        """
+        set y1 checkbox list in live_plot window
+        """
+        plot_ui = self.live_plot_window.ui
+        if plot_ui.left_y_cb.currentIndex() < 1:
+            plot_ui.frame_5.setVisible(False)
+            self.live_plot_window.ui.show_right_yaxis_chb.setChecked(False)
+        else:
+            plot_ui.frame_5.setVisible(True)
+            num = plot_ui.left_y_cb.currentIndex() - 1
+            item_length = len(self.signal_name_list[num])
+            for chk in self.y1_chb_list:
+                plot_ui.verticalLayout_6.removeWidget(chk)
+                chk.deleteLater()
+            self.y1_chb_list.clear()
+            self.y1_chb_list = [
+                f"{plot_ui}.y1_chb{i}" for i in range(item_length)]
+            for i, item in enumerate(self.signal_name_list[num]):
+                self.y1_chb_list[i] = QCheckBox(plot_ui.frame_5)
+                self.y1_chb_list[i].setText(f"{item}")
+                plot_ui.verticalLayout_6.addWidget(self.y1_chb_list[i])
+                self.y1_chb_list[i].setChecked(True)
+                self.y1_chb_list[i].stateChanged.connect(
+                    self.set_live_plot_config)
+
+    def set_y2_list(self) -> None:
+        """
+        set y2 checkbox list in live_plot window
+        """
+        plot_ui = self.live_plot_window.ui
+        if plot_ui.right_y_cb.currentIndex() < 1:
+            plot_ui.frame_7.setVisible(False)
+        else:
+            plot_ui.frame_7.setVisible(True)
+            num = plot_ui.right_y_cb.currentIndex() - 1
+            item_length = len(self.signal_name_list[num])
+            for chk in self.y2_chb_list:
+                plot_ui.verticalLayout_5.removeWidget(chk)
+                chk.deleteLater()
+            self.y2_chb_list.clear()
+            self.y2_chb_list = [
+                f"{plot_ui}.y2_chb{i}" for i in range(item_length)]
+            for i, item in enumerate(self.signal_name_list[num]):
+                self.y2_chb_list[i] = QCheckBox(plot_ui.frame_7)
+                self.y2_chb_list[i].setText(f"{item}")
+                plot_ui.verticalLayout_5.addWidget(self.y2_chb_list[i])
+                self.y2_chb_list[i].setChecked(True)
+                self.y2_chb_list[i].stateChanged.connect(
+                    self.set_live_plot_config)

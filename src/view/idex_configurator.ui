@@ -1651,28 +1651,6 @@ font: 14pt &quot;Arial&quot;;
                     </property>
                     <layout class="QHBoxLayout" name="horizontalLayout_35">
                      <item>
-                      <widget class="QPushButton" name="get_para_btn">
-                       <property name="minimumSize">
-                        <size>
-                         <width>22</width>
-                         <height>50</height>
-                        </size>
-                       </property>
-                       <property name="maximumSize">
-                        <size>
-                         <width>150</width>
-                         <height>16777215</height>
-                        </size>
-                       </property>
-                       <property name="layoutDirection">
-                        <enum>Qt::LeftToRight</enum>
-                       </property>
-                       <property name="text">
-                        <string>Reload Config File</string>
-                       </property>
-                      </widget>
-                     </item>
-                     <item>
                       <widget class="QPushButton" name="com_refresh_btn">
                        <property name="sizePolicy">
                         <sizepolicy hsizetype="Minimum" vsizetype="Maximum">
@@ -4058,7 +4036,7 @@ QLineEdit{
                      <bool>false</bool>
                     </property>
                     <property name="dragDropMode">
-                     <enum>QAbstractItemView::DropOnly</enum>
+                     <enum>QAbstractItemView::NoDragDrop</enum>
                     </property>
                     <property name="defaultDropAction">
                      <enum>Qt::IgnoreAction</enum>
@@ -4610,7 +4588,7 @@ Step</string>
                      <bool>false</bool>
                     </property>
                     <property name="dragDropMode">
-                     <enum>QAbstractItemView::DragOnly</enum>
+                     <enum>QAbstractItemView::NoDragDrop</enum>
                     </property>
                     <property name="defaultDropAction">
                      <enum>Qt::IgnoreAction</enum>
@@ -4800,7 +4778,7 @@ Step</string>
                      <bool>false</bool>
                     </property>
                     <property name="dragDropMode">
-                     <enum>QAbstractItemView::DragOnly</enum>
+                     <enum>QAbstractItemView::InternalMove</enum>
                     </property>
                     <property name="movement">
                      <enum>QListView::Free</enum>
@@ -5266,7 +5244,11 @@ Step</string>
                    </widget>
                   </item>
                   <item>
-                   <widget class="QListWidget" name="avail_seq_lw"/>
+                   <widget class="QListWidget" name="avail_seq_lw">
+                    <property name="dragDropMode">
+                     <enum>QAbstractItemView::InternalMove</enum>
+                    </property>
+                   </widget>
                   </item>
                  </layout>
                 </widget>

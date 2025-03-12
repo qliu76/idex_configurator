@@ -4,7 +4,7 @@ import time
 
 import PySide6.QtCore as qtc
 import serial.tools.list_ports as ps
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QCursor
 from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
@@ -13,8 +13,8 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QInputDialog,
     QLineEdit,
-    QCheckBox,
-    QLabel
+    QLabel,
+    QToolTip
 )
 
 from model import SystemPara
@@ -31,6 +31,8 @@ loggings: dict = {
     "Start": 1,
     "End": 2,
 }
+invalid_char = ["~", "!", "@", "#", ":", "?", "=", "-",
+                "/", "\\", "\"", "|", "*", "+", " "]
 
 
 class Update_UI(QMainWindow, SystemPara):
@@ -80,7 +82,6 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.set_up_system_btn.clicked.connect(self.config_system)
         self.ui.change_system_btn.clicked.connect(self.open_existing_system)
         self.ui.load_system_btn.clicked.connect(self.load_system)
-        self.ui.get_para_btn.clicked.connect(self.read_json)
         self.ui.load_existing_system_btn.clicked.connect(
             self.open_existing_system
         )
@@ -150,10 +151,11 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.clear_method_btn.clicked.connect(self.clear_method_lw)
         self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
-        self.live_plot_window.ui.left_y_cb.currentIndexChanged.connect(
-            self.set_y1_list)
-        self.live_plot_window.ui.right_y_cb.currentIndexChanged.connect(
-            self.set_y2_list)
+        self.ui.com_refresh_btn.clicked.connect(self.scan_com_port)
+
+        self.ui.add_to_method_lw.itemClicked.connect(self.show_tooltip)
+        self.ui.lineEdit.textChanged.connect(
+            lambda: self.filename_verify("self.ui.lineEdit"))
 
         self.ui.statusBar.showMessage("Choose what to do")
         self.i2c_window = search_i2c()
@@ -1036,6 +1038,24 @@ class Update_UI(QMainWindow, SystemPara):
         except Exception as e:
             log.error(e)
 
+    def scan_com_port(self) -> None:
+        """
+        scan com port and generate com port list
+
+        """
+        self.get_com_ports = []
+        ports = ps.comports()
+        for port, desc, hwid in sorted(ports):
+            self.get_com_ports.append(port)
+        for i, com_name in enumerate(self.com_ports_list):
+            self.comboxes[i].clear()
+            self.comboxes[i].addItems(self.get_com_ports)
+            if self.com_ports[com_name]["COM_port"] not in self.get_com_ports:
+                self.com_ports[com_name]["COM_port"] = self.get_com_ports[0]
+            self.comboxes[i].setCurrentText(
+                self.com_ports[com_name]["COM_port"]
+            )
+
     def get_com_port(self) -> None:
         """
         Get available COM port and add to drop down list
@@ -1055,23 +1075,12 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.label_11,
             self.ui.label_16,
         ]
-        self.get_com_ports = []
-        ports = ps.comports()
-        for port, desc, hwid in sorted(ports):
-            self.get_com_ports.append(port)
+        self.scan_com_port()
         for frame in frames:
             frame.setVisible(False)
         for i, com_name in enumerate(self.com_ports_list):
             frames[i].setVisible(True)
             lables[i].setText(com_name)
-            self.comboxes[i].clear()
-            self.comboxes[i].addItems(self.get_com_ports)
-            if self.com_ports[com_name]["COM_port"] not in self.get_com_ports:
-                self.com_ports[com_name]["COM_port"] = self.get_com_ports[0]
-            self.comboxes[i].setCurrentText(
-                self.com_ports[com_name]["COM_port"]
-            )
-            self.save_json()
 
     @qtc.Slot(str, str)
     def show_msg(self, title: str, msg: str) -> None:
@@ -1399,9 +1408,26 @@ class Update_UI(QMainWindow, SystemPara):
                 valid_step = False
                 break
         if valid_step:
-            filename, okPressed = QInputDialog.getText(
-                None, "Method Name", "method name", QLineEdit.Normal, ""
-            )
+            name_default = ""
+            name_ok = False
+            while not name_ok:
+                name_ok = True
+                filename, okPressed = QInputDialog.getText(
+                    None,
+                    "Method Name",
+                    "method name",
+                    QLineEdit.Normal,
+                    name_default
+                )
+                name_default = filename
+                for i, char in enumerate(filename):
+                    if char in invalid_char:
+                        name_ok = False
+                        name_default = name_default.replace(char, "_")
+                if not name_ok:
+                    self.show_msg(
+                        "Name Error",
+                        f"NO {invalid_char} ALLOWED!  USE _ instead")
 
             if filename:
                 method = {filename: txt_data}
@@ -1542,10 +1568,27 @@ class Update_UI(QMainWindow, SystemPara):
             filename = self.ui.avail_seq_lw.currentItem().text()
         else:
             new = True
+            name_default = ""
         if new:
-            filename, okPressed = QInputDialog.getText(
-                None, "Sequence Name", "Sequence name", QLineEdit.Normal, ""
-            )
+            name_ok = False
+            while not name_ok:
+                name_ok = True
+                filename, okPressed = QInputDialog.getText(
+                    None,
+                    "Sequence Name",
+                    "Sequence name",
+                    QLineEdit.Normal,
+                    name_default
+                )
+                name_default = filename
+                for i, char in enumerate(filename):
+                    if char in invalid_char:
+                        name_ok = False
+                        name_default = name_default.replace(char, "_")
+                if not name_ok:
+                    self.show_msg(
+                        "Name Error",
+                        f"NO {invalid_char} ALLOWED!  USE _ instead")
         if filename:
             seq = {filename: method_list}
             self.list_sequences.update(seq)
@@ -2069,55 +2112,37 @@ class Update_UI(QMainWindow, SystemPara):
         if len(self.cfp_list) == 0:
             self.ui.line_20.setVisible(False)
             self.ui.frame_38.setVisible(False)
-        # frame_81_size = self.ui.frame_81.frameGeometry().height()
-        # add_height = 400 - frame_81_size
-        # list_vise_size = self.ui.avail_method_lw.size().height()
-        # width = self.ui.avail_method_lw.size().width()
-        # self.ui.avail_method_lw.resize(width, list_vise_size + add_height)
 
-    def set_y1_list(self) -> None:
+    def show_tooltip(self) -> None:
         """
-        set y1 checkbox list in live_plot window
+        showing method steps when a method is highlighted
         """
-        plot_ui = self.live_plot_window.ui
-        if plot_ui.left_y_cb.currentIndex() < 1:
-            plot_ui.frame_5.setVisible(False)
-            self.live_plot_window.ui.show_right_yaxis_chb.setChecked(False)
-        else:
-            plot_ui.frame_5.setVisible(True)
-            num = plot_ui.left_y_cb.currentIndex() - 1
-            item_length = len(self.signal_name_list[num])
-            for chk in self.y1_chb_list:
-                plot_ui.verticalLayout_6.removeWidget(chk)
-                chk.deleteLater()
-            self.y1_chb_list.clear()
-            self.y1_chb_list = [
-                f"{plot_ui}.y1_chb{i}" for i in range(item_length)]
-            for i, item in enumerate(self.signal_name_list[num]):
-                self.y1_chb_list[i] = QCheckBox(plot_ui.frame_5)
-                self.y1_chb_list[i].setText(f"{item}")
-                plot_ui.verticalLayout_6.addWidget(self.y1_chb_list[i])
-                self.y1_chb_list[i].setChecked(True)
+        text = ""
+        highlighted_txt = self.ui.add_to_method_lw.currentItem().text()
+        steps = self.list_methods[highlighted_txt]
+        for step in steps:
+            text += f"{step}\n"
+        QToolTip.showText(QCursor.pos(), text, msecShowTime=10000)
+        self.ui.add_to_method_lw.setToolTip(text)
 
-    def set_y2_list(self) -> None:
+    def filename_verify(self, line_edit: str) -> bool:
         """
-        set y2 checkbox list in live_plot window
+        check the file name is correct
+
+        Args:
+            name (str): name to check
         """
-        plot_ui = self.live_plot_window.ui
-        if plot_ui.right_y_cb.currentIndex() < 1:
-            plot_ui.frame_7.setVisible(False)
-        else:
-            plot_ui.frame_7.setVisible(True)
-            num = plot_ui.right_y_cb.currentIndex() - 1
-            item_length = len(self.signal_name_list[num])
-            for chk in self.y2_chb_list:
-                plot_ui.verticalLayout_5.removeWidget(chk)
-                chk.deleteLater()
-            self.y2_chb_list.clear()
-            self.y2_chb_list = [
-                f"{plot_ui}.y2_chb{i}" for i in range(item_length)]
-            for i, item in enumerate(self.signal_name_list[num]):
-                self.y2_chb_list[i] = QCheckBox(plot_ui.frame_7)
-                self.y2_chb_list[i].setText(f"{item}")
-                plot_ui.verticalLayout_5.addWidget(self.y2_chb_list[i])
-                self.y2_chb_list[i].setChecked(True)
+        name = eval(line_edit).text()
+        for char in name:
+            if char == " ":
+                self.show_msg("Name Error",
+                              "NO SPACE ALLOWED!  USE _ instead")
+                eval(line_edit).setText(name[:-1])
+            elif char == "-":
+                self.show_msg("Name Error",
+                              "NO - ALLOWED!  USE _ instead")
+                eval(line_edit).setText(name[:-1])
+            elif char in invalid_char:
+                self.show_msg("Name Error",
+                              f"NO {invalid_char} ALLOWED!  USE _ instead")
+                eval(line_edit).setText(name[:-1])
