@@ -2085,6 +2085,7 @@ class Ui_MainWindow(object):
         self.method_step_Lw.setFrameShape(QFrame.NoFrame)
         self.method_step_Lw.setDragEnabled(True)
         self.method_step_Lw.setDragDropMode(QAbstractItemView.InternalMove)
+        self.method_step_Lw.setDefaultDropAction(Qt.MoveAction)
         self.method_step_Lw.setSelectionMode(QAbstractItemView.ExtendedSelection)
 
         self.verticalLayout_47.addWidget(self.method_step_Lw)
@@ -2175,9 +2176,9 @@ class Ui_MainWindow(object):
         self.avail_method_lw_4.setProperty(u"showDropIndicator", False)
         self.avail_method_lw_4.setDragEnabled(False)
         self.avail_method_lw_4.setDragDropOverwriteMode(False)
-        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.DragOnly)
+        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.NoDragDrop)
         self.avail_method_lw_4.setDefaultDropAction(Qt.IgnoreAction)
-        self.avail_method_lw_4.setMovement(QListView.Free)
+        self.avail_method_lw_4.setMovement(QListView.Static)
         self.avail_method_lw_4.setSortingEnabled(True)
 
         self.verticalLayout_48.addWidget(self.avail_method_lw_4)
@@ -2461,7 +2462,8 @@ class Ui_MainWindow(object):
 
         self.avail_seq_lw = QListWidget(self.frame_30)
         self.avail_seq_lw.setObjectName(u"avail_seq_lw")
-        self.avail_seq_lw.setDragDropMode(QAbstractItemView.InternalMove)
+        self.avail_seq_lw.setDragDropMode(QAbstractItemView.NoDragDrop)
+        self.avail_seq_lw.setDefaultDropAction(Qt.IgnoreAction)
 
         self.verticalLayout_19.addWidget(self.avail_seq_lw)
 

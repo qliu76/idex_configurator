@@ -1568,7 +1568,7 @@ class Update_UI(QMainWindow, SystemPara):
             filename = self.ui.avail_seq_lw.currentItem().text()
         else:
             new = True
-            name_default = ""
+            name_default = " "
         if new:
             name_ok = False
             while not name_ok:

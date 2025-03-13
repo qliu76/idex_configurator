@@ -4372,6 +4372,9 @@ Step</string>
                     <property name="dragDropMode">
                      <enum>QAbstractItemView::InternalMove</enum>
                     </property>
+                    <property name="defaultDropAction">
+                     <enum>Qt::MoveAction</enum>
+                    </property>
                     <property name="selectionMode">
                      <enum>QAbstractItemView::ExtendedSelection</enum>
                     </property>
@@ -4588,13 +4591,13 @@ Step</string>
                      <bool>false</bool>
                     </property>
                     <property name="dragDropMode">
-                     <enum>QAbstractItemView::DragOnly</enum>
+                     <enum>QAbstractItemView::NoDragDrop</enum>
                     </property>
                     <property name="defaultDropAction">
                      <enum>Qt::IgnoreAction</enum>
                     </property>
                     <property name="movement">
-                     <enum>QListView::Free</enum>
+                     <enum>QListView::Static</enum>
                     </property>
                     <property name="sortingEnabled">
                      <bool>true</bool>
@@ -5246,7 +5249,10 @@ Step</string>
                   <item>
                    <widget class="QListWidget" name="avail_seq_lw">
                     <property name="dragDropMode">
-                     <enum>QAbstractItemView::InternalMove</enum>
+                     <enum>QAbstractItemView::NoDragDrop</enum>
+                    </property>
+                    <property name="defaultDropAction">
+                     <enum>Qt::IgnoreAction</enum>
                     </property>
                    </widget>
                   </item>
