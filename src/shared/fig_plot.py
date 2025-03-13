@@ -93,6 +93,7 @@ class Pyqtfig:
             self.vb2.setXLink(self.p1)
             # self.ax2.setLabel(self.y2label, **style2)
             self.pen2 = pg.mkPen(color="red", width=2)
+            self.p1.vb.sigResized.emit(self.p1.vb)
             self.p1.vb.sigResized.connect(self.updateViews)
         else:
             self.p1.hideAxis("right")
