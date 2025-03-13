@@ -4,7 +4,8 @@ import os
 import shutil
 import sys
 import csv
-from datetime import datetime
+
+# from datetime import datetime
 import PySide6.QtCore as qtc
 
 log = logging.getLogger(__name__)
@@ -89,7 +90,7 @@ class SystemPara:
                 self.degassers,
                 self.PS200s,
                 self.uvs,
-                self.cfps
+                self.cfps,
             ]
             self.item_list: list = (
                 self.valve_list
@@ -103,7 +104,8 @@ class SystemPara:
                 self.PS200_list,
                 self.uv_list,
                 self.degasser_list,
-                self.degasser_list]
+                self.degasser_list,
+            ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
         except Exception as e:
@@ -139,7 +141,7 @@ class SystemPara:
                 "degasser": self.degassers,
                 "PS200": self.PS200s,
                 "UV": self.uvs,
-                "CFP": self.cfps
+                "CFP": self.cfps,
             }
             data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:
@@ -216,13 +218,8 @@ class SystemPara:
             num = self.folder_filelist[file_name] + 1
         else:
             num = 1
-        self.run_filename = (
-            f"{file_name}-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}"
-            + "-data.csv"
-        )
-        self.filename_last = (
-            f"-{num:03}-{datetime.now().strftime('%Y-%m-%d-%H')}" + "-data.csv"
-        )
+        self.run_filename = f"{file_name}-{num:03}" + "-data.csv"
+        self.filename_last = f"-{num:03}" + "-data.csv"
         self.log_name.emit(file_name)
         self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
 

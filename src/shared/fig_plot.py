@@ -83,6 +83,9 @@ class Pyqtfig:
             self.y2label = self.y2_list[0]
         self.y_count = count
         self.y1_line_number = 0
+        self.p1.vb.setMouseEnabled(y=True)
+        self.p1.vb.setMouseMode(self.p1.vb.PanMode)
+        self.p1.vb.sigResized.emit(self.p1.vb)
         if self.y_count == 2:
             self.p1.showAxis("right")
             # style2 = {"font-size": "18px", "color": "red"}
@@ -93,7 +96,6 @@ class Pyqtfig:
             self.vb2.setXLink(self.p1)
             # self.ax2.setLabel(self.y2label, **style2)
             self.pen2 = pg.mkPen(color="red", width=2)
-            self.p1.vb.sigResized.emit(self.p1.vb)
             self.p1.vb.sigResized.connect(self.updateViews)
         else:
             self.p1.hideAxis("right")
@@ -231,15 +233,19 @@ class Plot_fig:
                     self.rt_plot_fig.y1_lines[
                         self.rt_plot_fig.y1_list[i]
                     ].setData(time, y1_data)
+            self.rt_plot_fig.p1.vb.autoRange(
+                padding=0.2,
+                items=self.rt_plot_fig.y1_lines.values()
+            )
         if len(y2_data_list) > 0:
             if len(y2_data_list[0] > 0):
                 for i, y2_data in enumerate(y2_data_list):
                     self.rt_plot_fig.y2_lines[
                         self.rt_plot_fig.y2_list[i]
                     ].setData(time, y2_data)
-            self.rt_plot_fig.p1.vb.autoRange(
+            self.rt_plot_fig.vb2.autoRange(
                 padding=0.2,
-                items=self.rt_plot_fig.y1_lines.values()
+                items=self.rt_plot_fig.y2_lines.values()
             )
         if self.plot_vline:
             vline1 = self.rt_plot_fig.p1.addLine(
