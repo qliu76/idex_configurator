@@ -52,6 +52,7 @@ class Pyqtfig:
         self.canvas.setContentsMargins(0, 0, 0, 0)
         self.p1 = self.canvas.plotItem
         self.p1.hideButtons()
+        self.p1.showGrid(x=True, y=True)
         self.y_axis = self.p1.getAxis("left")
         self.x_axis = self.p1.getAxis("bottom")
         self.y_axis.setTickFont(tick_font)

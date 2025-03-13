@@ -128,6 +128,7 @@ class Ui_Form(object):
         self.verticalLayout.setContentsMargins(0, 0, 0, 10)
         self.frame_4 = QFrame(self.frame_3)
         self.frame_4.setObjectName(u"frame_4")
+        self.frame_4.setMinimumSize(QSize(0, 300))
         self.frame_4.setMaximumSize(QSize(16777215, 600))
         self.frame_4.setFrameShape(QFrame.StyledPanel)
         self.frame_4.setFrameShadow(QFrame.Raised)
@@ -141,6 +142,7 @@ class Ui_Form(object):
         self.frame_8.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_3 = QHBoxLayout(self.frame_8)
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_3.setContentsMargins(0, -1, -1, -1)
         self.label = QLabel(self.frame_8)
         self.label.setObjectName(u"label")
         self.label.setMaximumSize(QSize(76, 16777215))
@@ -155,6 +157,13 @@ class Ui_Form(object):
 
         self.verticalLayout_2.addWidget(self.frame_8)
 
+        self.line_3 = QFrame(self.frame_4)
+        self.line_3.setObjectName(u"line_3")
+        self.line_3.setFrameShape(QFrame.Shape.HLine)
+        self.line_3.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_2.addWidget(self.line_3)
+
         self.left_y_fr = QFrame(self.frame_4)
         self.left_y_fr.setObjectName(u"left_y_fr")
         self.left_y_fr.setFrameShape(QFrame.StyledPanel)
@@ -164,11 +173,12 @@ class Ui_Form(object):
         self.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
         self.frame_5 = QFrame(self.left_y_fr)
         self.frame_5.setObjectName(u"frame_5")
+        self.frame_5.setStyleSheet(u"background-color: rgb(170, 255, 255);")
         self.frame_5.setFrameShape(QFrame.StyledPanel)
         self.frame_5.setFrameShadow(QFrame.Raised)
         self.verticalLayout_6 = QVBoxLayout(self.frame_5)
         self.verticalLayout_6.setObjectName(u"verticalLayout_6")
-        self.verticalLayout_6.setContentsMargins(8, 0, 0, 0)
+        self.verticalLayout_6.setContentsMargins(15, 8, 8, 8)
 
         self.verticalLayout_4.addWidget(self.frame_5)
 
@@ -190,7 +200,7 @@ class Ui_Form(object):
 
         self.frame_6 = QFrame(self.frame_3)
         self.frame_6.setObjectName(u"frame_6")
-        self.frame_6.setMaximumSize(QSize(16777215, 600))
+        self.frame_6.setMaximumSize(QSize(16777215, 1000))
         self.frame_6.setFrameShape(QFrame.NoFrame)
         self.frame_6.setFrameShadow(QFrame.Plain)
         self.verticalLayout_3 = QVBoxLayout(self.frame_6)
@@ -210,6 +220,7 @@ class Ui_Form(object):
         self.frame_9.setFrameShadow(QFrame.Plain)
         self.horizontalLayout_2 = QHBoxLayout(self.frame_9)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.horizontalLayout_2.setContentsMargins(0, -1, -1, -1)
         self.label_3 = QLabel(self.frame_9)
         self.label_3.setObjectName(u"label_3")
         self.label_3.setMaximumSize(QSize(75, 16777215))
@@ -224,13 +235,21 @@ class Ui_Form(object):
 
         self.verticalLayout_3.addWidget(self.frame_9)
 
+        self.line_4 = QFrame(self.frame_6)
+        self.line_4.setObjectName(u"line_4")
+        self.line_4.setFrameShape(QFrame.Shape.HLine)
+        self.line_4.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_3.addWidget(self.line_4)
+
         self.frame_7 = QFrame(self.frame_6)
         self.frame_7.setObjectName(u"frame_7")
-        self.frame_7.setFrameShape(QFrame.NoFrame)
-        self.frame_7.setFrameShadow(QFrame.Plain)
+        self.frame_7.setStyleSheet(u"background-color: rgb(170, 255, 255);")
+        self.frame_7.setFrameShape(QFrame.StyledPanel)
+        self.frame_7.setFrameShadow(QFrame.Raised)
         self.verticalLayout_5 = QVBoxLayout(self.frame_7)
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
-        self.verticalLayout_5.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout_5.setContentsMargins(15, 8, 8, 8)
 
         self.verticalLayout_3.addWidget(self.frame_7)
 
@@ -240,10 +259,6 @@ class Ui_Form(object):
 
 
         self.verticalLayout.addWidget(self.frame_6)
-
-        self.verticalSpacer_3 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
-
-        self.verticalLayout.addItem(self.verticalSpacer_3)
 
 
         self.horizontalLayout_1.addWidget(self.frame_3)

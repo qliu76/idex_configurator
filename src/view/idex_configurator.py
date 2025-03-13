@@ -455,7 +455,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if y2_cb_choice > 0:
                 self.live_plot_window.rt_plot.rt_plot_fig.ax2.setLabel(
                     self.live_plot_window.item_list[y2_cb_choice],
-                    **{"font-size": "20px", "color": "black"},
+                    **{"font-size": "20px", "color": "red"},
                 )
 
     def uv_high_logging(
