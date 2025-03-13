@@ -2175,7 +2175,7 @@ class Ui_MainWindow(object):
         self.avail_method_lw_4.setProperty(u"showDropIndicator", False)
         self.avail_method_lw_4.setDragEnabled(False)
         self.avail_method_lw_4.setDragDropOverwriteMode(False)
-        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.NoDragDrop)
+        self.avail_method_lw_4.setDragDropMode(QAbstractItemView.DragOnly)
         self.avail_method_lw_4.setDefaultDropAction(Qt.IgnoreAction)
         self.avail_method_lw_4.setMovement(QListView.Free)
         self.avail_method_lw_4.setSortingEnabled(True)

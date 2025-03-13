@@ -70,8 +70,11 @@ class Hardware(SystemHardware, SystemPara):
             for ps200_name in self.PS200_list:
                 ps200_obj = self.running_ps200s[ps200_name]
                 try:
-                    pdata = self.queue_function(ps200_obj.get_pressure)
-                    if pdata is not None:
+                    if ps200_obj:
+                        pdata = self.queue_function(ps200_obj.get_pressure)
+                    else:
+                        pdata = None
+                    if pdata:
                         p_data = round(pdata, 2)
                     else:
                         p_data = np.nan
@@ -83,7 +86,8 @@ class Hardware(SystemHardware, SystemPara):
             for uv_name in self.uv_list:
                 uv_obj = self.running_uvs[uv_name]
                 try:
-                    uv_data = self.queue_function(uv_obj.get_high_res_adc)
+                    if uv_obj:
+                        uv_data = self.queue_function(uv_obj.get_high_res_adc)
                 except Exception as e:
                     log.error(e)
                     uv_data = np.nan
@@ -92,10 +96,13 @@ class Hardware(SystemHardware, SystemPara):
             for degasser_name in self.degasser_list:
                 degasser_obj = self.running_degassers[degasser_name]
                 try:
-                    dg_vac_raw = self.queue_function(
-                        degasser_obj.get_average_vacuum
-                    )
-                    if dg_vac_raw is not None:
+                    if degasser_obj:
+                        dg_vac_raw = self.queue_function(
+                            degasser_obj.get_average_vacuum
+                        )
+                    else:
+                        dg_vac_raw = None
+                    if dg_vac_raw:
                         dg_vac = dg_vac_raw
                     else:
                         dg_vac = np.nan
@@ -105,10 +112,13 @@ class Hardware(SystemHardware, SystemPara):
                     dg_vac = np.nan
                 data[2].append(dg_vac)
                 try:
-                    dg_vac_raw = self.queue_function(
-                        degasser_obj.get_average_rpm
-                    )
-                    if dg_vac_raw is not None:
+                    if degasser_obj:
+                        dg_vac_raw = self.queue_function(
+                            degasser_obj.get_average_rpm
+                        )
+                    else:
+                        dg_vac_raw = None
+                    if dg_vac_raw:
                         dg_rpm = dg_vac_raw
                     else:
                         dg_rpm = np.nan
@@ -138,7 +148,7 @@ class Hardware(SystemHardware, SystemPara):
             try:
                 result = func(*args, **kwargs)
                 self.data_flag = False
-                if result is not None:
+                if result:
                     return result
                 else:
                     return None
@@ -168,6 +178,8 @@ class Hardware(SystemHardware, SystemPara):
             volume (float): volume in ul/min
         """
         try:
+            if liquid_pump is None:
+                return
             if bool:
                 self.pump_status.emit(pump_num, f"Aspirating at {flow} uL/min")
             else:
@@ -201,8 +213,9 @@ class Hardware(SystemHardware, SystemPara):
                                     of self.running_pumps dictionary
         """
         try:
-            self.queue_function(liquid_pump.pump_stop)
-            self.pump_status.emit(pump_num, "Pump Stopped")
+            if liquid_pump:
+                self.queue_function(liquid_pump.pump_stop)
+                self.pump_status.emit(pump_num, "Pump Stopped")
         except Exception as e:
             log.error(e)
 
@@ -218,11 +231,14 @@ class Hardware(SystemHardware, SystemPara):
             int: pump position in steps
         """
         try:
-            pos = self.queue_function(liquid_pump.get_pump_position)
-            return pos
+            if liquid_pump:
+                pos = self.queue_function(liquid_pump.get_pump_position)
+                return pos
+            else:
+                return None
         except Exception as e:
-            return None
             log.error(e)
+            return None
 
     def home_liquid_pump(self, pump_num: int, liquid_pump: object) -> None:
         """
@@ -234,13 +250,18 @@ class Hardware(SystemHardware, SystemPara):
                                     of self.running_pumps dictionary
         """
         try:
-            self.pump_status.emit(pump_num, "Homing Pump")
-            flowrate = (
-                self.liquid_pumps[self.liquid_pump_list[pump_num]]["Volume"]
-                * 1000
-            )
-            self.queue_function(liquid_pump.pump_home, flowrate)
-            self.wait_for_pump_move(liquid_pump)
+            if liquid_pump:
+                self.pump_status.emit(pump_num, "Homing Pump")
+                flowrate = (
+                    self.liquid_pumps[
+                        self.liquid_pump_list[pump_num]]["Volume"]
+                    * 1000
+                )
+                self.queue_function(liquid_pump.pump_home, flowrate)
+                self.wait_for_pump_move(liquid_pump)
+                pos = self.get_liquid_pump_position()
+                self.pump_status.emit(pump_num,
+                                      f"Pump Homed!  At pos {pos}")
         except Exception as e:
             log.error(e)
 
@@ -252,18 +273,21 @@ class Hardware(SystemHardware, SystemPara):
             pump (object): pump object
         """
         try:
-            success = False
-            failed = False
-            while not success and not failed:
-                time.sleep(1)
-                status = self.queue_function(pump.get_pump_status)[0]
-                failed = status == -1
-                success = status == 0
-            if failed:
-                log.error("Could not Communicate with pump")
-                return 0
+            if pump:
+                success = False
+                failed = False
+                while not success and not failed:
+                    time.sleep(1)
+                    status = self.queue_function(pump.get_pump_status)[0]
+                    failed = status == -1
+                    success = status == 0
+                if failed:
+                    log.error("Could not Communicate with pump")
+                    return 0
+                else:
+                    return 1
             else:
-                return 1
+                return 0
         except Exception as e:
             return 0
             log.error(e)
@@ -279,11 +303,12 @@ class Hardware(SystemHardware, SystemPara):
                                 stop the vacuum pump
         """
         try:
-            if vac_level == 0:
-                self.queue_function(vac_pump.pump_stop)
-            else:
-                self.queue_function(vac_pump.set_setpoint, vac_level)
-                self.queue_function(vac_pump.pump_start)
+            if vac_pump:
+                if vac_level == 0:
+                    self.queue_function(vac_pump.pump_stop)
+                else:
+                    self.queue_function(vac_pump.set_setpoint, vac_level)
+                    self.queue_function(vac_pump.pump_start)
         except Exception as e:
             log.error(e)
 
@@ -296,7 +321,8 @@ class Hardware(SystemHardware, SystemPara):
                                     of self.running_degassers dictionary
         """
         try:
-            self.queue_function(vac_pump.pump_stop)
+            if vac_pump:
+                self.queue_function(vac_pump.pump_stop)
         except Exception as e:
             log.error(e)
 
@@ -312,7 +338,10 @@ class Hardware(SystemHardware, SystemPara):
             int: vacuum level in mmHg
         """
         try:
-            return self.queue_function(vac_pump.get_average_vacuum)
+            if vac_pump:
+                return self.queue_function(vac_pump.get_average_vacuum)
+            else:
+                return None
         except Exception as e:
             log.error(e)
             return None
@@ -329,7 +358,10 @@ class Hardware(SystemHardware, SystemPara):
             int: average RPM of the vacuum pump
         """
         try:
-            return self.queue_function(vac_pump.get_average_rpm)
+            if vac_pump:
+                return self.queue_function(vac_pump.get_average_rpm)
+            else:
+                return None
         except Exception as e:
             log.error(e)
             return None
@@ -344,15 +376,16 @@ class Hardware(SystemHardware, SystemPara):
             position (int): new valve position
         """
         try:
-            for i, value in enumerate(self.running_valves.values()):
-                if value == valve:
-                    num = i
-                    self.valves[self.valve_list[i]]["Status"] = position
-                    self.save_json()
-                    break
-            self.valve_pos[num] = position
-            self.queue_function(valve.valve_position, position)
-            self.valve_moved = True
+            if valve:
+                for i, value in enumerate(self.running_valves.values()):
+                    if value == valve:
+                        num = i
+                        self.valves[self.valve_list[i]]["Status"] = position
+                        self.save_json()
+                        break
+                self.valve_pos[num] = position
+                self.queue_function(valve.valve_position, position)
+                self.valve_moved = True
         except Exception as e:
             log.error(e)
 
@@ -365,7 +398,8 @@ class Hardware(SystemHardware, SystemPara):
                             of self.running_valves dictionary
         """
         try:
-            self.queue_function(valve.valve_home)
+            if valve:
+                self.queue_function(valve.valve_home)
         except Exception as e:
             log.error(e)
 
@@ -381,7 +415,10 @@ class Hardware(SystemHardware, SystemPara):
             int: current valve position
         """
         try:
-            return self.queue_function(valve.get_valve_status)
+            if valve:
+                return self.queue_function(valve.get_valve_status)
+            else:
+                return -1
         except Exception as e:
             log.error(e)
 
@@ -397,8 +434,11 @@ class Hardware(SystemHardware, SystemPara):
             int: vacuum pump status, 0 means off, 1 means on
         """
         try:
-            status = self.queue_function(vac_pump.get_system_state)
-            if status is not None:
+            if vac_pump:
+                status = self.queue_function(vac_pump.get_system_state)
+            else:
+                status = None
+            if status:
                 return status[0]
             else:
                 return None
@@ -468,11 +508,13 @@ class Hardware(SystemHardware, SystemPara):
             flowrate (float): float rate in uL/min
         """
         try:
-            if flowrate > 0:
-                self.queue_function(cfp.pump_flow, int(flowrate * 1000))
-                self.cfp_status.emit(cfp_num, f"Running at {flowrate} uL/min")
-            else:
-                self.queue_function(cfp.pump_stop)
-                self.cfp_status.emit(cfp_num, "Pump Stopped")
+            if cfp:
+                if flowrate > 0:
+                    self.queue_function(cfp.pump_flow, int(flowrate * 1000))
+                    self.cfp_status.emit(cfp_num,
+                                         f"Running at {flowrate} uL/min")
+                else:
+                    self.queue_function(cfp.pump_stop)
+                    self.cfp_status.emit(cfp_num, "Pump Stopped")
         except Exception as e:
             log.error(e)

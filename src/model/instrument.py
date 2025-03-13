@@ -72,10 +72,11 @@ class Instrument(Hardware):
         UV raw, and convert UV raw to UV adsorption unit.
         it sends data to plot module for real time plotting
         """
-        pressure_data = self.get_data()[0]
-        uv_data = self.get_data()[1]
-        vacuum_level_data = self.get_data()[2]
-        vacuum_rpm_data = self.get_data()[3]
+        data_set = self.get_data()
+        pressure_data = data_set[0]
+        uv_data = data_set[1]
+        vacuum_level_data = data_set[2]
+        vacuum_rpm_data = data_set[3]
         new_data = [datetime.now(), time.time()]
         if (
             len(pressure_data) > 0

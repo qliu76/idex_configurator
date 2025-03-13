@@ -74,10 +74,18 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         get total positions of a valve and add the list to the combobox
         """
-        valve_name = self.ui.valve_list_combo.currentText()
-        pos_num = self.valves[valve_name]["Total_pos"] + 1
-        pos_list = [f"{i}" for i in range(1, pos_num)]
-        self.ui.cb_valve_pos.addItems(pos_list)
+        try:
+            valve_name = self.ui.valve_list_combo.currentText()
+            if not valve_name.endswith("OFF"):
+                pos_num = self.valves[valve_name]["Total_pos"] + 1
+                pos_list = [f"{i}" for i in range(1, pos_num)]
+                self.ui.cb_valve_pos.clear()
+                self.ui.cb_valve_pos.addItems(pos_list)
+            else:
+                self.ui.cb_valve_pos.clear()
+                self.ui.cb_valve_pos.addItem("")
+        except Exception as e:
+            log.error(e)
 
     def show_pump_status(self, pump_num: int, status: str) -> None:
         """
@@ -87,7 +95,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             pump_num (int): pump number in self.liquid_pump_list
             status (str): status to display
         """
-        self.items[self.liquid_pump_list[pump_num]].set_status(status)
+        pump_name = self.liquid_pump_list[pump_num].split("-")[0]
+        self.items[pump_name].set_status(status)
 
     def show_cfp_status(self, cfp_num: int, status: str) -> None:
         """
@@ -97,7 +106,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             cfp_num (int): pump number in self.cfp_list
             status (str): status to display
         """
-        self.items[self.cfp_list[cfp_num]].set_status(status)
+        cfp_name = self.cfp_list[cfp_num].split("-")[0]
+        self.items[cfp_name].set_status(status)
 
     def disconnect_system(self, discon: bool) -> None:
         """
@@ -181,7 +191,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
             ].currentText()
         try:
             if self.connect_system():
+                self.set_items_pic()
                 self.save_json()
+                self.initilize_method_dev()
                 log.info("hardware connected")
                 self.ui.statusBar.showMessage("System connected")
                 self.Conn_Flag = True
@@ -259,50 +271,54 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for i, sensor in enumerate(self.PS200_list):
                 if len(self.pressure_data[i]) > 0:
                     pressure = self.pressure_data[i][-1]
-                    self.items[sensor].set_status(f"{pressure} psi")
+                    sensor_name = sensor.split("-")[0]
+                    self.items[sensor_name].set_status(f"{pressure} psi")
             for i, vac_pump in enumerate(self.degasser_list):
+                vac_pump_name = vac_pump.split("-")[0]
                 status = self.get_vacuum_pump_status(
                     self.running_degassers[vac_pump]
                 )
                 if status == 0:
-                    self.items[vac_pump].set_status("Vacuum Pump is OFF")
+                    self.items[vac_pump_name].set_status("Vacuum Pump is OFF")
                 elif status is None:
-                    self.items[vac_pump].set_status(
+                    self.items[vac_pump_name].set_status(
                         "Vacuum Pump is disconnected"
                     )
                 else:
                     if len(self.vacuum_level_data[i]) > 0:
                         vac = self.vacuum_level_data[i][-1]
                         rpm = self.vacuum_rpm_data[i][-1]
-                        self.items[vac_pump].set_status(
+                        self.items[vac_pump_name].set_status(
                             f"{vac} mmHg at {rpm} RPM"
                         )
             if self.valve_moved:
                 for i, valve in enumerate(self.valve_list):
                     pos = self.get_valve_position(self.running_valves[valve])
+                    valve_name = valve.split("-")[0]
                     target = self.valve_pos[i]
                     if pos == self.valve_pos[i]:
-                        self.items[valve].set_status(f"At Position {pos}")
+                        self.items[valve_name].set_status(f"At Position {pos}")
                     elif pos == np.nan:
-                        self.items[valve].set_status("Valve disconnected")
+                        self.items[valve_name].set_status("Valve disconnected")
                     else:
                         self.move_valve(self.running_valves[valve], target)
                         pos1 = self.get_valve_position(
                             self.running_valves[valve]
                         )
                         if pos1 != target:
-                            self.items[valve].set_status("Position Error")
+                            self.items[valve_name].set_status("Position Error")
                 self.valve_moved = False
             for i, uv in enumerate(self.uv_list):
                 status = self.queue_function(
                     self.running_uvs[uv].get_high_res_adc
                 )
+                uv_name = uv.split("-")[0]
                 if status == -1:
-                    self.items[uv].set_status("UV is disconnected")
+                    self.items[uv_name].set_status("UV is disconnected")
                 elif not self.uv_status[i]:
-                    self.items[uv].set_status("UV is OFF")
+                    self.items[uv_name].set_status("UV is OFF")
                 else:
-                    self.items[uv].set_status(f"{status} counts")
+                    self.items[uv_name].set_status(f"{status} counts")
         except Exception as e:
             log.error(e)
 
@@ -344,10 +360,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.live_plot_window.update_combox()
             self.live_plot_window.ui.left_y_cb.setCurrentIndex(1)
             self.live_plot_window.ui.right_y_cb.setCurrentIndex(1)
-            # for chb in self.y1_chb_list:
-            #     chb.stateChanged.connect(self.set_live_plot_config)
-            # for chb in self.y2_chb_list:
-            #     chb.stateChanged.connect(self.set_live_plot_config)
             self.plot_timer.start()
         else:
             self.plot_timer.stop()
@@ -619,13 +631,22 @@ class IdexConfigurator(Update_UI, WorkFlow):
         to_save_data = {}
         data = [datetime.now(), self.time_save[-1]]
         for pressure in self.pressure_data:
-            data.append(pressure[-1])
+            raw_data = pressure[-1]
+            if raw_data == np.nan:
+                raw_data = ""
+            data.append(raw_data)
         for uv_sig in self.uv_data:
             data.append(uv_sig[-1])
         for vac_level in self.vacuum_level_data:
-            data.append(vac_level[-1])
+            raw_data = vac_level[-1]
+            if raw_data == np.nan:
+                raw_data = ""
+            data.append(raw_data)
         for vac_rpm in self.vacuum_rpm_data:
-            data.append(vac_rpm[-1])
+            raw_data = vac_rpm[-1]
+            if raw_data == np.nan:
+                raw_data = ""
+            data.append(raw_data)
 
         for i, save_data in enumerate(data):
             to_save_data[self.fieldname[i]] = save_data

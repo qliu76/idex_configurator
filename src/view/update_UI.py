@@ -1659,7 +1659,8 @@ class Update_UI(QMainWindow, SystemPara):
             index = words.index("to")
             sel_valve_name = " ".join(words[1:index])
             pos_num = self.valves[sel_valve_name]["Total_pos"] + 1
-            port_list = [f"position{i}" for i in range(1, pos_num)]
+            port_list = [f"{i}" for i in range(1, pos_num)]
+            index = words.index("position")
             port = " ".join(words[index + 1:])
             if port not in port_list:
                 self.show_msg(
@@ -1745,6 +1746,12 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 return False
             return True
+        # elif "OFF" in words:
+        #     self.show_msg(
+        #         "Cannot operate offline component",
+        #         f"Check step {num}! Component is offline"
+        #     )
+        #     return False
         else:
             self.show_msg("Check step", f"Please check step {num} text")
             return False
@@ -2088,14 +2095,23 @@ class Update_UI(QMainWindow, SystemPara):
         """
         initialize the UI for method devlopment
         """
+        self.ui.pump_list_combo.clear()
         self.ui.pump_list_combo.addItems(self.liquid_pump_list)
+        self.ui.pump_list_combo_2.clear()
         self.ui.pump_list_combo_2.addItems(self.liquid_pump_list)
+        self.ui.valve_list_combo.clear()
         self.ui.valve_list_combo.addItems(self.valve_list)
+        self.ui.vacuum_list_combo.clear()
         self.ui.vacuum_list_combo.addItems(self.degasser_list)
+        self.ui.uv_cb.clear()
         self.ui.uv_cb.addItems(self.uv_list)
+        self.ui.uv_cb_2.clear()
         self.ui.uv_cb_2.addItems(self.uv_list)
+        self.ui.uv_cb_3.clear()
         self.ui.uv_cb_3.addItems(self.uv_list)
+        self.ui.cfp_cb.clear()
         self.ui.cfp_cb.addItems(self.cfp_list)
+        self.ui.uv_action_cb.clear()
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
         if len(self.liquid_pump_list) == 0:
             self.ui.frame_35.setVisible(False)
