@@ -132,6 +132,7 @@ class Pyqtfig:
                     pen=pg.mkPen(color=pen_color, width=2),
                 )
                 self.vb2.addItem(self.y2_lines[line_name])
+                self.p1.vb.sigResized.emit(self.p1.vb)
 
     def updateViews(self) -> None:
         """

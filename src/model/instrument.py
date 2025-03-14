@@ -84,12 +84,16 @@ class Instrument(Hardware):
             or len(vacuum_level_data) > 0
         ):
             if len(pressure_data) > 0:
-                new_data.append(*pressure_data)
+                for data in pressure_data:
+                    new_data.append(data)
             if len(uv_data) > 0:
-                new_data.append(*uv_data)
+                for data in uv_data:
+                    new_data.append(data)
             if len(vacuum_level_data) > 0:
-                new_data.append(*vacuum_level_data)
-                new_data.append(*vacuum_rpm_data)
+                for data in vacuum_level_data:
+                    new_data.append(data)
+                for data in vacuum_rpm_data:
+                    new_data.append(data)
             self.data_send.emit(new_data)
 
     @qtc.Slot(list)

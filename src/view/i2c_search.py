@@ -137,11 +137,17 @@ class search_i2c(QWidget, Ui_Form):
             for num, radio in enumerate(self.item_list):
                 if radio.isChecked():
                     self.checked = num
-            if self.checked in [0, 1, 2]:
+            if self.checked in [0, 1]:
                 item = self.protocol[self.checked](
                     is_i2c=True,
                     device_address=old_address,
                     serial_main=self.master_control
+                )
+            elif self.checked == 2:
+                item = self.protocol[self.checked](
+                    is_i2c=True,
+                    device_address=old_address,
+                    serial_controller=self.master_control
                 )
             elif self.checked == 3:
                 item = self.protocol[self.checked](
