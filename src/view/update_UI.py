@@ -542,6 +542,7 @@ class Update_UI(QMainWindow, SystemPara):
                     key: item name
                     value: icon object in the graphic view
         """
+        self.draw_scene.clear()
         pic = [
             self.APP_DIR + "//src/view//valve.png",
             self.APP_DIR + "//src/view//liquid_pump.png",
