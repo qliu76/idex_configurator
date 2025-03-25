@@ -603,7 +603,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_log_timer.emit(freq_time)
 
         else:
-            self.system_log()
             self.log_flag = False
             self.status1.setText("System not Logging")
             self.status1.setStyleSheet("border: 0; color: green;")
