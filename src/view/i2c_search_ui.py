@@ -217,6 +217,11 @@ class Ui_Form(object):
 
         self.verticalLayout_4.addWidget(self.uv_rb)
 
+        self.cc_rb = QRadioButton(self.frame_6)
+        self.cc_rb.setObjectName(u"cc_rb")
+
+        self.verticalLayout_4.addWidget(self.cc_rb)
+
 
         self.verticalLayout_3.addWidget(self.frame_6)
 
@@ -285,6 +290,7 @@ class Ui_Form(object):
         self.degasser_rb.setText(QCoreApplication.translate("Form", u"Degasser", None))
         self.ps200_rb.setText(QCoreApplication.translate("Form", u"PS200", None))
         self.uv_rb.setText(QCoreApplication.translate("Form", u"uv", None))
+        self.cc_rb.setText(QCoreApplication.translate("Form", u"CC board", None))
         self.label_5.setText(QCoreApplication.translate("Form", u"Change address", None))
         self.label_6.setText(QCoreApplication.translate("Form", u"to", None))
         self.change_btn.setText(QCoreApplication.translate("Form", u"Change", None))

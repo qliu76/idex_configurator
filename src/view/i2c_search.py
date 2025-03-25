@@ -8,7 +8,7 @@ import sys
 import logging
 
 from .i2c_search_ui import Ui_Form
-from ihslibrary import htrs, i2cadapter, idexdegasser
+from ihslibrary import htrs, i2cadapter, idexdegasser, dpp
 
 logging.getLogger("IHSLogger").setLevel(logging.FATAL)
 
@@ -31,13 +31,14 @@ class search_i2c(QWidget, Ui_Form):
                           self.ui.valve_rb,
                           self.ui.degasser_rb,
                           self.ui.ps200_rb,
-                          self.ui.uv_rb]
+                          self.ui.uv_rb,
+                          self.ui.cc_rb]
         self.protocol = [htrs.PumpHTRS,
                          htrs.ValveHTRS,
                          idexdegasser.IdexDegasser,
                          i2cadapter.PS200,
-                         i2cadapter.SIB
-                         ]
+                         i2cadapter.SIB,
+                         dpp.DPP]
 
     def get_com_port(self) -> None:
         """
@@ -137,7 +138,7 @@ class search_i2c(QWidget, Ui_Form):
             for num, radio in enumerate(self.item_list):
                 if radio.isChecked():
                     self.checked = num
-            if self.checked in [0, 1]:
+            if self.checked in [0, 1, 5]:
                 item = self.protocol[self.checked](
                     is_i2c=True,
                     device_address=old_address,

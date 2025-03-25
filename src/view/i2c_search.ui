@@ -285,6 +285,13 @@ font: 75 12pt &quot;MS Shell Dlg 2&quot;;</string>
               </property>
              </widget>
             </item>
+            <item>
+             <widget class="QRadioButton" name="cc_rb">
+              <property name="text">
+               <string>CC board</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </widget>
          </item>
