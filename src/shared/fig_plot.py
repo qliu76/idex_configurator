@@ -33,7 +33,8 @@ class Pyqtfig:
             with_legend (bool, optional): w/wo legend. Defaults to True.
         """
         super(Pyqtfig, self).__init__()
-        self.colors = ["k", "r", "b", "g", "c", "m", "y", "d"]
+        self.colors_1 = ["k", "b", "g", "y"]
+        self.colors_2 = ["r", "c", "m", "d"]
         self.y1_list = y1_list
         self.y2_list = y2_list
         self.background = background
@@ -102,10 +103,10 @@ class Pyqtfig:
         if len(self.y1_list) != 0:
             self.y1_lines = {}
             for i, line_name in enumerate(self.y1_list):
-                if i > 7:
-                    pen_color = pg.intColor(i-8)
+                if i > 3:
+                    pen_color = pg.intColor(i-4)
                 else:
-                    pen_color = self.colors[i]
+                    pen_color = self.colors_1[i]
                 if len(self.y2_list) == 0:
                     l_name = line_name
                 else:
@@ -121,10 +122,10 @@ class Pyqtfig:
         if len(self.y2_list) != 0:
             self.y2_lines = {}
             for i, line_name in enumerate(self.y2_list):
-                if i + self.y1_line_number > 7:
+                if i > 3:
                     pen_color = pg.intColor(self.y1_line_number + i)
                 else:
-                    pen_color = self.colors[i + self.y1_line_number]
+                    pen_color = self.colors_2[i]
                 self.y2_lines[line_name] = self.canvas.plot(
                     [],
                     [],
