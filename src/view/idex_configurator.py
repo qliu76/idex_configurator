@@ -523,9 +523,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         save uv data
         """
-        name = self.ui.lineEdit.text()
-        whole_name = f"{self.uv_list[uv_index]}_{name}"
-        self.filename_generate(whole_name)
+        # name = self.ui.lineEdit.text()
+        # whole_name = f"{self.uv_list[uv_index]}_{name}"
+        # self.filename_generate(whole_name)
         field_names = [
             "Date/Time",
             "Time [sec]",
