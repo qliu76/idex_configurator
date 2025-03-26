@@ -69,7 +69,7 @@ class Pyqtfig:
         tick_font = QFont("Times", 10, QFont.Bold)
         self.ax2.setTickFont(tick_font)
         if self.with_legend:
-            self.canvas.addLegend()
+            self.canvas.addLegend(brush=pg.mkBrush(255, 255, 255, 100))
 
     def initialization(self) -> None:
         """
@@ -107,14 +107,14 @@ class Pyqtfig:
                     pen_color = pg.intColor(i-4)
                 else:
                     pen_color = self.colors_1[i]
-                if len(self.y2_list) == 0:
-                    l_name = line_name
-                else:
-                    l_name = line_name + "-left"
+                # if len(self.y2_list) == 0:
+                #     l_name = line_name
+                # else:
+                #     l_name = line_name + " <----"
                 self.y1_lines[line_name] = self.canvas.plot(
                     [],
                     [],
-                    name=l_name,
+                    name=line_name,
                     pen=pg.mkPen(color=pen_color, width=2),
                 )
                 self.y1_line_number += 1
@@ -129,7 +129,7 @@ class Pyqtfig:
                 self.y2_lines[line_name] = self.canvas.plot(
                     [],
                     [],
-                    name=line_name + "-right",
+                    name=line_name + " ---->",
                     pen=pg.mkPen(color=pen_color, width=2),
                 )
                 self.vb2.addItem(self.y2_lines[line_name])
