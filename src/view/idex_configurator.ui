@@ -5496,7 +5496,7 @@ Step</string>
             <property name="maximumSize">
              <size>
               <width>800</width>
-              <height>10000</height>
+              <height>100000</height>
              </size>
             </property>
             <property name="frameShape">
@@ -5511,6 +5511,12 @@ Step</string>
             <property name="midLineWidth">
              <number>3</number>
             </property>
+            <property name="verticalScrollBarPolicy">
+             <enum>Qt::ScrollBarAsNeeded</enum>
+            </property>
+            <property name="horizontalScrollBarPolicy">
+             <enum>Qt::ScrollBarAsNeeded</enum>
+            </property>
            </widget>
           </item>
           <item>
@@ -5520,6 +5526,12 @@ Step</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>80</height>
+             </size>
             </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>

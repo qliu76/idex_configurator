@@ -1,6 +1,7 @@
 import logging
 import os
 import time
+import math
 
 import PySide6.QtCore as qtc
 import serial.tools.list_ports as ps
@@ -14,7 +15,7 @@ from PySide6.QtWidgets import (
     QInputDialog,
     QLineEdit,
     QLabel,
-    QToolTip
+    QToolTip,
 )
 
 from model import SystemPara
@@ -31,8 +32,23 @@ loggings: dict = {
     "Start": 1,
     "End": 2,
 }
-invalid_char = ["~", "!", "@", "#", ":", "?", "=", "-",
-                "/", "\\", "\"", "|", "*", "+", " "]
+invalid_char = [
+    "~",
+    "!",
+    "@",
+    "#",
+    ":",
+    "?",
+    "=",
+    "-",
+    "/",
+    "\\",
+    '"',
+    "|",
+    "*",
+    "+",
+    " ",
+]
 
 
 class Update_UI(QMainWindow, SystemPara):
@@ -63,6 +79,9 @@ class Update_UI(QMainWindow, SystemPara):
         self.draw_scene: object = QGraphicsScene(self)
         self.draw_scene.setSceneRect(0, 0, 450, 700)
         self.ui.system_view.setScene(self.draw_scene)
+        self.ui.system_view.setAlignment(
+            qtc.Qt.AlignmentFlag.AlignTop | qtc.Qt.AlignmentFlag.AlignLeft
+        )
         self.show_icon_side()
         self.set_items: list = [
             "COM_port",
@@ -155,14 +174,16 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.ui.add_to_method_lw.itemClicked.connect(self.show_tooltip)
         self.ui.lineEdit.textChanged.connect(
-            lambda: self.filename_verify("self.ui.lineEdit"))
+            lambda: self.filename_verify("self.ui.lineEdit")
+        )
 
         self.ui.statusBar.showMessage("Choose what to do")
         self.i2c_window = search_i2c()
         self.y1_chb_list = []
         self.y2_chb_list = []
         self.ui.system_logging_cb.currentIndexChanged.connect(
-            self.hide_log_frequence)
+            self.hide_log_frequence
+        )
 
         self.status1 = QLabel("System not Logging")
         self.status1.setStyleSheet(
@@ -542,6 +563,12 @@ class Update_UI(QMainWindow, SystemPara):
                     key: item name
                     value: icon object in the graphic view
         """
+        width = self.ui.system_view.width()
+        column_num = (width - 10) // 220
+        row_num = math.ceil(len(self.all_items) / column_num)
+        self.draw_scene.setSceneRect(
+            0, 0, 10 + column_num * 220, 10 + row_num * 220
+        )
         self.draw_scene.clear()
         pic = [
             self.APP_DIR + "//src/view//valve.png",
@@ -568,14 +595,24 @@ class Update_UI(QMainWindow, SystemPara):
                     item[name]["Position"][0], item[name]["Position"][1]
                 )
                 self.items[name] = name_obj
+        width = self.ui.system_view.width()
+        column_num = (width - 10) // 220
+        row_num = math.ceil(len(self.items) / column_num)
+        self.draw_scene.setSceneRect(
+            0, 0, 10 + column_num * 220, 10 + row_num * 220
+        )
 
     def auto_arrange_icons(self) -> None:
         """
         auto arrange the icons and save the configurations
         """
+        width = self.ui.system_view.width()
+        column_num = (width - 10) // 220
         for i, item in enumerate(self.items):
-            column, row = divmod(i, 2)
+            column, row = divmod(i, column_num)
             self.items[item].set_position(10 + row * 220, 10 + column * 220)
+        row_num = math.ceil(len(self.items) / column_num)
+        self.draw_scene.setSceneRect(0, 0, column_num * 220, row_num * 220)
         self.save_configuration()
 
     def save_configuration(self) -> None:
@@ -702,16 +739,14 @@ class Update_UI(QMainWindow, SystemPara):
                         "Please only input a number",
                     )
                     return
+                else:
+                    i2c_address = int(i2c_address)
             else:
-                self.show_msg(
-                    "I2C address missing",
-                    "Please input a number",
-                )
-                return
+                i2c_address = None
             com_port = self.ui.com_set_cb.currentText()
             self.valves[name] = {
                 "COM": com_port,
-                "Address": int(i2c_address),
+                "Address": i2c_address,
                 "Name": name,
                 "Total_pos": int(total_pos),
                 "Status": 1,
@@ -778,15 +813,13 @@ class Update_UI(QMainWindow, SystemPara):
                         "Please only input a number",
                     )
                     return
+                else:
+                    i2c_address = int(i2c_address)
             else:
-                self.show_msg(
-                    "I2C address missing",
-                    "Please input a number",
-                )
-                return
+                i2c_address = None
             self.liquid_pumps[name] = {
                 "COM": com_port,
-                "Address": int(i2c_address),
+                "Address": i2c_address,
                 "Name": name,
                 "Status": None,
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -826,19 +859,17 @@ class Update_UI(QMainWindow, SystemPara):
                         "Please only input a number",
                     )
                     return
+                else:
+                    i2c_address = int(i2c_address)
             else:
-                self.show_msg(
-                    "I2C address missing",
-                    "Please input a number",
-                )
-                return
+                i2c_address = None
 
             self.degassers[name] = {
                 "COM": com_port,
-                "Address": int(i2c_address),
+                "Address": i2c_address,
                 "Name": name,
                 "Status": None,
-                "Position": [10 + row * 220, 10 + column * 220]
+                "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
         except Exception as e:
@@ -1010,11 +1041,13 @@ class Update_UI(QMainWindow, SystemPara):
                                 all[self.modify_num][name][key] = int(value)
                             else:
                                 all[self.modify_num][name][key] = value
-                new_name = all[self.modify_num][name]["Name"]
-                if new_name != name:
-                    all[self.modify_num][new_name] = all[self.modify_num][name]
-                    del all[self.modify_num][name]
-                break
+                    new_name = all[self.modify_num][name]["Name"]
+                    if new_name != name:
+                        all[self.modify_num][new_name] = all[self.modify_num][
+                            name
+                        ]
+                        del all[self.modify_num][name]
+                    break
             self.save_json()
             self.open_file(self.config_file_path)
             item_name = self.ui.items_list.setCurrentRow(row)
@@ -1137,11 +1170,12 @@ class Update_UI(QMainWindow, SystemPara):
                 "System logging "
                 + f"{self.ui.system_logging_cb.currentText()}"
                 + f" at {self.ui.system_log_speed_le.text()} "
-                + "sec/sample")
+                + "sec/sample"
+            )
         else:
             item.setText(
-                "System logging "
-                + self.ui.system_logging_cb.currentText())
+                "System logging " + self.ui.system_logging_cb.currentText()
+            )
         self.ui.method_step_Lw.addItem(item)
 
     def add_uv_logging_action_to_list(self) -> None:
@@ -1159,7 +1193,8 @@ class Update_UI(QMainWindow, SystemPara):
         item.setText(
             "UV logging "
             + f"{self.ui.uv_cb_3.currentText()} "
-            + self.ui.uv_log_cb.currentText())
+            + self.ui.uv_log_cb.currentText()
+        )
         self.ui.method_step_Lw.addItem(item)
 
     def add_moving_valve_to_list(self) -> None:
@@ -1418,7 +1453,7 @@ class Update_UI(QMainWindow, SystemPara):
                     "Method Name",
                     "method name",
                     QLineEdit.Normal,
-                    name_default
+                    name_default,
                 )
                 name_default = filename
                 for i, char in enumerate(filename):
@@ -1428,7 +1463,8 @@ class Update_UI(QMainWindow, SystemPara):
                 if not name_ok:
                     self.show_msg(
                         "Name Error",
-                        f"NO {invalid_char} ALLOWED!  USE _ instead")
+                        f"NO {invalid_char} ALLOWED!  USE _ instead",
+                    )
 
             if filename:
                 method = {filename: txt_data}
@@ -1579,7 +1615,7 @@ class Update_UI(QMainWindow, SystemPara):
                     "Sequence Name",
                     "Sequence name",
                     QLineEdit.Normal,
-                    name_default
+                    name_default,
                 )
                 name_default = filename
                 for i, char in enumerate(filename):
@@ -1589,7 +1625,8 @@ class Update_UI(QMainWindow, SystemPara):
                 if not name_ok:
                     self.show_msg(
                         "Name Error",
-                        f"NO {invalid_char} ALLOWED!  USE _ instead")
+                        f"NO {invalid_char} ALLOWED!  USE _ instead",
+                    )
         if filename:
             seq = {filename: method_list}
             self.list_sequences.update(seq)
@@ -1675,11 +1712,11 @@ class Update_UI(QMainWindow, SystemPara):
                 if on_off == "Start":
                     index1 = words.index("at")
                     index2 = words.index("sec/sample")
-                    speed = " ".join(words[index1+1:index2])
+                    speed = " ".join(words[index1 + 1: index2])
                     if not speed.replace(".", "").isnumeric():
                         self.show_msg(
                             "Check number",
-                            f"Check Volume number in step {num}!"
+                            f"Check Volume number in step {num}!",
                         )
                         return False
                 return True
@@ -1734,12 +1771,10 @@ class Update_UI(QMainWindow, SystemPara):
         elif step_line.startswith("Run"):
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
-            cfp_sel_name = " ".join(words[name_index + 1:flowrate_index])
-            flowrate = " ".join(words[flowrate_index + 1:-1])
+            cfp_sel_name = " ".join(words[name_index + 1: flowrate_index])
+            flowrate = " ".join(words[flowrate_index + 1: -1])
             if cfp_sel_name not in self.cfp_list:
-                self.show_msg(
-                    "CFP name not found", f"Check step {num}"
-                )
+                self.show_msg("CFP name not found", f"Check step {num}")
                 return False
             if not flowrate.isnumeric():
                 self.show_msg(
@@ -2152,14 +2187,13 @@ class Update_UI(QMainWindow, SystemPara):
         name = eval(line_edit).text()
         for char in name:
             if char == " ":
-                self.show_msg("Name Error",
-                              "NO SPACE ALLOWED!  USE _ instead")
+                self.show_msg("Name Error", "NO SPACE ALLOWED!  USE _ instead")
                 eval(line_edit).setText(name[:-1])
             elif char == "-":
-                self.show_msg("Name Error",
-                              "NO - ALLOWED!  USE _ instead")
+                self.show_msg("Name Error", "NO - ALLOWED!  USE _ instead")
                 eval(line_edit).setText(name[:-1])
             elif char in invalid_char:
-                self.show_msg("Name Error",
-                              f"NO {invalid_char} ALLOWED!  USE _ instead")
+                self.show_msg(
+                    "Name Error", f"NO {invalid_char} ALLOWED!  USE _ instead"
+                )
                 eval(line_edit).setText(name[:-1])

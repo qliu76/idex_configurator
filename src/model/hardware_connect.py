@@ -112,6 +112,7 @@ class SystemHardware(SystemPara):
                     )
                 else:
                     pump_obj = htrs.PumpHTRS(port=serial_main_1)
+                    log.info(f"pump position: {pump_obj.get_pump_firmware()}")
                 self.running_pumps[self.liquid_pump_list[i]] = (
                     pump_obj
                 )

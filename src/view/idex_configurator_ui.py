@@ -2572,11 +2572,13 @@ class Ui_MainWindow(object):
         self.system_view = QGraphicsView(self.frame_24)
         self.system_view.setObjectName(u"system_view")
         self.system_view.setMinimumSize(QSize(490, 650))
-        self.system_view.setMaximumSize(QSize(800, 10000))
+        self.system_view.setMaximumSize(QSize(800, 100000))
         self.system_view.setFrameShape(QFrame.NoFrame)
         self.system_view.setFrameShadow(QFrame.Plain)
         self.system_view.setLineWidth(5)
         self.system_view.setMidLineWidth(3)
+        self.system_view.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.system_view.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
 
         self.verticalLayout_2.addWidget(self.system_view)
 
@@ -2584,6 +2586,7 @@ class Ui_MainWindow(object):
         self.frame_25.setObjectName(u"frame_25")
         sizePolicy1.setHeightForWidth(self.frame_25.sizePolicy().hasHeightForWidth())
         self.frame_25.setSizePolicy(sizePolicy1)
+        self.frame_25.setMaximumSize(QSize(16777215, 80))
         self.frame_25.setFrameShape(QFrame.NoFrame)
         self.frame_25.setFrameShadow(QFrame.Plain)
         self.frame_25.setLineWidth(0)
