@@ -197,6 +197,15 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [cfp_index, cfp, flow_rate]
                         )
+                    elif "Trigger" in text:
+                        trigger_name = " ".join(text[2:-1])
+                        trigger = self.running_triggers[trigger_name]
+                        self.func[sample_num][method_number].append(
+                            self.start_trigger
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [trigger]
+                        )
                     else:
                         self.msg_box.emit(
                             "Error", "Not recognized sequence step!"

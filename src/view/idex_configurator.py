@@ -47,7 +47,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.delete_vline.connect(self.live_plot_window.rt_plot.delete_vlines)
         self.disconncet_sig.connect(self.disconnect_system)
         self.ui.live_plot_chb.stateChanged.connect(self.open_plot_window)
+        self.ui.history_plot_chb.stateChanged.connect(self.open_history_window)
         self.live_plot_window.close_plot.connect(self.check_live_plot_window)
+        self.history_plot_window.close_plot.connect(
+            self.check_history_plot_window)
         self.ui.disconnect_btn.clicked.connect(
             lambda: self.disconnect_system(True)
         )
@@ -223,6 +226,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.pump_status.emit(i, f"Pump stopped at {pos}")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
+                for trigger in self.trigger_list:
+                    self.items[trigger].set_status("Connected")
 
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
@@ -365,6 +370,21 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.plot_timer.stop()
             self.live_plot_window.hide()
 
+    def open_history_window(self) -> None:
+        """
+        open history data plot window
+        """
+        if self.ui.history_plot_chb.isChecked():
+            self.history_plot_window.show()
+            self.history_plot_window.folder_path = self.RESULTS_PATH
+            head_tail = (self.history_plot_window.folder_path).split("\\")
+            self.history_plot_window.ui.folder_name.setText(
+                f"{head_tail[-2]}\\{head_tail[-1]}\\")
+            self.history_plot_window.show_folder()
+
+        else:
+            self.history_plot_window.hide()
+
     def check_live_plot_window(self, closed: bool) -> None:
         """
         if closed, uncheck the checkbox
@@ -375,6 +395,16 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if closed:
             self.plot_timer.stop()
             self.ui.live_plot_chb.setChecked(False)
+
+    def check_history_plot_window(self, closed: bool) -> None:
+        """
+        if closed, uncheck the checkbox
+
+        Args:
+            closed (bool): True if the window is closed
+        """
+        if closed:
+            self.ui.history_plot_chb.setChecked(False)
 
     def start_live_plot(self) -> None:
         """

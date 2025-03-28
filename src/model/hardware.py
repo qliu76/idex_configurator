@@ -518,3 +518,19 @@ class Hardware(SystemHardware, SystemPara):
                     self.cfp_status.emit(cfp_num, "Pump Stopped")
         except Exception as e:
             log.error(e)
+
+    def start_trigger(self, trigger: object) -> None:
+        """
+        start trigger
+
+        Args:
+            trigger_num (int): trigger number
+            trigger (object): trigger object
+        """
+        try:
+            log.info("start trigger")
+            trigger.relay_on()
+            time.sleep(1)
+            trigger.relay_off()
+        except Exception as e:
+            log.error(e)

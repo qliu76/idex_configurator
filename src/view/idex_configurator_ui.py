@@ -478,6 +478,25 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addWidget(self.cfp_fr)
 
+        self.trigger_fr = QFrame(self.frame_7)
+        self.trigger_fr.setObjectName(u"trigger_fr")
+        self.trigger_fr.setFrameShape(QFrame.StyledPanel)
+        self.trigger_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_59 = QHBoxLayout(self.trigger_fr)
+        self.horizontalLayout_59.setObjectName(u"horizontalLayout_59")
+        self.label_43 = QLabel(self.trigger_fr)
+        self.label_43.setObjectName(u"label_43")
+
+        self.horizontalLayout_59.addWidget(self.label_43)
+
+        self.trigger_name_le = QLineEdit(self.trigger_fr)
+        self.trigger_name_le.setObjectName(u"trigger_name_le")
+
+        self.horizontalLayout_59.addWidget(self.trigger_name_le)
+
+
+        self.verticalLayout.addWidget(self.trigger_fr)
+
         self.com_fr = QFrame(self.frame_7)
         self.com_fr.setObjectName(u"com_fr")
         self.com_fr.setInputMethodHints(Qt.ImhDigitsOnly)
@@ -1231,7 +1250,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_8.setSpacing(3)
         self.verticalLayout_8.setObjectName(u"verticalLayout_8")
         self.verticalLayout_8.setSizeConstraint(QLayout.SetDefaultConstraint)
-        self.verticalLayout_8.setContentsMargins(5, 0, 5, 10)
+        self.verticalLayout_8.setContentsMargins(5, 0, 5, 5)
         self.label_84 = QLabel(self.frame_81)
         self.label_84.setObjectName(u"label_84")
         sizePolicy1.setHeightForWidth(self.label_84.sizePolicy().hasHeightForWidth())
@@ -1900,6 +1919,42 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_8.addWidget(self.frame_38)
 
+        self.line_22 = QFrame(self.frame_81)
+        self.line_22.setObjectName(u"line_22")
+        self.line_22.setFrameShadow(QFrame.Plain)
+        self.line_22.setFrameShape(QFrame.Shape.HLine)
+
+        self.verticalLayout_8.addWidget(self.line_22)
+
+        self.frame_42 = QFrame(self.frame_81)
+        self.frame_42.setObjectName(u"frame_42")
+        self.frame_42.setFrameShape(QFrame.StyledPanel)
+        self.frame_42.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_60 = QHBoxLayout(self.frame_42)
+        self.horizontalLayout_60.setObjectName(u"horizontalLayout_60")
+        self.horizontalLayout_60.setContentsMargins(0, 0, 0, 0)
+        self.add_trigger_btn = QPushButton(self.frame_42)
+        self.add_trigger_btn.setObjectName(u"add_trigger_btn")
+        sizePolicy9.setHeightForWidth(self.add_trigger_btn.sizePolicy().hasHeightForWidth())
+        self.add_trigger_btn.setSizePolicy(sizePolicy9)
+        self.add_trigger_btn.setMinimumSize(QSize(22, 30))
+        self.add_trigger_btn.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_60.addWidget(self.add_trigger_btn)
+
+        self.label_44 = QLabel(self.frame_42)
+        self.label_44.setObjectName(u"label_44")
+
+        self.horizontalLayout_60.addWidget(self.label_44)
+
+        self.trigger_cb = QComboBox(self.frame_42)
+        self.trigger_cb.setObjectName(u"trigger_cb")
+
+        self.horizontalLayout_60.addWidget(self.trigger_cb)
+
+
+        self.verticalLayout_8.addWidget(self.frame_42)
+
 
         self.verticalLayout_16.addWidget(self.frame_81)
 
@@ -2562,12 +2617,40 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_2 = QVBoxLayout()
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
-        self.live_plot_chb = QCheckBox(self.frame_24)
+        self.frame_15 = QFrame(self.frame_24)
+        self.frame_15.setObjectName(u"frame_15")
+        self.frame_15.setMinimumSize(QSize(0, 0))
+        self.frame_15.setFrameShape(QFrame.StyledPanel)
+        self.frame_15.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_58 = QHBoxLayout(self.frame_15)
+        self.horizontalLayout_58.setObjectName(u"horizontalLayout_58")
+        self.horizontalLayout_58.setContentsMargins(-1, 0, -1, 0)
+        self.live_plot_chb = QCheckBox(self.frame_15)
         self.live_plot_chb.setObjectName(u"live_plot_chb")
         self.live_plot_chb.setMaximumSize(QSize(1500, 16777215))
         self.live_plot_chb.setStyleSheet(u"font: 14pt \"MS Shell Dlg 2\";")
 
-        self.verticalLayout_2.addWidget(self.live_plot_chb)
+        self.horizontalLayout_58.addWidget(self.live_plot_chb)
+
+        self.history_plot_chb = QCheckBox(self.frame_15)
+        self.history_plot_chb.setObjectName(u"history_plot_chb")
+        font3 = QFont()
+        font3.setPointSize(14)
+        self.history_plot_chb.setFont(font3)
+        self.history_plot_chb.setStyleSheet(u"font: 14pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_58.addWidget(self.history_plot_chb)
+
+
+        self.verticalLayout_2.addWidget(self.frame_15)
+
+        self.line_23 = QFrame(self.frame_24)
+        self.line_23.setObjectName(u"line_23")
+        self.line_23.setFrameShadow(QFrame.Plain)
+        self.line_23.setLineWidth(2)
+        self.line_23.setFrameShape(QFrame.Shape.HLine)
+
+        self.verticalLayout_2.addWidget(self.line_23)
 
         self.system_view = QGraphicsView(self.frame_24)
         self.system_view.setObjectName(u"system_view")
@@ -2621,11 +2704,11 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusBar = QStatusBar(MainWindow)
         self.statusBar.setObjectName(u"statusBar")
-        font3 = QFont()
-        font3.setFamilies([u"Arial"])
-        font3.setPointSize(11)
-        font3.setItalic(True)
-        self.statusBar.setFont(font3)
+        font4 = QFont()
+        font4.setFamilies([u"Arial"])
+        font4.setPointSize(11)
+        font4.setItalic(True)
+        self.statusBar.setFont(font4)
         self.statusBar.setStyleSheet(u"\n"
 "background-color:rgb(236, 236, 236);\n"
 "border:1px solid #8f8f91")
@@ -2669,6 +2752,7 @@ class Ui_MainWindow(object):
         self.label_29.setText(QCoreApplication.translate("MainWindow", u"PS200 name:", None))
         self.label_15.setText(QCoreApplication.translate("MainWindow", u"UV detector  name:", None))
         self.label_35.setText(QCoreApplication.translate("MainWindow", u"Continuous Flow Pump (CFP) name:", None))
+        self.label_43.setText(QCoreApplication.translate("MainWindow", u"Trigger name:", None))
         self.label_18.setText(QCoreApplication.translate("MainWindow", u"COM:", None))
         self.label_19.setText(QCoreApplication.translate("MainWindow", u"I2C address:", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"COM port name:", None))
@@ -2755,6 +2839,11 @@ class Ui_MainWindow(object):
         self.label_36.setText(QCoreApplication.translate("MainWindow", u"Run CFP", None))
         self.label_37.setText(QCoreApplication.translate("MainWindow", u"at", None))
         self.label_38.setText(QCoreApplication.translate("MainWindow", u"uL/min", None))
+#if QT_CONFIG(tooltip)
+        self.add_trigger_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_trigger_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_44.setText(QCoreApplication.translate("MainWindow", u"Trigger: Send", None))
         self.label_85.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
         self.delete_method_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
 "Method", None))
@@ -2799,6 +2888,7 @@ class Ui_MainWindow(object):
         self.label_12.setText(QCoreApplication.translate("MainWindow", u"times", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.run_seq_tab), QCoreApplication.translate("MainWindow", u"Run Method", None))
         self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
+        self.history_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Plot History Data", None))
         self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
         self.save_config_icon_btn.setText(QCoreApplication.translate("MainWindow", u"Save", None))
     # retranslateUi

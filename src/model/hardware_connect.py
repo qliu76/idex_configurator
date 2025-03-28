@@ -3,6 +3,7 @@
 import logging
 
 from ihslibrary import htrs, i2cadapter, idexdegasser, dpp
+from ihslibrary.thirdparty import relay
 
 from .system_para import SystemPara
 
@@ -292,6 +293,24 @@ class SystemHardware(SystemPara):
                 #     "Unable to initialize vacuum pump, make sure "
                 #     "that devices are connected and powered on"
                 # )
+
+        self.running_triggers = {}
+        for i, trigger in enumerate(self.triggers):
+            try:
+                com_name = self.triggers[trigger]["COM"]
+                if com_name in avail_com:
+                    trigger_obj = relay.RelayControlSeries(
+                        port=self.com_control[com_name]
+                    )
+                else:
+                    trigger_obj = relay.RelayControlSeries(
+                        port=com_name
+                    )
+                self.running_triggers[self.trigger_list[i]] = trigger_obj
+            except Exception as e:
+                log.error(e)
+                del self.trigger_list[i]
+
         return True
 
     def disconnect_sys(self) -> None:

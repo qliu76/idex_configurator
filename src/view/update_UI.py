@@ -24,6 +24,7 @@ from .idex_configurator_ui import Ui_MainWindow
 from .i2c_search import search_i2c
 from .live_plot import plot_data_live
 from shared import idex_item, VLine
+from .history_data_plot import plot_history_data
 
 log = logging.getLogger(__name__)
 
@@ -91,6 +92,7 @@ class Update_UI(QMainWindow, SystemPara):
             "PS200",
             "UV detector",
             "Continuous Flow Pump",
+            "Trigger Relay"
         ]
         self.com_ports_list = []
         self.ui.set_item_list_cb.addItems(self.set_items)
@@ -131,6 +133,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_uv_btn.clicked.connect(self.add_uv_to_list)
         self.ui.add_balance_uv_btn.clicked.connect(self.add_balance_uv_to_list)
         self.ui.add_cfp_btn.clicked.connect(self.add_cfp_action_to_list)
+        self.ui.add_trigger_btn.clicked.connect(
+            self.add_trigger_action_to_list)
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
         self.ui.save_method_btn.clicked.connect(self.save_method)
@@ -155,6 +159,7 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.btn_status_ready()
         self.live_plot_window = plot_data_live([], [])
+        self.history_plot_window = plot_history_data()
 
         self.ui.connect_btn.setDisabled(False)
         self.ui.disconnect_btn.setDisabled(True)
@@ -286,6 +291,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.ps200_fr,
             self.ui.uv_fr,
             self.ui.cfp_fr,
+            self.ui.trigger_fr
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         if num == 0:
@@ -475,6 +481,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.method_file_path = os.path.join(
                 existing_folder, "methods.json"
             )
+            self.RESULTS_PATH = os.path.join(existing_folder, "Results")
             self.open_file(self.config_file_path)
 
     def config_system(self) -> None:
@@ -577,6 +584,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//sensor.png",
             self.APP_DIR + "//src/view//detector.png",
             self.APP_DIR + "//src/view//detector.png",
+            self.APP_DIR + "//src/view//trigger.png"
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -670,6 +678,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_uv(row, column)
                 case 6:
                     self.add_cfp(row, column)
+                case 7:
+                    self.add_trigger(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -1008,6 +1018,53 @@ class Update_UI(QMainWindow, SystemPara):
             self.cfps[name] = {
                 "COM": com_port,
                 "Address": int(i2c_address),
+                "Name": name,
+                "Status": "",
+                "Position": [10 + row * 220, 10 + column * 220],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_trigger(self, row: int, column: int) -> None:
+        """
+        add a continuous flow pump
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.trigger_name_le.text()
+            if name:
+                if name in self.trigger_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Trigger relay name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            # i2c_address = self.ui.i2c_address_le.text()
+            # if i2c_address:
+            #     if not i2c_address.isdigit():
+            #         self.show_msg(
+            #             "I2C address should be number",
+            #             "Please only input a number",
+            #         )
+            #         return
+            # else:
+            #     self.show_msg(
+            #         "I2C address missing",
+            #         "Please input a number",
+            #     )
+            #     return
+
+            self.triggers[name] = {
+                "COM": com_port,
+                "Address": None,
                 "Name": name,
                 "Status": "",
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -1371,6 +1428,22 @@ class Update_UI(QMainWindow, SystemPara):
                 "Numbers only for flow rate",
                 "Please put numbers only!",
             )
+
+    def add_trigger_action_to_list(self) -> None:
+        """
+        add a trigger command to the method step
+        """
+        trigger_name = self.ui.trigger_cb.currentText()
+        item = QListWidgetItem()
+        item.setFlags(
+            qtc.Qt.ItemIsSelectable
+            | qtc.Qt.ItemIsEditable
+            | qtc.Qt.ItemIsDragEnabled
+            | qtc.Qt.ItemIsUserCheckable
+            | qtc.Qt.ItemIsEnabled
+        )
+        item.setText(f"Trigger Send {trigger_name} signal")
+        self.ui.method_step_Lw.addItem(item)
 
     def add_method_to_list(self) -> None:
         """
@@ -1782,12 +1855,15 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 return False
             return True
-        # elif "OFF" in words:
-        #     self.show_msg(
-        #         "Cannot operate offline component",
-        #         f"Check step {num}! Component is offline"
-        #     )
-        #     return False
+        elif "Trigger" in words:
+            trigger_name = " ".join(words[2:-1])
+            if trigger_name not in self.trigger_list:
+                self.show_msg(
+                    "Cannot operate offline component",
+                    f"Check step {num}! Component is offline"
+                )
+                return False
+            return True
         else:
             self.show_msg("Check step", f"Please check step {num} text")
             return False
@@ -2149,6 +2225,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.cfp_cb.addItems(self.cfp_list)
         self.ui.uv_action_cb.clear()
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
+        self.ui.trigger_cb.clear()
+        self.ui.trigger_cb.addItems(self.trigger_list)
         if len(self.liquid_pump_list) == 0:
             self.ui.frame_35.setVisible(False)
             self.ui.line_21.setVisible(False)

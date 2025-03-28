@@ -72,6 +72,7 @@ class SystemPara:
             self.PS200s: dict = configure["hardware"]["PS200"]
             self.uvs: dict = configure["hardware"]["UV"]
             self.cfps: dict = configure["hardware"]["CFP"]
+            self.triggers: dict = configure["hardware"]["Trigger"]
             self.com_ports_list: list = list(self.com_ports.keys())
             self.valve_list: list = list(self.valves.keys())
             for valve in self.valves.values():
@@ -83,6 +84,7 @@ class SystemPara:
             for uv in self.uvs.values():
                 self.zero_uv.append(uv["Status"])
             self.cfp_list: list = list(self.cfps.keys())
+            self.trigger_list: list = list(self.triggers.keys())
             self.hardware_list: list = configure["hardware"].keys()
             self.all_items: list = [
                 self.valves,
@@ -91,6 +93,7 @@ class SystemPara:
                 self.PS200s,
                 self.uvs,
                 self.cfps,
+                self.triggers,
             ]
             self.item_list: list = (
                 self.valve_list
@@ -99,6 +102,7 @@ class SystemPara:
                 + self.PS200_list
                 + self.uv_list
                 + self.cfp_list
+                + self.trigger_list
             )
             self.signal_list = [
                 self.PS200_list,
@@ -142,6 +146,7 @@ class SystemPara:
                 "PS200": self.PS200s,
                 "UV": self.uvs,
                 "CFP": self.cfps,
+                "Trigger": self.triggers,
             }
             data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:
