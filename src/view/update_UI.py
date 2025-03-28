@@ -466,23 +466,26 @@ class Update_UI(QMainWindow, SystemPara):
         """
         open an existing configured system json files
         """
-        if self.Conn_Flag:
-            self.disconncet_sig.emit(True)
-        self.ui.tabWidget.setCurrentIndex(1)
-        existing_folder = QFileDialog.getExistingDirectory(
-            self.ui.load_system_btn,
-            "Open folder",
-            self.system_config_path,
-        )
-        if existing_folder:
-            self.config_file_path = os.path.join(
-                existing_folder, "config.json"
+        try:
+            if self.Conn_Flag:
+                self.disconncet_sig.emit(True)
+            self.ui.tabWidget.setCurrentIndex(1)
+            existing_folder = QFileDialog.getExistingDirectory(
+                self.ui.load_system_btn,
+                "Open folder",
+                self.system_config_path,
             )
-            self.method_file_path = os.path.join(
-                existing_folder, "methods.json"
-            )
-            self.RESULTS_PATH = os.path.join(existing_folder, "Results")
-            self.open_file(self.config_file_path)
+            if existing_folder:
+                self.config_file_path = os.path.join(
+                    existing_folder, "config.json"
+                )
+                self.method_file_path = os.path.join(
+                    existing_folder, "methods.json"
+                )
+                self.RESULTS_PATH = os.path.join(existing_folder, "Results")
+                self.open_file(self.config_file_path)
+        except Exception as e:
+            log.error(e)
 
     def config_system(self) -> None:
         """

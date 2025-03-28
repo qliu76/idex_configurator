@@ -28,7 +28,7 @@ class Ui_Form(object):
         Form.setStyleSheet(u"QPushButton{\n"
 "	font: 75 10pt \"Arial\";\n"
 "	border: 1px solid #8f8f91;\n"
-"	min-width: 20px;\n"
+"	min-width: 75px;\n"
 "	border-radius: 10px;\n"
 "	background-color: rgb(240, 246, 255);\n"
 "}\n"
@@ -129,7 +129,7 @@ class Ui_Form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.open_folder_btn.sizePolicy().hasHeightForWidth())
         self.open_folder_btn.setSizePolicy(sizePolicy)
-        self.open_folder_btn.setMinimumSize(QSize(22, 50))
+        self.open_folder_btn.setMinimumSize(QSize(77, 50))
         self.open_folder_btn.setMaximumSize(QSize(200, 50))
         self.open_folder_btn.setBaseSize(QSize(100, 0))
 
@@ -177,7 +177,7 @@ class Ui_Form(object):
         sizePolicy3.setVerticalStretch(0)
         sizePolicy3.setHeightForWidth(self.pb_refresh.sizePolicy().hasHeightForWidth())
         self.pb_refresh.setSizePolicy(sizePolicy3)
-        self.pb_refresh.setMinimumSize(QSize(75, 0))
+        self.pb_refresh.setMinimumSize(QSize(77, 0))
         self.pb_refresh.setFont(font)
         self.pb_refresh.setStyleSheet(u"font: 8pt \"MS Shell Dlg 2\";")
 

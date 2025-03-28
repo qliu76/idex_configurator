@@ -17,7 +17,7 @@
    <string notr="true">QPushButton{
 	font: 75 10pt &quot;Arial&quot;;
 	border: 1px solid #8f8f91;
-	min-width: 20px;
+	min-width: 75px;
 	border-radius: 10px;
 	background-color: rgb(240, 246, 255);
 }
@@ -162,7 +162,7 @@ QListWidget:disabled{
            </property>
            <property name="minimumSize">
             <size>
-             <width>22</width>
+             <width>77</width>
              <height>50</height>
             </size>
            </property>
@@ -266,7 +266,7 @@ QListWidget:disabled{
            </property>
            <property name="minimumSize">
             <size>
-             <width>75</width>
+             <width>77</width>
              <height>0</height>
             </size>
            </property>
