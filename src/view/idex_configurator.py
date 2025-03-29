@@ -166,6 +166,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         if close == QMessageBox.Yes:
             self.i2c_window.close()
+            self.history_plot_window.close()
             if self.Conn_Flag:
                 self.stop_run = True
                 try:

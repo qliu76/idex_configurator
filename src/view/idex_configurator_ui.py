@@ -2665,6 +2665,14 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_2.addWidget(self.system_view)
 
+        self.line_24 = QFrame(self.frame_24)
+        self.line_24.setObjectName(u"line_24")
+        self.line_24.setFrameShadow(QFrame.Plain)
+        self.line_24.setLineWidth(2)
+        self.line_24.setFrameShape(QFrame.Shape.HLine)
+
+        self.verticalLayout_2.addWidget(self.line_24)
+
         self.frame_25 = QFrame(self.frame_24)
         self.frame_25.setObjectName(u"frame_25")
         sizePolicy1.setHeightForWidth(self.frame_25.sizePolicy().hasHeightForWidth())

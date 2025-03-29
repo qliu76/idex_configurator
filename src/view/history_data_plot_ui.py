@@ -15,10 +15,10 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame,
-    QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
+    QFrame, QHBoxLayout, QLineEdit, QListWidget,
+    QListWidgetItem, QPushButton, QSizePolicy, QSpacerItem,
+    QVBoxLayout, QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
@@ -219,6 +219,30 @@ class Ui_Form(object):
         self.verticalLayout_8.setSpacing(0)
         self.verticalLayout_8.setObjectName(u"verticalLayout_8")
         self.verticalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.frame_7 = QFrame(self.frame)
+        self.frame_7.setObjectName(u"frame_7")
+        self.frame_7.setMinimumSize(QSize(0, 50))
+        self.frame_7.setMaximumSize(QSize(16777215, 50))
+        self.frame_7.setFrameShape(QFrame.StyledPanel)
+        self.frame_7.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_3 = QHBoxLayout(self.frame_7)
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.legend_cb = QCheckBox(self.frame_7)
+        self.legend_cb.setObjectName(u"legend_cb")
+        font1 = QFont()
+        font1.setPointSize(12)
+        self.legend_cb.setFont(font1)
+        self.legend_cb.setChecked(True)
+
+        self.horizontalLayout_3.addWidget(self.legend_cb)
+
+
+        self.verticalLayout_8.addWidget(self.frame_7)
+
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout_8.addItem(self.verticalSpacer)
+
         self.cb_y_axis = QComboBox(self.frame)
         self.cb_y_axis.setObjectName(u"cb_y_axis")
         sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
@@ -228,6 +252,10 @@ class Ui_Form(object):
         self.cb_y_axis.setSizePolicy(sizePolicy5)
 
         self.verticalLayout_8.addWidget(self.cb_y_axis)
+
+        self.verticalSpacer_2 = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout_8.addItem(self.verticalSpacer_2)
 
 
         self.horizontalLayout_2.addWidget(self.frame)
@@ -307,5 +335,6 @@ class Ui_Form(object):
 #endif // QT_CONFIG(tooltip)
         self.open_folder_btn.setText(QCoreApplication.translate("Form", u"Change Folder", None))
         self.pb_refresh.setText(QCoreApplication.translate("Form", u"Refresh", None))
+        self.legend_cb.setText(QCoreApplication.translate("Form", u"Show Legend", None))
     # retranslateUi
 
