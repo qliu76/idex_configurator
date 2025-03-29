@@ -378,7 +378,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if self.ui.history_plot_chb.isChecked():
             self.history_plot_window.show()
             self.history_plot_window.folder_path = self.RESULTS_PATH
-            head_tail = (self.history_plot_window.folder_path).split("\\")
+            head_tail = (self.history_plot_window.folder_path).split("/")
             self.history_plot_window.ui.folder_name.setText(
                 f"{head_tail[-2]}\\{head_tail[-1]}\\")
             self.history_plot_window.show_folder()
