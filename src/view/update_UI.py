@@ -441,6 +441,14 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_com_cb.setCurrentText(self.cfps[item]["COM"])
                 self.ui.modify_i2c_le.setText(str(self.cfps[item]["Address"]))
                 return
+        for item in self.trigger_list:
+            if item_name == item:
+                self.modify_num = 7
+                self.modify_item_bool = [True, False, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.cfps[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.cfps[item]["COM"])
+                return
 
     def open_file(self, filename: str) -> None:
         """

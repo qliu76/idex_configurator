@@ -206,7 +206,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.uv_list),
                     len(self.degasser_list),
                 )
-                # self.initiate_live_plot()
                 self.ui.connect_btn.setDisabled(True)
                 self.ui.disconnect_btn.setDisabled(False)
                 if len(self.signal_list) > 0:
@@ -262,10 +261,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     "Connect Failed",
                     "Please verify the COM ports and try again!",
                 )
-            # frame_81_size = self.ui.frame_81.frameGeometry().height()
-            # list_vise_size = self.ui.avail_method_lw.size().height()
-            # print(frame_81_size)
-            # print(list_vise_size)
         except Exception as e:
             self.popup_info.emit("Error", e)
 

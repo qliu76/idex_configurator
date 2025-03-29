@@ -3,7 +3,6 @@ import PySide6.QtCore as qtc
 import os
 import csv
 from datetime import datetime
-# import sys
 
 from .history_data_plot_ui import Ui_Form
 from shared import Pyqtfig
@@ -21,8 +20,6 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
     def __init__(self) -> None:
         """
         initialization of the class
-
-        Args:
         """
         super(plot_history_data, self).__init__()
         self.ui = Ui_Form()
@@ -87,11 +84,10 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
 
         self.show_folder()
 
-    def update_folder(self, file_sig):
-        if file_sig:
-            self.show_folder()
-
-    def show_folder(self):
+    def show_folder(self) -> None:
+        """
+        show folder content
+        """
         self.ui.listWidget.clear()
         item_list = []
         self.x_axis = " "
@@ -175,7 +171,10 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.history_plot.y_axis.setLabel(self.y_label)
         self.plot_history()
 
-    def plot_history(self):
+    def plot_history(self) -> None:
+        """
+        plot history data
+        """
         self.legend.clear()
         self.history_plot.canvas.clear()
         self.selected_item = []

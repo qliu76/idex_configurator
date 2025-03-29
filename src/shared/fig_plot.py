@@ -112,10 +112,6 @@ class Pyqtfig:
                             pen_color = pg.intColor(i-8)
                         else:
                             pen_color = self.colors[i]
-                # if len(self.y2_list) == 0:
-                #     l_name = line_name
-                # else:
-                #     l_name = line_name + " <----"
                 self.y1_lines[line_name] = self.canvas.plot(
                     [],
                     [],
