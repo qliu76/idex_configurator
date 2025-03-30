@@ -72,6 +72,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.set_y1_list)
         self.live_plot_window.ui.right_y_cb.currentIndexChanged.connect(
             self.set_y2_list)
+        self.ui.log_system_data_btn.clicked.connect(self.log_system_data)
 
     def get_vavle_pos(self) -> None:
         """
@@ -140,6 +141,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.btn_status_connected()
             self.set_items_pic()
             self.disconnect_sys()
+            self.ui.log_system_data_btn.setEnabled(False)
 
     def closeEvent(self, event) -> None:
         """
@@ -214,6 +216,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.label_25.setText(f"{self.project_name}\\")
                 self.ui.project_name_le.setText(self.project_name)
                 self.btn_status_ready()
+                self.ui.log_system_data_btn.setEnabled(True)
 
                 if len(self.signal_list) != 0:
                     self.status1.show()
@@ -593,6 +596,28 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.error(e)
             log.error("Data not saved")
 
+    def log_system_data(self) -> None:
+        """
+        log system data when the button is clicked
+        """
+        if self.ui.log_system_data_btn.text() == "Log System Data":
+            self.ui.log_system_data_btn.setText("Stop Logging")
+            setup_name = self.config_file_path.replace(
+                "\\", "/").split("/")[-2]
+            self.filename_generate(f"{setup_name}_System_Data")
+            if self.ui.system_log_speed_le.text() == "":
+                speed = 1.0
+            else:
+                try:
+                    speed = float(self.ui.system_log_speed_le.text())
+                except ValueError:
+                    speed = 1.0
+            self.turn_logging("Start", speed)
+
+        else:
+            self.ui.log_system_data_btn.setText("Log System Data")
+            self.turn_logging("Stop", 1.0)
+
     def turn_logging(self, sig: str, freq: float) -> None:
         """
         function to start/stop logging
@@ -610,8 +635,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.info("start logging")
             self.status1.setText("System logging now...")
             self.status1.setStyleSheet("border: 0; color: red;")
-            if freq_time / 2 < self.inter:
-                self.inter_change.emit(freq_time / 2)
+            if freq_time < self.inter:
+                self.inter_change.emit(freq_time)
             self.log_flag = True
             self.fieldname = ["Date/Time", "Time [sec]"]
             for name in self.PS200_list:

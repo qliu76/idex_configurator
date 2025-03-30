@@ -5737,7 +5737,7 @@ Step</string>
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="save_config_icon_btn">
+              <widget class="QPushButton" name="log_system_data_btn">
                <property name="minimumSize">
                 <size>
                  <width>22</width>
@@ -5751,7 +5751,7 @@ Step</string>
                 </size>
                </property>
                <property name="text">
-                <string>Save</string>
+                <string>Log System Data</string>
                </property>
               </widget>
              </item>

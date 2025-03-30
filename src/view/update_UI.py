@@ -96,6 +96,7 @@ class Update_UI(QMainWindow, SystemPara):
         ]
         self.com_ports_list = []
         self.ui.set_item_list_cb.addItems(self.set_items)
+        self.ui.log_system_data_btn.setDisabled(True)
 
         self.ui.set_item_list_cb.currentIndexChanged.connect(self.frame_change)
         self.ui.set_item_list_cb.setCurrentIndex(1)
@@ -110,7 +111,6 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
         self.ui.items_list.currentTextChanged.connect(self.show_modify_item)
         self.ui.add_component.clicked.connect(self.add_item)
-        self.ui.save_config_icon_btn.clicked.connect(self.save_configuration)
         self.ui.auto_arrange_btn.clicked.connect(self.auto_arrange_icons)
 
         self.ui.tabWidget.currentChanged.connect(self.show_icon_side)
@@ -234,7 +234,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def btn_status_connected(self) -> None:
         """
-        buttons state when the system is not connected
+        buttons state when the system is connected
         """
         self.ui.frame_10.setEnabled(False)
         self.ui.run_btn.setEnabled(False)
@@ -446,8 +446,9 @@ class Update_UI(QMainWindow, SystemPara):
                 self.modify_num = 7
                 self.modify_item_bool = [True, False, False, False, False]
                 self.hide_modify_frame(*self.modify_item_bool)
-                self.ui.modify_name_le.setText(self.cfps[item]["Name"])
-                self.ui.modify_com_cb.setCurrentText(self.cfps[item]["COM"])
+                self.ui.modify_name_le.setText(self.triggers[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(
+                    self.triggers[item]["COM"])
                 return
 
     def open_file(self, filename: str) -> None:
@@ -2010,7 +2011,7 @@ class Update_UI(QMainWindow, SystemPara):
         seqlist = []
         log.info("Start single method run ")
         name = "Quick_Test"
-        self.filename_generate(name)
+        to_log = False
         selected_index = self.ui.method_step_Lw.selectedIndexes()
         selected_num = [index.row() for index in selected_index]
         selected_item = [index.data() for index in selected_index]
@@ -2019,9 +2020,13 @@ class Update_UI(QMainWindow, SystemPara):
             for x, step in enumerate(selected_item):
                 if self.step_check(step, selected_num[x] + 1):
                     seqlist.append(step)
+                    if "logging" in step:
+                        to_log = True
                 else:
                     self.ui.method_step_Lw.setCurrentItem(step)
                     return
+            if to_log:
+                self.filename_generate(name)
             self.sequence_generated.emit(
                 1, [["quick"]], [[seqlist]], False, True, selected_num
             )
@@ -2079,6 +2084,7 @@ class Update_UI(QMainWindow, SystemPara):
         runlist = []
         seqlist = []
         log.info("Start sequence run")
+        self.log_file = False
         count_num = 0
         if not self.ui.avail_seq_lw.currentItem():
             QMessageBox.information(
@@ -2087,8 +2093,6 @@ class Update_UI(QMainWindow, SystemPara):
                 "Please add a sequence list to run!",
             )
             return
-        self.running_list_name = self.ui.avail_seq_lw.currentItem().text()
-        self.filename_generate(self.running_list_name)
         if self.ui.sequence_step_lw.count() > 0:
             runlist.append([])
             seqlist.append([])
@@ -2105,6 +2109,8 @@ class Update_UI(QMainWindow, SystemPara):
                     return
                 else:
                     for num, step in enumerate(self.list_methods[method]):
+                        if "logging" in step:
+                            self.log_file = True
                         if not self.step_check(step, num + 1):
                             self.show_msg(
                                 "Check Method",
@@ -2115,7 +2121,9 @@ class Update_UI(QMainWindow, SystemPara):
                             break
                     seqlist[count_num].append(self.list_methods[method])
             count_num += 1
-
+        if self.log_file:
+            self.running_list_name = self.ui.avail_seq_lw.currentItem().text()
+            self.filename_generate(self.running_list_name)
         self.sequence_generated.emit(
             cycle_num, runlist, seqlist, True, False, []
         )

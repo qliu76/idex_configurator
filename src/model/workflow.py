@@ -256,6 +256,9 @@ class WorkFlow(Instrument):
                 self.delete_vline.emit(True)
                 for method_num, method in enumerate(self.func[sample_num]):
                     log.info(f"Start method '{list1[sample_num][method_num]}'")
+                    if self.log_file:
+                        self.filename_generate(
+                            f"{self.running_list_name}_{method}")
                     if self.stop_run:
                         break
                     for step in range(len(self.func[sample_num][method_num])):

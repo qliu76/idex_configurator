@@ -31,6 +31,7 @@ class SystemPara:
         self.zero_uv = []
         self.timer_list = []
         self.data_converted = False
+        self.running_list_name = ''
 
     def create_file_path(self) -> None:
         """

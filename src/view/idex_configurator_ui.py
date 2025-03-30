@@ -2692,12 +2692,12 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_32.addWidget(self.auto_arrange_btn)
 
-        self.save_config_icon_btn = QPushButton(self.frame_25)
-        self.save_config_icon_btn.setObjectName(u"save_config_icon_btn")
-        self.save_config_icon_btn.setMinimumSize(QSize(22, 50))
-        self.save_config_icon_btn.setMaximumSize(QSize(200, 16777215))
+        self.log_system_data_btn = QPushButton(self.frame_25)
+        self.log_system_data_btn.setObjectName(u"log_system_data_btn")
+        self.log_system_data_btn.setMinimumSize(QSize(22, 50))
+        self.log_system_data_btn.setMaximumSize(QSize(200, 16777215))
 
-        self.horizontalLayout_32.addWidget(self.save_config_icon_btn)
+        self.horizontalLayout_32.addWidget(self.log_system_data_btn)
 
 
         self.verticalLayout_2.addWidget(self.frame_25)
@@ -2898,6 +2898,6 @@ class Ui_MainWindow(object):
         self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
         self.history_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Plot History Data", None))
         self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
-        self.save_config_icon_btn.setText(QCoreApplication.translate("MainWindow", u"Save", None))
+        self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log System Data", None))
     # retranslateUi
 
