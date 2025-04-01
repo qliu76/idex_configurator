@@ -33,7 +33,18 @@ class Pyqtfig:
             with_legend (bool, optional): w/wo legend. Defaults to True.
         """
         super(Pyqtfig, self).__init__()
-        self.colors = ["k", "b", "g", "y", "r", "c", "m", "d"]
+        self.colors = [
+            "#1f77b4",
+            "#ff7f0e",
+            "#2ca02c",
+            "#d62728",
+            "#9467bd",
+            "#8c564b",
+            "#e377c2",
+            "#7f7f7f",
+            "#bcbd22",
+            "#17becf",
+        ]
         self.y1_list = y1_list
         self.y2_list = y2_list
         self.background = background

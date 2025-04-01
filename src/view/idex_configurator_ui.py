@@ -2437,7 +2437,7 @@ class Ui_MainWindow(object):
         self.label_25.setObjectName(u"label_25")
         sizePolicy11.setHeightForWidth(self.label_25.sizePolicy().hasHeightForWidth())
         self.label_25.setSizePolicy(sizePolicy11)
-        self.label_25.setMaximumSize(QSize(80, 16777215))
+        self.label_25.setMaximumSize(QSize(250, 16777215))
 
         self.horizontalLayout_7.addWidget(self.label_25)
 

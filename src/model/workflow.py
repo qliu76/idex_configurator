@@ -54,7 +54,6 @@ class WorkFlow(Instrument):
         self.samplelist: list = []
         self.func.clear()
         self.vari.clear()
-        self.log_file = False
 
         for sample_num, current_method in enumerate(list1):
             self.func.append([])
@@ -245,20 +244,23 @@ class WorkFlow(Instrument):
             whether it is running from method development tab
         """
         self.stop_run = False
-        self.data_converted = False
+        if self.system_log_sig and self.system_logging:
+            self.start_system_logging.emit(False)
         for cycle in range(cycle_num):
             for sample_num, current_sample in enumerate(self.func):
                 if self.stop_run:
                     break
                 log.info("Start workflow")
                 self.filed_saved = False
-                self.run_status.emit(True)
-                self.delete_vline.emit(True)
                 for method_num, method in enumerate(self.func[sample_num]):
+                    self.data_converted = False
+                    self.run_status.emit(True)
+                    self.delete_vline.emit(True)
                     log.info(f"Start method '{list1[sample_num][method_num]}'")
-                    if self.log_file:
+                    if self.log_file and self.running_list_name != '':
                         self.filename_generate(
-                            f"{self.running_list_name}_{method}")
+                            f"{self.running_list_name}"
+                            + f"_{list1[sample_num][method_num]}")
                     if self.stop_run:
                         break
                     for step in range(len(self.func[sample_num][method_num])):
@@ -284,6 +286,7 @@ class WorkFlow(Instrument):
                     self.delete_vline.emit(True)
                     time.sleep(1)
                 self.run_status.emit(False)
+        self.running_list_name = ""
 
         if self.stop_run:
             log.info("Workflow terminated, dispense pump")
@@ -321,8 +324,9 @@ class WorkFlow(Instrument):
             self.delete_vline.emit(True)
             pos = self.get_liquid_pump_position(running_pump)
             log.info(f"pump position at {pos}")
-            pump_step = self.liquid_pumps[pump_num]["Steps"]
-            pump_volume = self.liquid_pumps[pump_num]["Volume"]
+            pump_name = self.liquid_pump_list[pump_num]
+            pump_step = self.liquid_pumps[pump_name]["Steps"]
+            pump_volume = self.liquid_pumps[pump_name]["Volume"]
             vol = round((pump_step - pos) / pump_step * pump_volume + 10)
             self.log_and_show("Fully Dispensing pump")
             self.run_liquid_pump(running_pump, pump_num, False, 2500, vol)

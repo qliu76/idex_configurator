@@ -9,6 +9,7 @@ import PySide6.QtCore as qtc
 from PySide6.QtWidgets import QMessageBox, QCheckBox
 
 from model import WorkFlow
+from shared import Worker
 
 from .update_UI import Update_UI
 
@@ -50,7 +51,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.ui.history_plot_chb.stateChanged.connect(self.open_history_window)
         self.live_plot_window.close_plot.connect(self.check_live_plot_window)
         self.history_plot_window.close_plot.connect(
-            self.check_history_plot_window)
+            self.check_history_plot_window
+        )
         self.ui.disconnect_btn.clicked.connect(
             lambda: self.disconnect_system(True)
         )
@@ -69,10 +71,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.start_uv_log_sig.connect(self.start_uv_log_timer)
 
         self.live_plot_window.ui.left_y_cb.currentIndexChanged.connect(
-            self.set_y1_list)
+            self.set_y1_list
+        )
         self.live_plot_window.ui.right_y_cb.currentIndexChanged.connect(
-            self.set_y2_list)
-        self.ui.log_system_data_btn.clicked.connect(self.log_system_data)
+            self.set_y2_list
+        )
+        self.ui.log_system_data_btn.clicked.connect(self.start_log_system_data)
+        self.start_system_logging.connect(self.log_system_data)
 
     def get_vavle_pos(self) -> None:
         """
@@ -208,25 +213,32 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.uv_list),
                     len(self.degasser_list),
                 )
+
                 self.ui.connect_btn.setDisabled(True)
                 self.ui.disconnect_btn.setDisabled(False)
                 if len(self.signal_list) > 0:
                     self.ui.live_plot_chb.setVisible(True)
 
-                self.ui.label_25.setText(f"{self.project_name}\\")
-                self.ui.project_name_le.setText(self.project_name)
+                # self.ui.label_25.setText(f"{self.project_name}\\")
+                # self.ui.project_name_le.setText(self.project_name)
+                # self.set_folder_name()
                 self.btn_status_ready()
                 self.ui.log_system_data_btn.setEnabled(True)
-
                 if len(self.signal_list) != 0:
                     self.status1.show()
                 if len(self.uv_list) != 0:
                     self.status2.show()
+
                 for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
                     )
-                    self.pump_status.emit(i, f"Pump stopped at {pos}")
+                    pump_step = self.liquid_pumps[pump]["Steps"]
+                    pump_volume = self.liquid_pumps[pump]["Volume"]
+                    pos_volume = round(
+                        (pump_step - pos) / pump_step * pump_volume, 1)
+                    self.pump_status.emit(
+                        i, f"Pump stopped at {pos}\nvolume: {pos_volume}uL")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
@@ -238,6 +250,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.timer_list.append(self.timer1)
                 self.timer1.start()
                 self.valve_moved = True
+
                 self.timer2 = qtc.QTimer(
                     timeout=self.icon_update_status, interval=1000
                 )
@@ -259,6 +272,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
                 self.timer_list.append(self.uv_log_timer)
                 self.get_black_uv()
+
             else:
                 self.msg_box.emit(
                     "Connect Failed",
@@ -376,9 +390,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if self.ui.history_plot_chb.isChecked():
             self.history_plot_window.show()
             self.history_plot_window.folder_path = self.RESULTS_PATH
-            head_tail = (self.history_plot_window.folder_path).split("/")
+            head_tail = (
+                (self.history_plot_window.folder_path)
+                .replace("\\", "/")
+                .split("/")[-3:]
+            )
+            dir = "\\".join(head_tail)
             self.history_plot_window.ui.folder_name.setText(
-                f"{head_tail[-2]}\\{head_tail[-1]}\\")
+                f"{dir}\\"
+            )
             self.history_plot_window.show_folder()
 
         else:
@@ -561,7 +581,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "UV Absorbance [mAu]",
             "UV Raw ADC",
             "Dark ADC",
-            "Zero UV ADC"
+            "Zero UV ADC",
         ]
         try:
             with open(self.DATA_PATH, "a", newline="") as file:
@@ -570,7 +590,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 first_time = self.data_list[0][0]
                 for index, data_time in enumerate(self.data_list[0]):
                     time_data = round(
-                        ((data_time) - first_time).total_seconds(), 2)
+                        ((data_time) - first_time).total_seconds(), 2
+                    )
                     if self.data_list[1][index] < self.black_uv[uv_index] + 10:
                         uv_raw_data = self.black_uv[uv_index] + 10
                     else:
@@ -596,27 +617,49 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.error(e)
             log.error("Data not saved")
 
-    def log_system_data(self) -> None:
+    def start_log_system_data(self) -> None:
+        """
+        start log system data
+        """
+        choice = self.ui.log_system_data_btn.text()
+        if choice == "Log System Data":
+            self.data_converted = False
+            self.start_time2 = time.time()
+            self.logging_worker = Worker(self.log_system_data, True)
+            self.threadpool.start(self.logging_worker)
+            # self.log_system_data(True)
+            # self.start_system_logging.emit(True)
+        else:
+            self.log_system_data(False)
+            # self.start_system_logging.emit(False)
+
+    def log_system_data(self, bool: bool) -> None:
         """
         log system data when the button is clicked
         """
-        if self.ui.log_system_data_btn.text() == "Log System Data":
-            self.ui.log_system_data_btn.setText("Stop Logging")
-            setup_name = self.config_file_path.replace(
-                "\\", "/").split("/")[-2]
-            self.filename_generate(f"{setup_name}_System_Data")
-            if self.ui.system_log_speed_le.text() == "":
-                speed = 1.0
-            else:
-                try:
-                    speed = float(self.ui.system_log_speed_le.text())
-                except ValueError:
-                    speed = 1.0
-            self.turn_logging("Start", speed)
-
-        else:
+        if not bool:
             self.ui.log_system_data_btn.setText("Log System Data")
             self.turn_logging("Stop", 1.0)
+            return
+        if self.system_logging:
+            QMessageBox.information(
+                self,
+                "System Logging" "System is already logging",
+            )
+            return
+
+        self.ui.log_system_data_btn.setText("Stop Logging")
+        setup_name = self.config_file_path.replace("\\", "/").split("/")[-2]
+        self.filename_generate(f"{setup_name}_System_Data")
+        if self.ui.system_log_speed_le.text() == "":
+            speed = 1.0
+        else:
+            try:
+                speed = float(self.ui.system_log_speed_le.text())
+            except ValueError:
+                speed = 1.0
+        # self.data_converted = True
+        self.turn_logging("Start", speed)
 
     def turn_logging(self, sig: str, freq: float) -> None:
         """
@@ -631,13 +674,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
             logging frequence (sec/sample)
         """
         if sig == "Start":
+            self.system_logging = True
             freq_time = int(freq * 1000)
             log.info("start logging")
             self.status1.setText("System logging now...")
             self.status1.setStyleSheet("border: 0; color: red;")
             if freq_time < self.inter:
                 self.inter_change.emit(freq_time)
-            self.log_flag = True
+            # self.log_flag = True
             self.fieldname = ["Date/Time", "Time [sec]"]
             for name in self.PS200_list:
                 self.fieldname.append(f"{name} [psi]")
@@ -654,7 +698,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_log_timer.emit(freq_time)
 
         else:
-            self.log_flag = False
+            # self.log_flag = False
+            self.system_logging = False
             self.status1.setText("System not Logging")
             self.status1.setStyleSheet("border: 0; color: green;")
             log.info("stop logging")
@@ -754,14 +799,16 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 chk.deleteLater()
             self.y1_chb_list.clear()
             self.y1_chb_list = [
-                f"{plot_ui}.y1_chb{i}" for i in range(item_length)]
+                f"{plot_ui}.y1_chb{i}" for i in range(item_length)
+            ]
             for i, item in enumerate(self.signal_name_list[num]):
                 self.y1_chb_list[i] = QCheckBox(plot_ui.frame_5)
                 self.y1_chb_list[i].setText(f"{item}")
                 plot_ui.verticalLayout_6.addWidget(self.y1_chb_list[i])
                 self.y1_chb_list[i].setChecked(True)
                 self.y1_chb_list[i].stateChanged.connect(
-                    self.set_live_plot_config)
+                    self.set_live_plot_config
+                )
 
     def set_y2_list(self) -> None:
         """
@@ -779,11 +826,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 chk.deleteLater()
             self.y2_chb_list.clear()
             self.y2_chb_list = [
-                f"{plot_ui}.y2_chb{i}" for i in range(item_length)]
+                f"{plot_ui}.y2_chb{i}" for i in range(item_length)
+            ]
             for i, item in enumerate(self.signal_name_list[num]):
                 self.y2_chb_list[i] = QCheckBox(plot_ui.frame_7)
                 self.y2_chb_list[i].setText(f"{item}")
                 plot_ui.verticalLayout_5.addWidget(self.y2_chb_list[i])
                 self.y2_chb_list[i].setChecked(True)
                 self.y2_chb_list[i].stateChanged.connect(
-                    self.set_live_plot_config)
+                    self.set_live_plot_config
+                )

@@ -33,10 +33,6 @@ class Instrument(Hardware):
         log.info("start instrument")
         log.info("instantiate an instrument class")
 
-        # initiate variables
-        self.start_time1 = time.time()
-        self.start_time2 = time.time()
-
         self.start_run: bool = False  # flag to start run
         self.inter = 500
 
@@ -104,7 +100,7 @@ class Instrument(Hardware):
         Args:
             data_list (list): data list from self.data_update
         """
-        if abs(self.start_time1 - self.start_time2) > 1:
+        if self.start_time1 != self.start_time2:
             self.time_save = deque(
                 (
                     np.array(self.time_save)

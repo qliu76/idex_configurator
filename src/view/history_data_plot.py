@@ -15,6 +15,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
     """
     class for generating a history data plot window
     """
+
     close_plot = qtc.Signal(bool)
 
     def __init__(self) -> None:
@@ -31,18 +32,31 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.history_plot = Pyqtfig(
             background=(250, 250, 250),
             title="History Data Plot",
-            with_legend=False)
+            with_legend=False,
+        )
         self.legend = pg.LegendItem(
             offset=(300, 50),
             labelTextSize="10pt",
-            labelTextColor='k',
-            brush=pg.mkBrush(color=(245, 245, 245)))
+            labelTextColor="k",
+            brush=pg.mkBrush(color=(245, 245, 245)),
+        )
         self.legend.setParentItem(self.history_plot.canvas.graphicsItem())
         plot_item = self.history_plot.canvas.getPlotItem()
         plot_item.showGrid(x=False, y=False)
         self.ui.plot_layout.addWidget(self.history_plot.canvas)
         self.ui.open_folder_btn.clicked.connect(self.open_folder)
-        self.colors = ["k", "b", "g", "y", "r", "c", "m", "d"]
+        self.colors = [
+            "#1f77b4",
+            "#ff7f0e",
+            "#2ca02c",
+            "#d62728",
+            "#9467bd",
+            "#8c564b",
+            "#e377c2",
+            "#7f7f7f",
+            "#bcbd22",
+            "#17becf",
+        ]
         self.column_names = []
         self.x_label_index = 1
         self.y_label_index = 2
@@ -78,8 +92,9 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
             self.ui.open_folder_btn, "Select folder", self.folder_path
         )
         if select_folder:
-            head_tail = (select_folder).split("/")
-            self.ui.folder_name.setText(f"{head_tail[-2]}\\{head_tail[-1]}\\")
+            head_tail = (select_folder).replace("\\", "/").split("/")[-3:]
+            dir = "\\".join(head_tail)
+            self.ui.folder_name.setText(f"{dir}\\")
             self.folder_path = select_folder
 
         self.show_folder()
@@ -120,7 +135,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         with open(fullname, newline="") as csvfile:
             data_reader = csv.reader(csvfile)
             title = next(data_reader)
-            if (title != self.column_names):
+            if title != self.column_names:
                 self.column_names = title
                 self.ui.cb_x_axis.clear()
                 self.ui.cb_x_axis.addItems(title)
@@ -197,7 +212,8 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                     QMessageBox.information(
                         self,
                         "Different data structure",
-                        "Choose same data structure datas")
+                        "Choose same data structure datas",
+                    )
                     self.ui.listWidget.clearSelection()
                     return
                 # Y_value_choice = title[self.ui.cb_y_axis.currentIndex()]
@@ -220,18 +236,16 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                 if i < 7:
                     color = self.colors[i]
                 else:
-                    color = pg.intColor(i-8)
+                    color = pg.intColor(i - 8)
                 if X_value and Y_value:
                     try:
                         line = self.history_plot.canvas.plot(
                             X_value,
                             Y_value,
                             name=file,
-                            pen=pg.mkPen(color=color, width=3)
+                            pen=pg.mkPen(color=color, width=3),
                         )
                         self.legend.addItem(line, file)
                     except Exception:
                         pass
-        self.history_plot.p1.vb.autoRange(
-            padding=0.05
-        )
+        self.history_plot.p1.vb.autoRange(padding=0.05)

@@ -92,9 +92,10 @@ class Update_UI(QMainWindow, SystemPara):
             "PS200",
             "UV detector",
             "Continuous Flow Pump",
-            "Trigger Relay"
+            "Trigger Relay",
         ]
         self.com_ports_list = []
+        self.chosen_sequence = ""
         self.ui.set_item_list_cb.addItems(self.set_items)
         self.ui.log_system_data_btn.setDisabled(True)
 
@@ -134,7 +135,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_balance_uv_btn.clicked.connect(self.add_balance_uv_to_list)
         self.ui.add_cfp_btn.clicked.connect(self.add_cfp_action_to_list)
         self.ui.add_trigger_btn.clicked.connect(
-            self.add_trigger_action_to_list)
+            self.add_trigger_action_to_list
+        )
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
         self.ui.save_method_btn.clicked.connect(self.save_method)
@@ -291,7 +293,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.ps200_fr,
             self.ui.uv_fr,
             self.ui.cfp_fr,
-            self.ui.trigger_fr
+            self.ui.trigger_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         if num == 0:
@@ -448,7 +450,8 @@ class Update_UI(QMainWindow, SystemPara):
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.triggers[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(
-                    self.triggers[item]["COM"])
+                    self.triggers[item]["COM"]
+                )
                 return
 
     def open_file(self, filename: str) -> None:
@@ -467,6 +470,14 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.tabWidget.setCurrentIndex(1)
         self.ui.json_file_name.setText(filename.split("/")[-1])
         self.read_json()
+        if self.project_name != "":
+            self.RESULTS_PATH = os.path.join(
+                self.RESULTS_PATH, self.project_name
+            )
+            self.ui.project_name_le.setText(self.project_name)
+            dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+            dir = "\\".join(dir)
+            self.ui.label_25.setText(f"{dir}\\")
         self.read_method_json()
         self.show_all_items()
         self.set_items_pic()
@@ -543,24 +554,44 @@ class Update_UI(QMainWindow, SystemPara):
         """
         load system configuration and ready to run
         """
-        new_folder = QFileDialog.getExistingDirectory(
-            self.ui.load_system_btn,
-            "Open a Configured System Folder",
-            self.system_config_path,
-        )
-        if new_folder:
-            self.config_file_path = os.path.join(new_folder, "config.json")
-            self.method_file_path = os.path.join(new_folder, "methods.json")
-            self.RESULTS_PATH = os.path.join(new_folder, "Results")
-            self.start_connect_system()
+        try:
+            if self.Conn_Flag:
+                self.disconncet_sig.emit(True)
+            new_folder = QFileDialog.getExistingDirectory(
+                self.ui.load_system_btn,
+                "Open a Configured System Folder",
+                self.system_config_path,
+            )
+            if new_folder:
+                self.config_file_path = os.path.join(
+                    new_folder, "config.json")
+                self.method_file_path = os.path.join(
+                    new_folder, "methods.json")
+                self.RESULTS_PATH = os.path.join(new_folder, "Results")
+                self.read_json()
+                if self.project_name != "":
+                    self.RESULTS_PATH = os.path.join(
+                        self.RESULTS_PATH, self.project_name
+                    )
+                    self.ui.project_name_le.setText(self.project_name)
+                    dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+                    dir = "\\".join(dir)
+                    self.ui.label_25.setText(f"{dir}\\")
+                    # self.ui.label_25.setText(f"{self.project_name}\\")
+                self.start_connect_system()
+        except Exception as e:
+            log.error(e)
 
     def start_connect_system(self) -> None:
         """
         start connect system
         """
-        system_name = self.config_file_path.split("/")[-1].split(".")[0]
+        system_name = (
+            self.config_file_path.replace("///", "/")
+            .split("/")[-1]
+            .split(".")[0]
+        )
         self.ui.configure_lbl.setText(system_name)
-        self.read_json()
         self.show_all_items()
         self.draw_scene.clear()
         self.set_items_pic()
@@ -596,7 +627,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//sensor.png",
             self.APP_DIR + "//src/view//detector.png",
             self.APP_DIR + "//src/view//detector.png",
-            self.APP_DIR + "//src/view//trigger.png"
+            self.APP_DIR + "//src/view//trigger.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -1686,12 +1717,12 @@ class Update_UI(QMainWindow, SystemPara):
         for i in range(length):
             step = self.ui.sequence_step_lw.item(i).text()
             method_list.append(step)
-        if self.ui.avail_seq_lw.currentItem():
-            filename = self.ui.avail_seq_lw.currentItem().text()
-        else:
-            new = True
-            name_default = " "
         if new:
+            self.chosen_sequence == ""
+        if self.chosen_sequence != "":
+            name_default = self.chosen_sequence
+        else:
+            name_default = " "
             name_ok = False
             while not name_ok:
                 name_ok = True
@@ -1712,13 +1743,16 @@ class Update_UI(QMainWindow, SystemPara):
                         "Name Error",
                         f"NO {invalid_char} ALLOWED!  USE _ instead",
                     )
-        if filename:
-            seq = {filename: method_list}
+
+        if name_default:
+            seq = {name_default: method_list}
             self.list_sequences.update(seq)
             self.save_method_json()
             self.update_sequence()
             highlighted_method = (
-                self.ui.avail_seq_lw.findItems(filename, qtc.Qt.MatchExactly)
+                self.ui.avail_seq_lw.findItems(
+                    name_default, qtc.Qt.MatchExactly
+                )
             )[0]
             self.ui.avail_seq_lw.setCurrentItem(highlighted_method)
 
@@ -1872,7 +1906,7 @@ class Update_UI(QMainWindow, SystemPara):
             if trigger_name not in self.trigger_list:
                 self.show_msg(
                     "Cannot operate offline component",
-                    f"Check step {num}! Component is offline"
+                    f"Check step {num}! Component is offline",
                 )
                 return False
             return True
@@ -1941,19 +1975,19 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.sequence_step_lw.clear()
         highlighted_seq = self.ui.avail_seq_lw.currentItem()
         if highlighted_seq:
-            chosen_sequence = highlighted_seq.text()
+            self.chosen_sequence = highlighted_seq.text()
             if self.ui.avail_seq_lw.count() != len(self.list_sequences):
                 self.update_sequence()
-            if chosen_sequence in self.list_sequences:
+            if self.chosen_sequence in self.list_sequences:
                 highlighted_seq = (
                     self.ui.avail_seq_lw.findItems(
-                        chosen_sequence, qtc.Qt.MatchExactly
+                        self.chosen_sequence, qtc.Qt.MatchExactly
                     )
                 )[0]
                 self.ui.avail_seq_lw.setCurrentItem(highlighted_seq)
             else:
                 self.ui.avail_seq_lw.setCurrentItem(-1)
-            methods = self.list_sequences[chosen_sequence]
+            methods = self.list_sequences[self.chosen_sequence]
             for method in methods:
                 item = QListWidgetItem()
                 item.setFlags(
@@ -2008,24 +2042,26 @@ class Update_UI(QMainWindow, SystemPara):
         """
         generate a quick run based on selections
         """
+        self.log_file = False
         seqlist = []
         log.info("Start single method run ")
         name = "Quick_Test"
-        to_log = False
         selected_index = self.ui.method_step_Lw.selectedIndexes()
         selected_num = [index.row() for index in selected_index]
         selected_item = [index.data() for index in selected_index]
         if len(selected_num) > 0:
-            self.log_file = False
+            log_file = False
             for x, step in enumerate(selected_item):
                 if self.step_check(step, selected_num[x] + 1):
                     seqlist.append(step)
                     if "logging" in step:
-                        to_log = True
+                        log_file = True
+                        if "System" in step:
+                            self.system_log_sig = True
                 else:
                     self.ui.method_step_Lw.setCurrentItem(step)
                     return
-            if to_log:
+            if log_file:
                 self.filename_generate(name)
             self.sequence_generated.emit(
                 1, [["quick"]], [[seqlist]], False, True, selected_num
@@ -2039,21 +2075,24 @@ class Update_UI(QMainWindow, SystemPara):
         """
         function to generate a single method run
         """
+        self.log_file = False
         seqlist = []
         log.info("Start single method run ")
         if self.ui.method_step_Lw_2.count() > 0:
             method = self.ui.avail_method_lw_4.currentItem().text()
-            self.log_file = False
+            log_file = False
             for x in range(self.ui.method_step_Lw_2.count()):
                 step = self.ui.method_step_Lw_2.item(x).text()
                 if self.step_check(step, x + 1):
                     seqlist.append(step)
                     if "logging" in step:
-                        self.log_file = True
+                        log_file = True
+                        if "System" in step:
+                            self.system_log_sig = True
                 else:
                     self.ui.method_step_Lw_2.setCurrentRow(x)
                     return
-            if self.log_file:
+            if log_file:
                 name = self.ui.lineEdit.text()
                 if not name:
                     QMessageBox.information(
@@ -2061,7 +2100,7 @@ class Update_UI(QMainWindow, SystemPara):
                         "No File name",
                         "Please add a file name to save data!",
                     )
-                    self.log_file = False
+                    log_file = False
                 else:
                     self.filename_generate(name)
                     self.sequence_generated.emit(
@@ -2109,8 +2148,6 @@ class Update_UI(QMainWindow, SystemPara):
                     return
                 else:
                     for num, step in enumerate(self.list_methods[method]):
-                        if "logging" in step:
-                            self.log_file = True
                         if not self.step_check(step, num + 1):
                             self.show_msg(
                                 "Check Method",
@@ -2119,11 +2156,15 @@ class Update_UI(QMainWindow, SystemPara):
                             self.ui.sequence_step_lw.setCurrentRow(x)
                             self.ui.method_step_Lw.setCurrentRow(num)
                             break
+                        if "logging" in step:
+                            self.log_file = True
+                            if "System" in step:
+                                self.system_log_sig = True
                     seqlist[count_num].append(self.list_methods[method])
             count_num += 1
         if self.log_file:
             self.running_list_name = self.ui.avail_seq_lw.currentItem().text()
-            self.filename_generate(self.running_list_name)
+            # self.filename_generate(self.running_list_name)
         self.sequence_generated.emit(
             cycle_num, runlist, seqlist, True, False, []
         )
@@ -2187,17 +2228,21 @@ class Update_UI(QMainWindow, SystemPara):
             head_tail = (select_folder).split("/")
             self.project_name = f"{head_tail[-1]}"
             self.ui.project_name_le.setText(self.project_name)
-            self.ui.label_25.setText(f"{self.project_name}\\")
+            # self.ui.label_25.setText(f"{self.project_name}\\")
+            self.RESULTS_PATH = select_folder
+            dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+            dir = "\\".join(dir)
+            self.ui.label_25.setText(f"{dir}\\")
 
-        self.set_folder_name()
+    #     self.set_folder_name()
 
-    def set_folder_name(self) -> None:
-        """
-        set the project folder to a project name
-        """
-        if self.ui.project_name_le.text():
-            foldername = self.ui.project_name_le.text()
-            self.RESULTS_PATH = os.path.join(self.RESULTS_PATH, foldername)
+    # def set_folder_name(self) -> None:
+    #     """
+    #     set the project folder to a project name
+    #     """
+        # if self.ui.project_name_le.text():
+            # foldername = self.ui.project_name_le.text()
+            # self.RESULTS_PATH = os.path.join(self.RESULTS_PATH, foldername)
             os.makedirs(self.RESULTS_PATH, exist_ok=True)
             # self.run_time_summary = os.path.join(
             #     self.RESULTS_PATH, f"{foldername}-time_summary.csv"
@@ -2261,6 +2306,9 @@ class Update_UI(QMainWindow, SystemPara):
         if len(self.cfp_list) == 0:
             self.ui.line_20.setVisible(False)
             self.ui.frame_38.setVisible(False)
+        if len(self.trigger_list) == 0:
+            self.ui.line_22.setVisible(False)
+            self.ui.frame_42.setVisible(False)
 
     def show_tooltip(self) -> None:
         """

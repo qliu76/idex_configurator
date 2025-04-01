@@ -4,6 +4,7 @@ import os
 import shutil
 import sys
 import csv
+import time
 
 # from datetime import datetime
 import PySide6.QtCore as qtc
@@ -32,6 +33,12 @@ class SystemPara:
         self.timer_list = []
         self.data_converted = False
         self.running_list_name = ''
+        self.system_logging = False
+        self.system_log_sig = False
+        self.log_file = False
+        # initiate variables
+        self.start_time1 = time.time()
+        self.start_time2 = self.start_time1
 
     def create_file_path(self) -> None:
         """
@@ -127,6 +134,7 @@ class SystemPara:
         self.PS200s = {}
         self.uvs = {}
         self.cfps = {}
+        self.triggers = {}
         self.project_name = ""
         self.save_json()
         self.list_methods = {}

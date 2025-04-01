@@ -92,10 +92,10 @@ class idex_item(QGraphicsPixmapItem):
         self.status_item.setDefaultTextColor(QColor("red"))
         self.status_item.setFont(QFont("Arial", 10))
         status_length = self.status_item.boundingRect().width()
-        status_height = self.status_item.boundingRect().height()
+        # status_height = self.status_item.boundingRect().height()
         self.status_item.setPos(
             (self.pix_map.width() - status_length) / 2,
-            self.pix_map.height() + status_height,
+            self.pix_map.height() + 15,
         )
         self.view_scene.addItem(self.pixmap_item)
 
