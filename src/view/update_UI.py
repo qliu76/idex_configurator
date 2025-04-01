@@ -140,7 +140,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
         self.ui.save_method_btn.clicked.connect(self.save_method)
-        self.ui.avail_method_lw.itemClicked.connect(self.method_step)
+        self.ui.avail_method_lw.itemSelectionChanged.connect(self.method_step)
         self.ui.avail_method_lw_4.currentItemChanged.connect(
             self.show_run_method_step
         )
@@ -167,12 +167,13 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.disconnect_btn.setDisabled(True)
         self.popup_info.connect(self.show_msg)
         self.ui.sequence_step_lw.currentItemChanged.connect(self.show_method)
-        self.ui.sequence_step_lw.itemClicked.connect(self.show_method)
+        self.ui.sequence_step_lw.itemSelectionChanged.connect(self.show_method)
         self.ui.save_as_seq_btn.clicked.connect(
             lambda: self.save_sequence(True)
         )
         self.ui.save_seq_btn.clicked.connect(lambda: self.save_sequence(False))
-        self.ui.avail_seq_lw.itemClicked.connect(self.show_sequence_list)
+        self.ui.avail_seq_lw.itemSelectionChanged.connect(
+            self.show_sequence_list)
         self.ui.clear_seq_btn.clicked.connect(self.ui.sequence_step_lw.clear)
         self.ui.clear_method_btn.clicked.connect(self.clear_method_lw)
         self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
@@ -475,9 +476,9 @@ class Update_UI(QMainWindow, SystemPara):
                 self.RESULTS_PATH, self.project_name
             )
             self.ui.project_name_le.setText(self.project_name)
-            dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
-            dir = "\\".join(dir)
-            self.ui.label_25.setText(f"{dir}\\")
+        dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+        dir = "\\".join(dir)
+        self.ui.label_25.setText(f"{dir}\\")
         self.read_method_json()
         self.show_all_items()
         self.set_items_pic()
@@ -574,10 +575,9 @@ class Update_UI(QMainWindow, SystemPara):
                         self.RESULTS_PATH, self.project_name
                     )
                     self.ui.project_name_le.setText(self.project_name)
-                    dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
-                    dir = "\\".join(dir)
-                    self.ui.label_25.setText(f"{dir}\\")
-                    # self.ui.label_25.setText(f"{self.project_name}\\")
+                dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+                dir = "\\".join(dir)
+                self.ui.label_25.setText(f"{dir}\\")
                 self.start_connect_system()
         except Exception as e:
             log.error(e)
@@ -1597,8 +1597,8 @@ class Update_UI(QMainWindow, SystemPara):
             else:
                 QMessageBox.information(
                     self,
-                    "System methods",
-                    "System methods.  Please save as another method!",
+                    "Method name",
+                    "Need a name for the method!",
                 )
 
     def update_method(self) -> None:
@@ -1755,6 +1755,12 @@ class Update_UI(QMainWindow, SystemPara):
                 )
             )[0]
             self.ui.avail_seq_lw.setCurrentItem(highlighted_method)
+        else:
+            QMessageBox.information(
+                    self,
+                    "Sequence name",
+                    "Need a name for the sequence!",
+                )
 
     def step_check(self, step_line: str, num: int) -> bool:
         """
@@ -1771,6 +1777,11 @@ class Update_UI(QMainWindow, SystemPara):
         if step_line.startswith("Aspirate") or step_line.startswith(
             "Dispense"
         ):
+            if "at" not in words or "uL/min" not in words or "uL" not in words:
+                self.show_msg(
+                    "Error", f"Check step {num}, missing words"
+                )
+                return False
             index = words.index("at")
             pump = " ".join(words[1:index])
             if pump not in self.liquid_pump_list:
@@ -1794,6 +1805,11 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             return True
         elif step_line.startswith("Wait"):
+            if "for" not in words:
+                self.show_msg(
+                    "Error", f"Check step {num}, missing words"
+                )
+                return False
             if not words[words.index("for") + 1].replace(".", "").isdigit():
                 self.show_msg(
                     "Check number", f"Check wait time number in step {num}!"
@@ -1813,6 +1829,11 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             return True
         elif step_line.startswith("Move"):
+            if "to" not in words or "position" not in words:
+                self.show_msg(
+                    "Error", f"Check step {num}, missing words"
+                )
+                return False
             index = words.index("to")
             sel_valve_name = " ".join(words[1:index])
             pos_num = self.valves[sel_valve_name]["Total_pos"] + 1
@@ -1856,6 +1877,11 @@ class Update_UI(QMainWindow, SystemPara):
                 self.show_msg("Check logging step", f"Check step {num} text")
                 return False
         elif step_line.startswith("Set"):
+            if "at" not in words:
+                self.show_msg(
+                    "Error", f"Check step {num}, missing words"
+                )
+                return False
             index = words.index("at")
             vac_pump_sel_name = " ".join(words[1:index])
             if vac_pump_sel_name not in self.degasser_list:
@@ -1888,6 +1914,11 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             return True
         elif step_line.startswith("Run"):
+            if "CFP" not in words or "at" not in words:
+                self.show_msg(
+                    "Error", f"Check step {num}, missing words"
+                )
+                return False
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
             cfp_sel_name = " ".join(words[name_index + 1: flowrate_index])
@@ -2228,7 +2259,6 @@ class Update_UI(QMainWindow, SystemPara):
             head_tail = (select_folder).split("/")
             self.project_name = f"{head_tail[-1]}"
             self.ui.project_name_le.setText(self.project_name)
-            # self.ui.label_25.setText(f"{self.project_name}\\")
             self.RESULTS_PATH = select_folder
             dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
             dir = "\\".join(dir)

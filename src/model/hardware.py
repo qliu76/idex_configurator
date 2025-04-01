@@ -203,9 +203,16 @@ class Hardware(SystemHardware, SystemPara):
             pump_name = self.liquid_pump_list[pump_num]
             pump_step = self.liquid_pumps[pump_name]["Steps"]
             pump_volume = self.liquid_pumps[pump_name]["Volume"]
-            pos_volume = round((pump_step - pos) / pump_step * pump_volume, 1)
-            self.pump_status.emit(pump_num,
-                                  f"Stopped at {pos}\nvolume: {pos_volume}uL")
+            if pos:
+                if pos > 0:
+                    pos_volume = round(
+                        (pump_step - pos) / pump_step * pump_volume, 1)
+                    self.pump_status.emit(
+                        pump_num, f"At {pos}\nvolume: {pos_volume} uL")
+                else:
+                    self.pump_status.emit(pump_num, "Home Pump")
+            else:
+                self.pump_status.emit(pump_num, "ERROR")
             time.sleep(3)
         except Exception as e:
             log.error(e)
@@ -266,7 +273,7 @@ class Hardware(SystemHardware, SystemPara):
                 )
                 self.queue_function(liquid_pump.pump_home, flowrate)
                 self.wait_for_pump_move(liquid_pump)
-                pos = self.get_liquid_pump_position()
+                pos = self.get_liquid_pump_position(liquid_pump)
                 self.pump_status.emit(pump_num,
                                       f"Pump Homed!  At pos {pos}")
         except Exception as e:
@@ -537,7 +544,7 @@ class Hardware(SystemHardware, SystemPara):
         try:
             log.info("start trigger")
             trigger.relay_on()
-            time.sleep(30)
+            time.sleep(1)
             trigger.relay_off()
         except Exception as e:
             log.error(e)

@@ -60,12 +60,14 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.column_names = []
         self.x_label_index = 1
         self.y_label_index = 2
+        self.folder_path = self.RESULTS_PATH
 
         self.ui.listWidget.itemSelectionChanged.connect(self.data_change)
         self.ui.cb_x_axis.currentIndexChanged.connect(self.set_axis_label)
         self.ui.cb_y_axis.currentIndexChanged.connect(self.set_axis_label)
         self.ui.pb_refresh.clicked.connect(self.show_folder)
         self.ui.legend_cb.checkStateChanged.connect(self.show_legend)
+        self.ui.sort_by_name_cb.checkStateChanged.connect(self.show_folder)
 
     def show_legend(self) -> None:
         """
@@ -107,14 +109,18 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         item_list = []
         self.x_axis = " "
         self.y_axis = " "
-        sorted(
-            os.listdir(self.folder_path),
-            key=lambda s: os.path.getmtime(os.path.join(self.folder_path, s)),
-        )
-        for filename in sorted(
-            fnmatch.filter(os.listdir(self.folder_path), "*.csv"),
-            key=lambda s: os.path.getmtime(os.path.join(self.folder_path, s)),
-        ):
+        if self.ui.sort_by_name_cb.isChecked():
+            filenames = sorted(
+                fnmatch.filter(os.listdir(self.folder_path), "*data.csv")
+            )
+        else:
+            filenames = sorted(
+                fnmatch.filter(os.listdir(self.folder_path), "*data.csv"),
+                key=lambda s: os.path.getmtime(
+                    os.path.join(self.folder_path, s)
+                ),
+            )
+        for filename in filenames:
             self.ui.listWidget.addItem(filename)
             item_list.append(filename)
         if len(self.selected_item) > 0:

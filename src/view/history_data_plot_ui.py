@@ -119,9 +119,7 @@ class Ui_Form(object):
         self.frame_2.setFrameShape(QFrame.StyledPanel)
         self.frame_2.setFrameShadow(QFrame.Raised)
         self.horizontalLayout = QHBoxLayout(self.frame_2)
-        self.horizontalLayout.setSpacing(15)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.horizontalLayout.setContentsMargins(15, 0, 15, 0)
         self.open_folder_btn = QPushButton(self.frame_2)
         self.open_folder_btn.setObjectName(u"open_folder_btn")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -134,6 +132,13 @@ class Ui_Form(object):
         self.open_folder_btn.setBaseSize(QSize(100, 0))
 
         self.horizontalLayout.addWidget(self.open_folder_btn)
+
+        self.sort_by_name_cb = QCheckBox(self.frame_2)
+        self.sort_by_name_cb.setObjectName(u"sort_by_name_cb")
+        self.sort_by_name_cb.setMaximumSize(QSize(100, 16777215))
+        self.sort_by_name_cb.setChecked(False)
+
+        self.horizontalLayout.addWidget(self.sort_by_name_cb)
 
 
         self.verticalLayout_3.addWidget(self.frame_2)
@@ -334,6 +339,7 @@ class Ui_Form(object):
         self.open_folder_btn.setToolTip(QCoreApplication.translate("Form", u"Change data folder to show files", None))
 #endif // QT_CONFIG(tooltip)
         self.open_folder_btn.setText(QCoreApplication.translate("Form", u"Change Folder", None))
+        self.sort_by_name_cb.setText(QCoreApplication.translate("Form", u"sort by Name", None))
         self.pb_refresh.setText(QCoreApplication.translate("Form", u"Refresh", None))
         self.legend_cb.setText(QCoreApplication.translate("Form", u"Show Legend", None))
     # retranslateUi

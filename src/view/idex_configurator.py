@@ -224,22 +224,29 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.status1.show()
                 if len(self.uv_list) != 0:
                     self.status2.show()
-
                 for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
                     )
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
-                    pos_volume = round(
-                        (pump_step - pos) / pump_step * pump_volume, 1)
-                    self.pump_status.emit(
-                        i, f"Pump stopped at {pos}\nvolume: {pos_volume}uL")
+                    if pos:
+                        if pos > 0:
+                            pos_volume = round(
+                                (pump_step - pos) / pump_step * pump_volume, 1
+                            )
+                            self.pump_status.emit(
+                                i,
+                                f"At {pos}\nvolume: {pos_volume} uL",
+                            )
+                        else:
+                            self.pump_status.emit(i, "Home Pump")
+                    else:
+                        self.pump_status.emit(i, "ERROR")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
                     self.items[trigger].set_status("Connected")
-
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
@@ -392,9 +399,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 .split("/")[-3:]
             )
             dir = "\\".join(head_tail)
-            self.history_plot_window.ui.folder_name.setText(
-                f"{dir}\\"
-            )
+            self.history_plot_window.ui.folder_name.setText(f"{dir}\\")
             self.history_plot_window.show_folder()
 
         else:

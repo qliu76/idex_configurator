@@ -63,7 +63,7 @@ class SystemPara:
             )
             self.system_config_path = os.path.join(self.APP_DIR, "src//config")
             os.makedirs(self.system_config_path, exist_ok=True)
-        self.RESULTS_PATH = self.APP_DIR
+        self.RESULTS_PATH = self.system_config_path
         self.icon_file_path = os.path.join(self.system_config_path, "icon.ico")
 
     def read_json(self) -> None:
