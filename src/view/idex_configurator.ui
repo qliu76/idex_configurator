@@ -154,6 +154,9 @@ QListWidget:disabled{
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
+       <property name="toolTip">
+        <string/>
+       </property>
        <property name="styleSheet">
         <string notr="true"/>
        </property>
@@ -216,6 +219,12 @@ You can also run system and choose a configuration.</string>
              <height>50</height>
             </size>
            </property>
+           <property name="toolTip">
+            <string>Start an empty configuration file</string>
+           </property>
+           <property name="toolTipDuration">
+            <number>3000</number>
+           </property>
            <property name="text">
             <string>Configurate System From Scratch</string>
            </property>
@@ -228,6 +237,12 @@ You can also run system and choose a configuration.</string>
              <width>22</width>
              <height>50</height>
             </size>
+           </property>
+           <property name="toolTip">
+            <string>Open an existing configuration file</string>
+           </property>
+           <property name="toolTipDuration">
+            <number>3000</number>
            </property>
            <property name="text">
             <string>Configurate System From Existing File</string>
@@ -242,6 +257,12 @@ You can also run system and choose a configuration.</string>
              <height>50</height>
             </size>
            </property>
+           <property name="toolTip">
+            <string>Run a configured system</string>
+           </property>
+           <property name="toolTipDuration">
+            <number>3000</number>
+           </property>
            <property name="text">
             <string>Run System</string>
            </property>
@@ -250,6 +271,9 @@ You can also run system and choose a configuration.</string>
         </layout>
        </widget>
        <widget class="QWidget" name="Config_tab">
+        <property name="toolTip">
+         <string/>
+        </property>
         <attribute name="title">
          <string>Build System</string>
         </attribute>
@@ -1418,6 +1442,12 @@ background-color: rgb(170, 255, 255);</string>
                          <height>16777215</height>
                         </size>
                        </property>
+                       <property name="toolTip">
+                        <string>Find I2C addresses of parts</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>3000</number>
+                       </property>
                        <property name="text">
                         <string>Find I2C addresses</string>
                        </property>
@@ -1436,6 +1466,12 @@ background-color: rgb(170, 255, 255);</string>
                          <width>16777215</width>
                          <height>150</height>
                         </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>Run configured system</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>3000</number>
                        </property>
                        <property name="text">
                         <string>Run System</string>
@@ -1457,6 +1493,9 @@ background-color: rgb(170, 255, 255);</string>
         </layout>
        </widget>
        <widget class="QWidget" name="Connect_tab">
+        <property name="toolTip">
+         <string/>
+        </property>
         <attribute name="title">
          <string>Connect</string>
         </attribute>
@@ -2266,6 +2305,9 @@ QLineEdit{
         </layout>
        </widget>
        <widget class="QWidget" name="Method_dev_tab">
+        <property name="toolTip">
+         <string/>
+        </property>
         <attribute name="title">
          <string>Method Dev</string>
         </attribute>
@@ -2538,6 +2580,9 @@ QLineEdit{
                           <property name="toolTip">
                            <string>add pump operation</string>
                           </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
+                          </property>
                           <property name="text">
                            <string>Add</string>
                           </property>
@@ -2728,6 +2773,12 @@ QLineEdit{
                             <height>750</height>
                            </size>
                           </property>
+                          <property name="toolTip">
+                           <string>add home pump</string>
+                          </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
+                          </property>
                           <property name="text">
                            <string>Add</string>
                           </property>
@@ -2840,7 +2891,10 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="toolTip">
-                        <string>move sample valve</string>
+                        <string>add move valve</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Add</string>
@@ -3008,7 +3062,10 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="toolTip">
-                        <string>change pinch valve state to put vacuum or pressurized air on degasser</string>
+                        <string>add set vacuum pump</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Add</string>
@@ -3176,6 +3233,9 @@ QLineEdit{
                        <property name="toolTip">
                         <string>add wait time</string>
                        </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
+                       </property>
                        <property name="text">
                         <string>Add</string>
                        </property>
@@ -3341,7 +3401,10 @@ QLineEdit{
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>start/stop logging data</string>
+                           <string>add start/stop systen logging data</string>
+                          </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
                           </property>
                           <property name="text">
                            <string>Add</string>
@@ -3573,7 +3636,10 @@ QLineEdit{
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>start/stop logging data</string>
+                           <string>add turn on/off a uv</string>
+                          </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
                           </property>
                           <property name="text">
                            <string>Add</string>
@@ -3643,7 +3709,10 @@ QLineEdit{
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>start/stop logging data</string>
+                           <string>add start/stop UV logging data</string>
+                          </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
                           </property>
                           <property name="text">
                            <string>Add</string>
@@ -3736,7 +3805,10 @@ QLineEdit{
                            </size>
                           </property>
                           <property name="toolTip">
-                           <string>start/stop logging data</string>
+                           <string>add balance a UV</string>
+                          </property>
+                          <property name="toolTipDuration">
+                           <number>2000</number>
                           </property>
                           <property name="text">
                            <string>Add</string>
@@ -3841,7 +3913,10 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="toolTip">
-                        <string>start/stop logging data</string>
+                        <string>add a step to operate CFP</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Add</string>
@@ -3994,7 +4069,10 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="toolTip">
-                        <string>start/stop logging data</string>
+                        <string>add a step to send contact closure signal</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Add</string>
@@ -4281,6 +4359,9 @@ Method</string>
                     <property name="toolTip">
                      <string>Add highlighted method to method step</string>
                     </property>
+                    <property name="toolTipDuration">
+                     <number>2000</number>
+                    </property>
                     <property name="text">
                      <string>Add Highlighted method to &quot;Make a Method&quot;</string>
                     </property>
@@ -4393,6 +4474,12 @@ Method</string>
                          <height>50</height>
                         </size>
                        </property>
+                       <property name="toolTip">
+                        <string>Clear Method table</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
+                       </property>
                        <property name="text">
                         <string>Clear</string>
                        </property>
@@ -4412,6 +4499,12 @@ Method</string>
                          <height>50</height>
                         </size>
                        </property>
+                       <property name="toolTip">
+                        <string>save method as current name</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
+                       </property>
                        <property name="text">
                         <string>Save as 
 Current</string>
@@ -4425,6 +4518,12 @@ Current</string>
                          <width>22</width>
                          <height>50</height>
                         </size>
+                       </property>
+                       <property name="toolTip">
+                        <string>save as a new method</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Save as 
@@ -4442,6 +4541,9 @@ New</string>
                        </property>
                        <property name="toolTip">
                         <string>delete a step in the method</string>
+                       </property>
+                       <property name="toolTipDuration">
+                        <number>2000</number>
                        </property>
                        <property name="text">
                         <string>Delete
@@ -4551,6 +4653,9 @@ Step</string>
         </layout>
        </widget>
        <widget class="QWidget" name="run_seq_tab">
+        <property name="toolTip">
+         <string/>
+        </property>
         <attribute name="title">
          <string>Run Method</string>
         </attribute>
@@ -5236,6 +5341,9 @@ Step</string>
                     <property name="toolTip">
                      <string>run the highlighted method</string>
                     </property>
+                    <property name="toolTipDuration">
+                     <number>2000</number>
+                    </property>
                     <property name="text">
                      <string>Run Method</string>
                     </property>
@@ -5592,6 +5700,12 @@ Step</string>
                  <height>16777215</height>
                 </size>
                </property>
+               <property name="toolTip">
+                <string>Open/Close Live plot</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>3000</number>
+               </property>
                <property name="styleSheet">
                 <string notr="true">font: 14pt &quot;MS Shell Dlg 2&quot;;</string>
                </property>
@@ -5606,6 +5720,12 @@ Step</string>
                 <font>
                  <pointsize>14</pointsize>
                 </font>
+               </property>
+               <property name="toolTip">
+                <string>Open/Close History Data plot window</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>3000</number>
                </property>
                <property name="styleSheet">
                 <string notr="true">font: 14pt &quot;MS Shell Dlg 2&quot;;</string>
@@ -5731,6 +5851,12 @@ Step</string>
                  <height>16777215</height>
                 </size>
                </property>
+               <property name="toolTip">
+                <string>Auto-arrange icons</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>3000</number>
+               </property>
                <property name="text">
                 <string>Auto Rearrange</string>
                </property>
@@ -5749,6 +5875,12 @@ Step</string>
                  <width>200</width>
                  <height>16777215</height>
                 </size>
+               </property>
+               <property name="toolTip">
+                <string>Start/Stop system data logging</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>3000</number>
                </property>
                <property name="text">
                 <string>Log System Data</string>

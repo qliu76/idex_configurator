@@ -160,18 +160,21 @@ class Ui_MainWindow(object):
         self.set_up_system_btn = QPushButton(self.start_tab)
         self.set_up_system_btn.setObjectName(u"set_up_system_btn")
         self.set_up_system_btn.setMinimumSize(QSize(22, 50))
+        self.set_up_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.set_up_system_btn)
 
         self.change_system_btn = QPushButton(self.start_tab)
         self.change_system_btn.setObjectName(u"change_system_btn")
         self.change_system_btn.setMinimumSize(QSize(22, 50))
+        self.change_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.change_system_btn)
 
         self.load_system_btn = QPushButton(self.start_tab)
         self.load_system_btn.setObjectName(u"load_system_btn")
         self.load_system_btn.setMinimumSize(QSize(22, 50))
+        self.load_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.load_system_btn)
 
@@ -803,6 +806,7 @@ class Ui_MainWindow(object):
         self.find_i2c_btn.setObjectName(u"find_i2c_btn")
         self.find_i2c_btn.setMinimumSize(QSize(22, 50))
         self.find_i2c_btn.setMaximumSize(QSize(150, 16777215))
+        self.find_i2c_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_15.addWidget(self.find_i2c_btn)
 
@@ -810,6 +814,7 @@ class Ui_MainWindow(object):
         self.run_system_btn.setObjectName(u"run_system_btn")
         self.run_system_btn.setMinimumSize(QSize(22, 50))
         self.run_system_btn.setMaximumSize(QSize(16777215, 150))
+        self.run_system_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_15.addWidget(self.run_system_btn)
 
@@ -1304,6 +1309,7 @@ class Ui_MainWindow(object):
         self.add_pump_btn.setSizePolicy(sizePolicy9)
         self.add_pump_btn.setMinimumSize(QSize(22, 30))
         self.add_pump_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_pump_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_42.addWidget(self.add_pump_btn)
 
@@ -1395,6 +1401,7 @@ class Ui_MainWindow(object):
         self.add_home_pump_btn.setSizePolicy(sizePolicy9)
         self.add_home_pump_btn.setMinimumSize(QSize(22, 30))
         self.add_home_pump_btn.setMaximumSize(QSize(75, 750))
+        self.add_home_pump_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_2.addWidget(self.add_home_pump_btn)
 
@@ -1444,6 +1451,7 @@ class Ui_MainWindow(object):
         self.add_valve_btn.setSizePolicy(sizePolicy9)
         self.add_valve_btn.setMinimumSize(QSize(22, 30))
         self.add_valve_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_valve_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_47.addWidget(self.add_valve_btn)
 
@@ -1515,6 +1523,7 @@ class Ui_MainWindow(object):
         self.add_degasser_btn.setSizePolicy(sizePolicy9)
         self.add_degasser_btn.setMinimumSize(QSize(22, 30))
         self.add_degasser_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_degasser_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_44.addWidget(self.add_degasser_btn)
 
@@ -1585,6 +1594,7 @@ class Ui_MainWindow(object):
         self.add_wait_btn.setSizePolicy(sizePolicy9)
         self.add_wait_btn.setMinimumSize(QSize(22, 30))
         self.add_wait_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_wait_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_45.addWidget(self.add_wait_btn)
 
@@ -1650,6 +1660,7 @@ class Ui_MainWindow(object):
         self.add_logging_btn.setSizePolicy(sizePolicy9)
         self.add_logging_btn.setMinimumSize(QSize(22, 30))
         self.add_logging_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_logging_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_46.addWidget(self.add_logging_btn)
 
@@ -1748,6 +1759,7 @@ class Ui_MainWindow(object):
         self.add_uv_btn.setSizePolicy(sizePolicy9)
         self.add_uv_btn.setMinimumSize(QSize(22, 30))
         self.add_uv_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_uv_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_50.addWidget(self.add_uv_btn)
 
@@ -1780,6 +1792,7 @@ class Ui_MainWindow(object):
         self.add_uv_log_btn.setSizePolicy(sizePolicy9)
         self.add_uv_log_btn.setMinimumSize(QSize(22, 30))
         self.add_uv_log_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_uv_log_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_56.addWidget(self.add_uv_log_btn)
 
@@ -1825,6 +1838,7 @@ class Ui_MainWindow(object):
         self.add_balance_uv_btn.setSizePolicy(sizePolicy9)
         self.add_balance_uv_btn.setMinimumSize(QSize(22, 30))
         self.add_balance_uv_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_balance_uv_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_52.addWidget(self.add_balance_uv_btn)
 
@@ -1872,6 +1886,7 @@ class Ui_MainWindow(object):
         self.add_cfp_btn.setSizePolicy(sizePolicy9)
         self.add_cfp_btn.setMinimumSize(QSize(22, 30))
         self.add_cfp_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_cfp_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_55.addWidget(self.add_cfp_btn)
 
@@ -1939,6 +1954,7 @@ class Ui_MainWindow(object):
         self.add_trigger_btn.setSizePolicy(sizePolicy9)
         self.add_trigger_btn.setMinimumSize(QSize(22, 30))
         self.add_trigger_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_trigger_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_60.addWidget(self.add_trigger_btn)
 
@@ -2062,6 +2078,7 @@ class Ui_MainWindow(object):
         self.add_high_method_btn.setObjectName(u"add_high_method_btn")
         self.add_high_method_btn.setMinimumSize(QSize(22, 30))
         self.add_high_method_btn.setMaximumSize(QSize(350, 30))
+        self.add_high_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout.addWidget(self.add_high_method_btn)
 
@@ -2109,6 +2126,7 @@ class Ui_MainWindow(object):
         self.clear_method_btn = QPushButton(self.frame_77)
         self.clear_method_btn.setObjectName(u"clear_method_btn")
         self.clear_method_btn.setMinimumSize(QSize(22, 50))
+        self.clear_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.clear_method_btn)
 
@@ -2116,18 +2134,21 @@ class Ui_MainWindow(object):
         self.save_current_method_btn.setObjectName(u"save_current_method_btn")
         self.save_current_method_btn.setMinimumSize(QSize(22, 30))
         self.save_current_method_btn.setMaximumSize(QSize(10000, 50))
+        self.save_current_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.save_current_method_btn)
 
         self.save_method_btn = QPushButton(self.frame_77)
         self.save_method_btn.setObjectName(u"save_method_btn")
         self.save_method_btn.setMinimumSize(QSize(22, 50))
+        self.save_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.save_method_btn)
 
         self.del_step_btn = QPushButton(self.frame_77)
         self.del_step_btn.setObjectName(u"del_step_btn")
         self.del_step_btn.setMinimumSize(QSize(22, 50))
+        self.del_step_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.del_step_btn)
 
@@ -2468,6 +2489,7 @@ class Ui_MainWindow(object):
         self.run_method_btn.setObjectName(u"run_method_btn")
         self.run_method_btn.setMinimumSize(QSize(22, 35))
         self.run_method_btn.setMaximumSize(QSize(16777215, 35))
+        self.run_method_btn.setToolTipDuration(2000)
 
         self.verticalLayout_66.addWidget(self.run_method_btn)
 
@@ -2628,6 +2650,7 @@ class Ui_MainWindow(object):
         self.live_plot_chb = QCheckBox(self.frame_15)
         self.live_plot_chb.setObjectName(u"live_plot_chb")
         self.live_plot_chb.setMaximumSize(QSize(1500, 16777215))
+        self.live_plot_chb.setToolTipDuration(3000)
         self.live_plot_chb.setStyleSheet(u"font: 14pt \"MS Shell Dlg 2\";")
 
         self.horizontalLayout_58.addWidget(self.live_plot_chb)
@@ -2637,6 +2660,7 @@ class Ui_MainWindow(object):
         font3 = QFont()
         font3.setPointSize(14)
         self.history_plot_chb.setFont(font3)
+        self.history_plot_chb.setToolTipDuration(3000)
         self.history_plot_chb.setStyleSheet(u"font: 14pt \"MS Shell Dlg 2\";")
 
         self.horizontalLayout_58.addWidget(self.history_plot_chb)
@@ -2689,6 +2713,7 @@ class Ui_MainWindow(object):
         self.auto_arrange_btn.setObjectName(u"auto_arrange_btn")
         self.auto_arrange_btn.setMinimumSize(QSize(22, 50))
         self.auto_arrange_btn.setMaximumSize(QSize(200, 16777215))
+        self.auto_arrange_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_32.addWidget(self.auto_arrange_btn)
 
@@ -2696,6 +2721,7 @@ class Ui_MainWindow(object):
         self.log_system_data_btn.setObjectName(u"log_system_data_btn")
         self.log_system_data_btn.setMinimumSize(QSize(22, 50))
         self.log_system_data_btn.setMaximumSize(QSize(200, 16777215))
+        self.log_system_data_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_32.addWidget(self.log_system_data_btn)
 
@@ -2734,6 +2760,9 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
+#if QT_CONFIG(tooltip)
+        self.tabWidget.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.label.setText(QCoreApplication.translate("MainWindow", u"Thank you for choosing IDEX components!\n"
 "\n"
 "You can configurate a system from a blank template and save the configuration file.\n"
@@ -2741,10 +2770,22 @@ class Ui_MainWindow(object):
 "You can also choose an existing configuration file and modify the file or save as a new file.\n"
 "\n"
 "You can also run system and choose a configuration.", None))
+#if QT_CONFIG(tooltip)
+        self.set_up_system_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Start an empty configuration file", None))
+#endif // QT_CONFIG(tooltip)
         self.set_up_system_btn.setText(QCoreApplication.translate("MainWindow", u"Configurate System From Scratch", None))
+#if QT_CONFIG(tooltip)
+        self.change_system_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Open an existing configuration file", None))
+#endif // QT_CONFIG(tooltip)
         self.change_system_btn.setText(QCoreApplication.translate("MainWindow", u"Configurate System From Existing File", None))
+#if QT_CONFIG(tooltip)
+        self.load_system_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Run a configured system", None))
+#endif // QT_CONFIG(tooltip)
         self.load_system_btn.setText(QCoreApplication.translate("MainWindow", u"Run System", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.start_tab), QCoreApplication.translate("MainWindow", u"Start", None))
+#if QT_CONFIG(tooltip)
+        self.Config_tab.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.load_existing_system_btn.setText(QCoreApplication.translate("MainWindow", u"Load Configuration", None))
         self.save_config_btn.setText(QCoreApplication.translate("MainWindow", u"Save Configuration", None))
         self.save_as_btn.setText(QCoreApplication.translate("MainWindow", u"Save As...", None))
@@ -2775,9 +2816,18 @@ class Ui_MainWindow(object):
         self.modify_i2c_chb.setText(QCoreApplication.translate("MainWindow", u"is I2C", None))
         self.modify_item_btn.setText(QCoreApplication.translate("MainWindow", u"Modify Selected", None))
         self.delete_item_btn.setText(QCoreApplication.translate("MainWindow", u"Delete Selected", None))
+#if QT_CONFIG(tooltip)
+        self.find_i2c_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Find I2C addresses of parts", None))
+#endif // QT_CONFIG(tooltip)
         self.find_i2c_btn.setText(QCoreApplication.translate("MainWindow", u"Find I2C addresses", None))
+#if QT_CONFIG(tooltip)
+        self.run_system_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Run configured system", None))
+#endif // QT_CONFIG(tooltip)
         self.run_system_btn.setText(QCoreApplication.translate("MainWindow", u"Run System", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Config_tab), QCoreApplication.translate("MainWindow", u"Build System", None))
+#if QT_CONFIG(tooltip)
+        self.Connect_tab.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.label_28.setText(QCoreApplication.translate("MainWindow", u"Loaded Cconfiguration:", None))
         self.configure_lbl.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
         self.connect_lbl.setText(QCoreApplication.translate("MainWindow", u"Connect Hardware to port:", None))
@@ -2790,6 +2840,9 @@ class Ui_MainWindow(object):
         self.label_75.setText(QCoreApplication.translate("MainWindow", u"Project Name:", None))
         self.set_project_name_btn.setText(QCoreApplication.translate("MainWindow", u"Select Project Folder", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Connect_tab), QCoreApplication.translate("MainWindow", u"Connect", None))
+#if QT_CONFIG(tooltip)
+        self.Method_dev_tab.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.label_84.setText(QCoreApplication.translate("MainWindow", u"Method Builder:", None))
 #if QT_CONFIG(tooltip)
         self.add_pump_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add pump operation", None))
@@ -2798,16 +2851,19 @@ class Ui_MainWindow(object):
         self.label_76.setText(QCoreApplication.translate("MainWindow", u"at", None))
         self.label_77.setText(QCoreApplication.translate("MainWindow", u" uL/min for ", None))
         self.label_78.setText(QCoreApplication.translate("MainWindow", u" uL", None))
+#if QT_CONFIG(tooltip)
+        self.add_home_pump_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add home pump", None))
+#endif // QT_CONFIG(tooltip)
         self.add_home_pump_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_33.setText(QCoreApplication.translate("MainWindow", u"Home", None))
 #if QT_CONFIG(tooltip)
-        self.add_valve_btn.setToolTip(QCoreApplication.translate("MainWindow", u"move sample valve", None))
+        self.add_valve_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add move valve", None))
 #endif // QT_CONFIG(tooltip)
         self.add_valve_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_81.setText(QCoreApplication.translate("MainWindow", u"Move", None))
         self.label_21.setText(QCoreApplication.translate("MainWindow", u" to position", None))
 #if QT_CONFIG(tooltip)
-        self.add_degasser_btn.setToolTip(QCoreApplication.translate("MainWindow", u"change pinch valve state to put vacuum or pressurized air on degasser", None))
+        self.add_degasser_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add set vacuum pump", None))
 #endif // QT_CONFIG(tooltip)
         self.add_degasser_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_22.setText(QCoreApplication.translate("MainWindow", u"Set", None))
@@ -2820,35 +2876,35 @@ class Ui_MainWindow(object):
         self.label_79.setText(QCoreApplication.translate("MainWindow", u"Wait for", None))
         self.label_80.setText(QCoreApplication.translate("MainWindow", u"  minutes", None))
 #if QT_CONFIG(tooltip)
-        self.add_logging_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_logging_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add start/stop systen logging data", None))
 #endif // QT_CONFIG(tooltip)
         self.add_logging_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_30.setText(QCoreApplication.translate("MainWindow", u"System logging", None))
         self.label_42.setText(QCoreApplication.translate("MainWindow", u"at", None))
         self.label_41.setText(QCoreApplication.translate("MainWindow", u"sec/sample", None))
 #if QT_CONFIG(tooltip)
-        self.add_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add turn on/off a uv", None))
 #endif // QT_CONFIG(tooltip)
         self.add_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
 #if QT_CONFIG(tooltip)
-        self.add_uv_log_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_uv_log_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add start/stop UV logging data", None))
 #endif // QT_CONFIG(tooltip)
         self.add_uv_log_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_40.setText(QCoreApplication.translate("MainWindow", u"UV logging", None))
 #if QT_CONFIG(tooltip)
-        self.add_balance_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_balance_uv_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add balance a UV", None))
 #endif // QT_CONFIG(tooltip)
         self.add_balance_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_32.setText(QCoreApplication.translate("MainWindow", u"Balance", None))
 #if QT_CONFIG(tooltip)
-        self.add_cfp_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_cfp_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add a step to operate CFP", None))
 #endif // QT_CONFIG(tooltip)
         self.add_cfp_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_36.setText(QCoreApplication.translate("MainWindow", u"Run CFP", None))
         self.label_37.setText(QCoreApplication.translate("MainWindow", u"at", None))
         self.label_38.setText(QCoreApplication.translate("MainWindow", u"uL/min", None))
 #if QT_CONFIG(tooltip)
-        self.add_trigger_btn.setToolTip(QCoreApplication.translate("MainWindow", u"start/stop logging data", None))
+        self.add_trigger_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add a step to send contact closure signal", None))
 #endif // QT_CONFIG(tooltip)
         self.add_trigger_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_44.setText(QCoreApplication.translate("MainWindow", u"Trigger: Send", None))
@@ -2860,9 +2916,18 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.add_high_method_btn.setText(QCoreApplication.translate("MainWindow", u"Add Highlighted method to \"Make a Method\"", None))
         self.label_39.setText(QCoreApplication.translate("MainWindow", u"Make a Method:", None))
+#if QT_CONFIG(tooltip)
+        self.clear_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Clear Method table", None))
+#endif // QT_CONFIG(tooltip)
         self.clear_method_btn.setText(QCoreApplication.translate("MainWindow", u"Clear", None))
+#if QT_CONFIG(tooltip)
+        self.save_current_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"save method as current name", None))
+#endif // QT_CONFIG(tooltip)
         self.save_current_method_btn.setText(QCoreApplication.translate("MainWindow", u"Save as \n"
 "Current", None))
+#if QT_CONFIG(tooltip)
+        self.save_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"save as a new method", None))
+#endif // QT_CONFIG(tooltip)
         self.save_method_btn.setText(QCoreApplication.translate("MainWindow", u"Save as \n"
 "New", None))
 #if QT_CONFIG(tooltip)
@@ -2873,6 +2938,9 @@ class Ui_MainWindow(object):
         self.run_btn.setText(QCoreApplication.translate("MainWindow", u"Run Selected Lines", None))
         self.stop_btn.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Method_dev_tab), QCoreApplication.translate("MainWindow", u"Method Dev", None))
+#if QT_CONFIG(tooltip)
+        self.run_seq_tab.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.label_74.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
         self.s1_lbl.setText(QCoreApplication.translate("MainWindow", u"Build a Sequence", None))
         self.add_to_sequence_btn.setText(QCoreApplication.translate("MainWindow", u"Add Method", None))
@@ -2895,9 +2963,21 @@ class Ui_MainWindow(object):
         self.run_times.setText(QCoreApplication.translate("MainWindow", u"1", None))
         self.label_12.setText(QCoreApplication.translate("MainWindow", u"times", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.run_seq_tab), QCoreApplication.translate("MainWindow", u"Run Method", None))
+#if QT_CONFIG(tooltip)
+        self.live_plot_chb.setToolTip(QCoreApplication.translate("MainWindow", u"Open/Close Live plot", None))
+#endif // QT_CONFIG(tooltip)
         self.live_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Show Live Plot", None))
+#if QT_CONFIG(tooltip)
+        self.history_plot_chb.setToolTip(QCoreApplication.translate("MainWindow", u"Open/Close History Data plot window", None))
+#endif // QT_CONFIG(tooltip)
         self.history_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Plot History Data", None))
+#if QT_CONFIG(tooltip)
+        self.auto_arrange_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Auto-arrange icons", None))
+#endif // QT_CONFIG(tooltip)
         self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
+#if QT_CONFIG(tooltip)
+        self.log_system_data_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Start/Stop system data logging", None))
+#endif // QT_CONFIG(tooltip)
         self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log System Data", None))
     # retranslateUi
 

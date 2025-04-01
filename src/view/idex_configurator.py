@@ -218,10 +218,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.disconnect_btn.setDisabled(False)
                 if len(self.signal_list) > 0:
                     self.ui.live_plot_chb.setVisible(True)
-
-                # self.ui.label_25.setText(f"{self.project_name}\\")
-                # self.ui.project_name_le.setText(self.project_name)
-                # self.set_folder_name()
                 self.btn_status_ready()
                 self.ui.log_system_data_btn.setEnabled(True)
                 if len(self.signal_list) != 0:
