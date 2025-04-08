@@ -1247,7 +1247,7 @@ class Ui_MainWindow(object):
         sizePolicy2.setHeightForWidth(self.frame_81.sizePolicy().hasHeightForWidth())
         self.frame_81.setSizePolicy(sizePolicy2)
         self.frame_81.setMinimumSize(QSize(0, 40))
-        self.frame_81.setMaximumSize(QSize(16777215, 500))
+        self.frame_81.setMaximumSize(QSize(16777215, 550))
         self.frame_81.setFrameShape(QFrame.NoFrame)
         self.frame_81.setFrameShadow(QFrame.Plain)
         self.frame_81.setLineWidth(0)
@@ -1471,29 +1471,52 @@ class Ui_MainWindow(object):
         self.valve_list_combo.setObjectName(u"valve_list_combo")
         sizePolicy10.setHeightForWidth(self.valve_list_combo.sizePolicy().hasHeightForWidth())
         self.valve_list_combo.setSizePolicy(sizePolicy10)
-        self.valve_list_combo.setMaximumSize(QSize(75, 16777215))
+        self.valve_list_combo.setMaximumSize(QSize(150, 16777215))
 
         self.horizontalLayout_47.addWidget(self.valve_list_combo)
 
-        self.label_21 = QLabel(self.frame_89)
-        self.label_21.setObjectName(u"label_21")
-        sizePolicy3.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
-        self.label_21.setSizePolicy(sizePolicy3)
-        self.label_21.setMaximumSize(QSize(60, 16777215))
-        self.label_21.setLineWidth(0)
+        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.horizontalLayout_47.addWidget(self.label_21)
-
-        self.cb_valve_pos = QComboBox(self.frame_89)
-        self.cb_valve_pos.setObjectName(u"cb_valve_pos")
-        sizePolicy10.setHeightForWidth(self.cb_valve_pos.sizePolicy().hasHeightForWidth())
-        self.cb_valve_pos.setSizePolicy(sizePolicy10)
-        self.cb_valve_pos.setMaximumSize(QSize(50, 16777215))
-
-        self.horizontalLayout_47.addWidget(self.cb_valve_pos)
+        self.horizontalLayout_47.addItem(self.horizontalSpacer_11)
 
 
         self.verticalLayout_8.addWidget(self.frame_89)
+
+        self.frame_43 = QFrame(self.frame_81)
+        self.frame_43.setObjectName(u"frame_43")
+        self.frame_43.setFrameShape(QFrame.StyledPanel)
+        self.frame_43.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_63 = QHBoxLayout(self.frame_43)
+        self.horizontalLayout_63.setObjectName(u"horizontalLayout_63")
+        self.horizontalLayout_63.setContentsMargins(0, 0, 0, 0)
+        self.horizontalSpacer_10 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_63.addItem(self.horizontalSpacer_10)
+
+        self.label_21 = QLabel(self.frame_43)
+        self.label_21.setObjectName(u"label_21")
+        sizePolicy3.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
+        self.label_21.setSizePolicy(sizePolicy3)
+        self.label_21.setMaximumSize(QSize(80, 16777215))
+        self.label_21.setLineWidth(0)
+
+        self.horizontalLayout_63.addWidget(self.label_21)
+
+        self.cb_valve_pos = QComboBox(self.frame_43)
+        self.cb_valve_pos.setObjectName(u"cb_valve_pos")
+        sizePolicy10.setHeightForWidth(self.cb_valve_pos.sizePolicy().hasHeightForWidth())
+        self.cb_valve_pos.setSizePolicy(sizePolicy10)
+        self.cb_valve_pos.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_63.addWidget(self.cb_valve_pos)
+
+        self.valve_mode_cb = QComboBox(self.frame_43)
+        self.valve_mode_cb.setObjectName(u"valve_mode_cb")
+
+        self.horizontalLayout_63.addWidget(self.valve_mode_cb)
+
+
+        self.verticalLayout_8.addWidget(self.frame_43)
 
         self.line_8 = QFrame(self.frame_81)
         self.line_8.setObjectName(u"line_8")
@@ -2023,14 +2046,41 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_29.addWidget(self.avail_method_lw)
 
-        self.delete_method_btn = QPushButton(self.frame_94)
+        self.frame_44 = QFrame(self.frame_94)
+        self.frame_44.setObjectName(u"frame_44")
+        self.frame_44.setFrameShape(QFrame.StyledPanel)
+        self.frame_44.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_64 = QHBoxLayout(self.frame_44)
+        self.horizontalLayout_64.setObjectName(u"horizontalLayout_64")
+        self.delete_method_btn = QPushButton(self.frame_44)
         self.delete_method_btn.setObjectName(u"delete_method_btn")
         sizePolicy1.setHeightForWidth(self.delete_method_btn.sizePolicy().hasHeightForWidth())
         self.delete_method_btn.setSizePolicy(sizePolicy1)
         self.delete_method_btn.setMinimumSize(QSize(22, 40))
         self.delete_method_btn.setMaximumSize(QSize(150000, 40))
 
-        self.verticalLayout_29.addWidget(self.delete_method_btn)
+        self.horizontalLayout_64.addWidget(self.delete_method_btn)
+
+        self.achive_btn = QPushButton(self.frame_44)
+        self.achive_btn.setObjectName(u"achive_btn")
+        sizePolicy1.setHeightForWidth(self.achive_btn.sizePolicy().hasHeightForWidth())
+        self.achive_btn.setSizePolicy(sizePolicy1)
+        self.achive_btn.setMinimumSize(QSize(22, 40))
+        self.achive_btn.setMaximumSize(QSize(16777215, 40))
+
+        self.horizontalLayout_64.addWidget(self.achive_btn)
+
+        self.import_btn = QPushButton(self.frame_44)
+        self.import_btn.setObjectName(u"import_btn")
+        sizePolicy1.setHeightForWidth(self.import_btn.sizePolicy().hasHeightForWidth())
+        self.import_btn.setSizePolicy(sizePolicy1)
+        self.import_btn.setMinimumSize(QSize(22, 40))
+        self.import_btn.setMaximumSize(QSize(16777215, 40))
+
+        self.horizontalLayout_64.addWidget(self.import_btn)
+
+
+        self.verticalLayout_29.addWidget(self.frame_44)
 
 
         self.verticalLayout_16.addWidget(self.frame_94)
@@ -2254,6 +2304,7 @@ class Ui_MainWindow(object):
         self.avail_method_lw_4.setDragDropOverwriteMode(False)
         self.avail_method_lw_4.setDragDropMode(QAbstractItemView.NoDragDrop)
         self.avail_method_lw_4.setDefaultDropAction(Qt.IgnoreAction)
+        self.avail_method_lw_4.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.avail_method_lw_4.setMovement(QListView.Static)
         self.avail_method_lw_4.setSortingEnabled(True)
 
@@ -2911,6 +2962,9 @@ class Ui_MainWindow(object):
         self.label_85.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
         self.delete_method_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
 "Method", None))
+        self.achive_btn.setText(QCoreApplication.translate("MainWindow", u"Achive\n"
+"Selected", None))
+        self.import_btn.setText(QCoreApplication.translate("MainWindow", u"Import", None))
 #if QT_CONFIG(tooltip)
         self.add_high_method_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Add highlighted method to method step", None))
 #endif // QT_CONFIG(tooltip)

@@ -380,7 +380,7 @@ class Hardware(SystemHardware, SystemPara):
             log.error(e)
             return None
 
-    def move_valve(self, valve: object, position: int) -> None:
+    def move_valve(self, valve: object, position: int, mode: str) -> None:
         """
         move valve to position
 
@@ -388,6 +388,7 @@ class Hardware(SystemHardware, SystemPara):
             valve (object): valve object defined as value
                             of self.running_valves dictionary
             position (int): new valve position
+            mode (str): "default", "CW" or "CCW"
         """
         try:
             if valve:
@@ -398,7 +399,15 @@ class Hardware(SystemHardware, SystemPara):
                         self.save_json()
                         break
                 self.valve_pos[num] = position
-                self.queue_function(valve.valve_position, position)
+                if mode == "default":
+                    self.queue_function(valve.valve_position, position)
+                elif mode == "CW":
+                    self.queue_function(valve.valve_position_cw, position)
+                elif mode == "CCW":
+                    self.queue_function(valve.valve_position_ccw, position)
+                else:
+                    raise ValueError(f"Invalid mode: {mode}")
+                # self.queue_function(valve.valve_position, position)
                 self.valve_moved = True
         except Exception as e:
             log.error(e)

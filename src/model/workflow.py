@@ -117,13 +117,17 @@ class WorkFlow(Instrument):
                         sel_valve_name = " ".join(text[1:index])
                         valve = self.running_valves[sel_valve_name]
                         index = text.index("position")
-                        sel_valve_pos = " ".join(text[index + 1:])
+                        sel_valve_pos = text[index + 1]
                         port = int(sel_valve_pos)
+                        if len(text[index:]) > 2:
+                            mode = text[-1]
+                        else:
+                            mode = "default"
                         self.func[sample_num][method_number].append(
                             self.move_valve
                         )
                         self.vari[sample_num][method_number].append(
-                            [valve, port]
+                            [valve, port, mode]
                         )
                     elif "System" in text:
                         on_off = text[text.index("logging") + 1]

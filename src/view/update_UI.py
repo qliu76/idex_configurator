@@ -2,6 +2,7 @@ import logging
 import os
 import time
 import math
+import json
 
 import PySide6.QtCore as qtc
 import serial.tools.list_ports as ps
@@ -25,6 +26,7 @@ from .i2c_search import search_i2c
 from .live_plot import plot_data_live
 from shared import idex_item, VLine
 from .history_data_plot import plot_history_data
+from .import_list import import_method_w
 
 log = logging.getLogger(__name__)
 
@@ -50,6 +52,7 @@ invalid_char = [
     "+",
     " ",
 ]
+valve_mode: list = ["default", "CW", "CCW"]
 
 
 class Update_UI(QMainWindow, SystemPara):
@@ -110,6 +113,8 @@ class Update_UI(QMainWindow, SystemPara):
         )
         self.ui.save_config_btn.clicked.connect(self.save_configuration)
         self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
+        self.ui.achive_btn.clicked.connect(self.achive_method)
+        self.ui.import_btn.clicked.connect(self.import_method)
         self.ui.items_list.currentTextChanged.connect(self.show_modify_item)
         self.ui.add_component.clicked.connect(self.add_item)
         self.ui.auto_arrange_btn.clicked.connect(self.auto_arrange_icons)
@@ -117,8 +122,10 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.tabWidget.currentChanged.connect(self.show_icon_side)
         self.frame_change()
 
+        self.import_method_window = import_method_w(self.system_config_path)
         self.ui.modify_item_btn.clicked.connect(self.modify_item)
         self.ui.delete_item_btn.clicked.connect(self.delete_item)
+        self.import_method_window.update_sig.connect(self.update_after_import)
 
         self.ui.add_wait_btn.clicked.connect(self.add_wait_to_list)
         self.ui.add_pump_btn.clicked.connect(self.add_pump_run_to_list)
@@ -158,6 +165,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.pump_combo.addItems(list(pump_action.keys()))
         self.ui.system_logging_cb.addItems(list(loggings.keys()))
         self.ui.uv_log_cb.addItems(list(loggings.keys()))
+        self.ui.valve_mode_cb.addItems(valve_mode)
+        self.ui.valve_mode_cb.setCurrentIndex(0)
 
         self.btn_status_ready()
         self.live_plot_window = plot_data_live([], [])
@@ -173,8 +182,9 @@ class Update_UI(QMainWindow, SystemPara):
         )
         self.ui.save_seq_btn.clicked.connect(lambda: self.save_sequence(False))
         self.ui.avail_seq_lw.itemSelectionChanged.connect(
-            self.show_sequence_list)
-        self.ui.clear_seq_btn.clicked.connect(self.ui.sequence_step_lw.clear)
+            self.show_sequence_list
+        )
+        self.ui.clear_seq_btn.clicked.connect(self.clear_sequence)
         self.ui.clear_method_btn.clicked.connect(self.clear_method_lw)
         self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
@@ -232,8 +242,13 @@ class Update_UI(QMainWindow, SystemPara):
         clear the method develop list widget and deselect from
         available methods list
         """
-        self.ui.method_step_Lw.clear()
-        self.ui.avail_method_lw.selectionModel().clear()
+        try:
+            # self.ui.avail_method_lw.clearSelection()
+            self.ui.avail_method_lw.selectionModel().clear()
+            self.ui.avail_method_lw.selectionModel().clear()
+            self.ui.method_step_Lw.clear()
+        except Exception as e:
+            log.error(e)
 
     def btn_status_connected(self) -> None:
         """
@@ -476,7 +491,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.RESULTS_PATH, self.project_name
             )
             self.ui.project_name_le.setText(self.project_name)
-        dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+        dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
         dir = "\\".join(dir)
         self.ui.label_25.setText(f"{dir}\\")
         self.read_method_json()
@@ -490,13 +505,13 @@ class Update_UI(QMainWindow, SystemPara):
         try:
             if self.Conn_Flag:
                 self.disconncet_sig.emit(True)
-            self.ui.tabWidget.setCurrentIndex(1)
             existing_folder = QFileDialog.getExistingDirectory(
                 self.ui.load_system_btn,
                 "Open folder",
                 self.system_config_path,
             )
             if existing_folder:
+                self.ui.tabWidget.setCurrentIndex(1)
                 self.config_file_path = os.path.join(
                     existing_folder, "config.json"
                 )
@@ -564,10 +579,10 @@ class Update_UI(QMainWindow, SystemPara):
                 self.system_config_path,
             )
             if new_folder:
-                self.config_file_path = os.path.join(
-                    new_folder, "config.json")
+                self.config_file_path = os.path.join(new_folder, "config.json")
                 self.method_file_path = os.path.join(
-                    new_folder, "methods.json")
+                    new_folder, "methods.json"
+                )
                 self.RESULTS_PATH = os.path.join(new_folder, "Results")
                 self.read_json()
                 if self.project_name != "":
@@ -575,7 +590,7 @@ class Update_UI(QMainWindow, SystemPara):
                         self.RESULTS_PATH, self.project_name
                     )
                     self.ui.project_name_le.setText(self.project_name)
-                dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+                dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
                 dir = "\\".join(dir)
                 self.ui.label_25.setText(f"{dir}\\")
                 self.start_connect_system()
@@ -677,16 +692,30 @@ class Update_UI(QMainWindow, SystemPara):
         """
         save current configuration as another file, and open the file
         """
-        new_json_file = QFileDialog.getSaveFileName(
+        json_list = []
+        for folder_name in os.listdir(self.system_config_path):
+            if os.path.isdir(
+                os.path.join(self.system_config_path, folder_name)
+            ):
+                json_list.append(folder_name)
+        new_folder = QFileDialog.getExistingDirectory(
             self.ui.set_up_system_btn,
-            "Save Configuration as",
+            "Save as a new folder",
             self.system_config_path,
-            "JSON (*.json)",
-        )[0]
-        if new_json_file:
-            self.config_file_path = new_json_file
-            self.save_configuration()
-            self.open_file(new_json_file)
+        )
+        if new_folder:
+            if new_folder not in json_list:
+                self.config_file_path = os.path.join(new_folder, "config.json")
+                self.method_file_path = os.path.join(
+                    new_folder, "methods.json"
+                )
+                self.RESULTS_PATH = os.path.join(new_folder, "Results")
+                os.makedirs(self.RESULTS_PATH, exist_ok=True)
+                self.save_configuration()
+                self.list_methods = {}
+                self.list_sequences = {}
+                self.save_method_json()
+                self.open_file(self.config_file_path)
 
     def get_items_position(self) -> None:
         """
@@ -1311,7 +1340,8 @@ class Update_UI(QMainWindow, SystemPara):
         )
         item.setText(
             f"Move {self.ui.valve_list_combo.currentText()} "
-            + f"to position {self.ui.cb_valve_pos.currentText()}"
+            + f"to position {self.ui.cb_valve_pos.currentText()} "
+            + f"{self.ui.valve_mode_cb.currentText()}"
         )
         self.ui.method_step_Lw.addItem(item)
 
@@ -1594,12 +1624,12 @@ class Update_UI(QMainWindow, SystemPara):
                 )[0]
                 self.ui.avail_method_lw.setCurrentItem(highlighted_method)
                 self.method_step()
-            else:
-                QMessageBox.information(
-                    self,
-                    "Method name",
-                    "Need a name for the method!",
-                )
+            # else:
+            #     QMessageBox.information(
+            #         self,
+            #         "Method name",
+            #         "Need a name for the method!",
+            #     )
 
     def update_method(self) -> None:
         """
@@ -1647,8 +1677,11 @@ class Update_UI(QMainWindow, SystemPara):
                 )[0]
                 self.ui.avail_method_lw.setCurrentItem(highlighted_method)
             else:
-                self.ui.avail_method_lw.setCurrentIndex(-1)
-            highlighted_method = self.ui.avail_method_lw.currentItem().text()
+                self.ui.avail_method_lw.setCurrentRow(0)
+            if self.ui.avail_method_lw.count() > 0:
+                highlighted_method = (
+                    self.ui.avail_method_lw.currentItem().text()
+                )
 
             self.ui.save_current_method_btn.setDisabled(False)
             self.ui.del_step_btn.setDisabled(False)
@@ -1718,7 +1751,7 @@ class Update_UI(QMainWindow, SystemPara):
             step = self.ui.sequence_step_lw.item(i).text()
             method_list.append(step)
         if new:
-            self.chosen_sequence == ""
+            self.chosen_sequence = ""
         if self.chosen_sequence != "":
             name_default = self.chosen_sequence
         else:
@@ -1757,10 +1790,10 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.avail_seq_lw.setCurrentItem(highlighted_method)
         else:
             QMessageBox.information(
-                    self,
-                    "Sequence name",
-                    "Need a name for the sequence!",
-                )
+                self,
+                "Sequence name",
+                "Need a name for the sequence!",
+            )
 
     def step_check(self, step_line: str, num: int) -> bool:
         """
@@ -1778,9 +1811,7 @@ class Update_UI(QMainWindow, SystemPara):
             "Dispense"
         ):
             if "at" not in words or "uL/min" not in words or "uL" not in words:
-                self.show_msg(
-                    "Error", f"Check step {num}, missing words"
-                )
+                self.show_msg("Error", f"Check step {num}, missing words")
                 return False
             index = words.index("at")
             pump = " ".join(words[1:index])
@@ -1806,9 +1837,7 @@ class Update_UI(QMainWindow, SystemPara):
             return True
         elif step_line.startswith("Wait"):
             if "for" not in words:
-                self.show_msg(
-                    "Error", f"Check step {num}, missing words"
-                )
+                self.show_msg("Error", f"Check step {num}, missing words")
                 return False
             if not words[words.index("for") + 1].replace(".", "").isdigit():
                 self.show_msg(
@@ -1830,21 +1859,26 @@ class Update_UI(QMainWindow, SystemPara):
             return True
         elif step_line.startswith("Move"):
             if "to" not in words or "position" not in words:
-                self.show_msg(
-                    "Error", f"Check step {num}, missing words"
-                )
+                self.show_msg("Error", f"Check step {num}, missing words")
                 return False
             index = words.index("to")
             sel_valve_name = " ".join(words[1:index])
             pos_num = self.valves[sel_valve_name]["Total_pos"] + 1
             port_list = [f"{i}" for i in range(1, pos_num)]
             index = words.index("position")
-            port = " ".join(words[index + 1:])
+            port = words[index + 1]
             if port not in port_list:
                 self.show_msg(
                     "Port Not in list", f"Check step {num}, port not in list"
                 )
                 return False
+            if len(words[index:]) > 2:
+                if words[-1] not in valve_mode:
+                    self.show_msg(
+                        "valve direction missing",
+                        f"Check step {num}, missing words",
+                    )
+                    return False
             return True
         elif step_line.startswith("System logging"):
             on_off = words[words.index("logging") + 1]
@@ -1878,9 +1912,7 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
         elif step_line.startswith("Set"):
             if "at" not in words:
-                self.show_msg(
-                    "Error", f"Check step {num}, missing words"
-                )
+                self.show_msg("Error", f"Check step {num}, missing words")
                 return False
             index = words.index("at")
             vac_pump_sel_name = " ".join(words[1:index])
@@ -1915,9 +1947,7 @@ class Update_UI(QMainWindow, SystemPara):
             return True
         elif step_line.startswith("Run"):
             if "CFP" not in words or "at" not in words:
-                self.show_msg(
-                    "Error", f"Check step {num}, missing words"
-                )
+                self.show_msg("Error", f"Check step {num}, missing words")
                 return False
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
@@ -2237,8 +2267,9 @@ class Update_UI(QMainWindow, SystemPara):
         """
         add a method to full run list
         """
-        highlighted_method = self.ui.avail_method_lw_4.currentItem().text()
-        self.ui.sequence_step_lw.addItem(highlighted_method)
+        for item in self.ui.avail_method_lw_4.selectedItems():
+            highlighted_method = item.text()
+            self.ui.sequence_step_lw.addItem(highlighted_method)
         # self.ui.run_list_lw.addItem(highlighted_method)
 
     def delete_from_full_run(self, num) -> None:
@@ -2260,17 +2291,17 @@ class Update_UI(QMainWindow, SystemPara):
             self.project_name = f"{head_tail[-1]}"
             self.ui.project_name_le.setText(self.project_name)
             self.RESULTS_PATH = select_folder
-            dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-3:]
+            dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
             dir = "\\".join(dir)
             self.ui.label_25.setText(f"{dir}\\")
 
-    #     self.set_folder_name()
+            #     self.set_folder_name()
 
-    # def set_folder_name(self) -> None:
-    #     """
-    #     set the project folder to a project name
-    #     """
-        # if self.ui.project_name_le.text():
+            # def set_folder_name(self) -> None:
+            #     """
+            #     set the project folder to a project name
+            #     """
+            # if self.ui.project_name_le.text():
             # foldername = self.ui.project_name_le.text()
             # self.RESULTS_PATH = os.path.join(self.RESULTS_PATH, foldername)
             os.makedirs(self.RESULTS_PATH, exist_ok=True)
@@ -2329,6 +2360,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.line_8.setVisible(False)
         if len(self.valve_list) == 0:
             self.ui.frame_89.setVisible(False)
+            self.ui.frame_43.setVisible(False)
             self.ui.line_2.setVisible(False)
         if len(self.uv_list) == 0:
             self.ui.frame_34.setVisible(False)
@@ -2372,3 +2404,87 @@ class Update_UI(QMainWindow, SystemPara):
                     "Name Error", f"NO {invalid_char} ALLOWED!  USE _ instead"
                 )
                 eval(line_edit).setText(name[:-1])
+
+    def clear_sequence(self) -> None:
+        """
+        clear sequence build listwidget
+        """
+        # self.ui.avail_seq_lw.clearSelection()
+        self.ui.avail_seq_lw.selectionModel().clear()
+        self.ui.avail_seq_lw.selectionModel().clear()
+        self.ui.sequence_step_lw.clear()
+
+    def achive_method(self) -> None:
+        """
+        move the method to achive method file
+        """
+        highlighted_method = self.ui.avail_method_lw.currentItem()
+        highlighted_num = self.ui.avail_method_lw.currentRow()
+        if highlighted_method:
+            chosen_method = highlighted_method.text()
+            if chosen_method in self.list_methods.keys():
+                delete_item = True
+                for key, seq in self.list_sequences.items():
+                    for line in seq:
+                        if chosen_method == line:
+                            del_method = QMessageBox.question(
+                                self,
+                                f"Method in Sequences {key}",
+                                "Are you sure that you want to achive it?",
+                                QMessageBox.Yes | QMessageBox.No,
+                            )
+                            if del_method == QMessageBox.No:
+                                delete_item = False
+                            break
+                    if not delete_item:
+                        break
+                if delete_item:
+                    achive_file = self.method_file_path.replace(
+                        "methods", "methods_achive"
+                    )
+                    if not os.path.isfile(achive_file):
+                        data = {}
+                        data["method"] = {}
+                        with open(achive_file, "w", encoding="utf-8") as f:
+                            json.dump(data, f, indent=2)
+                    with open(achive_file, "r", encoding="utf-8") as f:
+                        method_conf = json.load(f)["method"]
+                    method = self.list_methods[chosen_method]
+                    method_conf.update({chosen_method: method})
+                    with open(achive_file, "w", encoding="utf-8") as f:
+                        data = {}
+                        data["method"] = method_conf
+                        json.dump(data, f, indent=2)
+                    self.list_methods.pop(chosen_method)
+                    for seq in self.list_sequences:
+                        if chosen_method in self.list_sequences[seq]:
+                            self.list_sequences[seq] = [
+                                line
+                                for line in self.list_sequences[seq]
+                                if line != chosen_method
+                            ]
+                    self.save_method_json()
+                    self.update_method()
+                    if self.ui.avail_method_lw.count() > highlighted_num:
+                        self.ui.avail_method_lw.setCurrentRow(highlighted_num)
+                    elif self.ui.avail_method_lw.count() > 0:
+                        self.ui.avail_method_lw.setCurrentRow(0)
+            else:
+                self.update_method()
+            self.method_step()
+
+    def import_method(self) -> None:
+        """
+        import method from a method file
+        """
+        self.import_method_window.file_loc = self.method_file_path
+        self.import_method_window.show()
+
+    def update_after_import(self, im_method: dict) -> None:
+        if im_method:
+            for name, steps in im_method.items():
+                if name not in self.list_methods.keys():
+                    self.list_methods.update({name: steps})
+            self.save_method_json()
+            self.update_method()
+        self.import_method_window.close()
