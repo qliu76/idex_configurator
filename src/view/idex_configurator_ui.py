@@ -1484,6 +1484,8 @@ class Ui_MainWindow(object):
 
         self.frame_43 = QFrame(self.frame_81)
         self.frame_43.setObjectName(u"frame_43")
+        sizePolicy2.setHeightForWidth(self.frame_43.sizePolicy().hasHeightForWidth())
+        self.frame_43.setSizePolicy(sizePolicy2)
         self.frame_43.setFrameShape(QFrame.StyledPanel)
         self.frame_43.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_63 = QHBoxLayout(self.frame_43)
@@ -2048,10 +2050,13 @@ class Ui_MainWindow(object):
 
         self.frame_44 = QFrame(self.frame_94)
         self.frame_44.setObjectName(u"frame_44")
+        self.frame_44.setMinimumSize(QSize(0, 50))
+        self.frame_44.setMaximumSize(QSize(16777215, 50))
         self.frame_44.setFrameShape(QFrame.StyledPanel)
         self.frame_44.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_64 = QHBoxLayout(self.frame_44)
         self.horizontalLayout_64.setObjectName(u"horizontalLayout_64")
+        self.horizontalLayout_64.setContentsMargins(-1, 0, -1, 0)
         self.delete_method_btn = QPushButton(self.frame_44)
         self.delete_method_btn.setObjectName(u"delete_method_btn")
         sizePolicy1.setHeightForWidth(self.delete_method_btn.sizePolicy().hasHeightForWidth())

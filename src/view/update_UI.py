@@ -255,6 +255,7 @@ class Update_UI(QMainWindow, SystemPara):
         buttons state when the system is connected
         """
         self.ui.frame_10.setEnabled(False)
+        self.ui.frame_26.setEnabled(True)
         self.ui.run_btn.setEnabled(False)
         self.ui.stop_btn.setEnabled(False)
 
@@ -263,6 +264,7 @@ class Update_UI(QMainWindow, SystemPara):
         Button status setting to enabled
         """
         self.ui.frame_10.setEnabled(True)
+        self.ui.frame_26.setEnabled(False)
         self.ui.frame_75.setEnabled(True)
         self.ui.frame_30.setEnabled(True)
         self.ui.frame_17.setEnabled(True)
