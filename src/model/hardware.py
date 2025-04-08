@@ -56,7 +56,6 @@ class Hardware(SystemHardware, SystemPara):
         self.stop_run: bool = False  # flag for stopping run
         self.y1_choice: list = [0, []]
         self.y2_choice: list = [0, []]
-        # self.pump_run: bool = False
 
     def get_data(self) -> list:
         """

@@ -89,7 +89,10 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.close_plot.emit(True)
         event.accept()
 
-    def open_folder(self):
+    def open_folder(self) -> None:
+        """
+        open a folder
+        """
         select_folder = QFileDialog.getExistingDirectory(
             self.ui.open_folder_btn, "Select folder", self.folder_path
         )

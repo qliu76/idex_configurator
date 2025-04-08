@@ -1433,7 +1433,17 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_8.addWidget(self.line_2)
 
-        self.frame_89 = QFrame(self.frame_81)
+        self.frame_45 = QFrame(self.frame_81)
+        self.frame_45.setObjectName(u"frame_45")
+        sizePolicy8.setHeightForWidth(self.frame_45.sizePolicy().hasHeightForWidth())
+        self.frame_45.setSizePolicy(sizePolicy8)
+        self.frame_45.setMaximumSize(QSize(16777215, 60))
+        self.frame_45.setFrameShape(QFrame.StyledPanel)
+        self.frame_45.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_17 = QVBoxLayout(self.frame_45)
+        self.verticalLayout_17.setObjectName(u"verticalLayout_17")
+        self.verticalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.frame_89 = QFrame(self.frame_45)
         self.frame_89.setObjectName(u"frame_89")
         sizePolicy8.setHeightForWidth(self.frame_89.sizePolicy().hasHeightForWidth())
         self.frame_89.setSizePolicy(sizePolicy8)
@@ -1480,12 +1490,13 @@ class Ui_MainWindow(object):
         self.horizontalLayout_47.addItem(self.horizontalSpacer_11)
 
 
-        self.verticalLayout_8.addWidget(self.frame_89)
+        self.verticalLayout_17.addWidget(self.frame_89)
 
-        self.frame_43 = QFrame(self.frame_81)
+        self.frame_43 = QFrame(self.frame_45)
         self.frame_43.setObjectName(u"frame_43")
         sizePolicy2.setHeightForWidth(self.frame_43.sizePolicy().hasHeightForWidth())
         self.frame_43.setSizePolicy(sizePolicy2)
+        self.frame_43.setMaximumSize(QSize(16777215, 25))
         self.frame_43.setFrameShape(QFrame.StyledPanel)
         self.frame_43.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_63 = QHBoxLayout(self.frame_43)
@@ -1518,7 +1529,10 @@ class Ui_MainWindow(object):
         self.horizontalLayout_63.addWidget(self.valve_mode_cb)
 
 
-        self.verticalLayout_8.addWidget(self.frame_43)
+        self.verticalLayout_17.addWidget(self.frame_43)
+
+
+        self.verticalLayout_8.addWidget(self.frame_45)
 
         self.line_8 = QFrame(self.frame_81)
         self.line_8.setObjectName(u"line_8")
@@ -1756,8 +1770,8 @@ class Ui_MainWindow(object):
 
         self.frame_34 = QFrame(self.frame_81)
         self.frame_34.setObjectName(u"frame_34")
-        sizePolicy1.setHeightForWidth(self.frame_34.sizePolicy().hasHeightForWidth())
-        self.frame_34.setSizePolicy(sizePolicy1)
+        sizePolicy8.setHeightForWidth(self.frame_34.sizePolicy().hasHeightForWidth())
+        self.frame_34.setSizePolicy(sizePolicy8)
         self.frame_34.setMaximumSize(QSize(16777215, 130))
         self.frame_34.setFrameShape(QFrame.NoFrame)
         self.frame_34.setFrameShadow(QFrame.Plain)
@@ -1968,6 +1982,9 @@ class Ui_MainWindow(object):
 
         self.frame_42 = QFrame(self.frame_81)
         self.frame_42.setObjectName(u"frame_42")
+        sizePolicy2.setHeightForWidth(self.frame_42.sizePolicy().hasHeightForWidth())
+        self.frame_42.setSizePolicy(sizePolicy2)
+        self.frame_42.setMaximumSize(QSize(16777215, 35))
         self.frame_42.setFrameShape(QFrame.StyledPanel)
         self.frame_42.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_60 = QHBoxLayout(self.frame_42)
@@ -1975,8 +1992,8 @@ class Ui_MainWindow(object):
         self.horizontalLayout_60.setContentsMargins(0, 0, 0, 0)
         self.add_trigger_btn = QPushButton(self.frame_42)
         self.add_trigger_btn.setObjectName(u"add_trigger_btn")
-        sizePolicy9.setHeightForWidth(self.add_trigger_btn.sizePolicy().hasHeightForWidth())
-        self.add_trigger_btn.setSizePolicy(sizePolicy9)
+        sizePolicy8.setHeightForWidth(self.add_trigger_btn.sizePolicy().hasHeightForWidth())
+        self.add_trigger_btn.setSizePolicy(sizePolicy8)
         self.add_trigger_btn.setMinimumSize(QSize(22, 30))
         self.add_trigger_btn.setMaximumSize(QSize(75, 16777215))
         self.add_trigger_btn.setToolTipDuration(2000)
@@ -1985,11 +2002,15 @@ class Ui_MainWindow(object):
 
         self.label_44 = QLabel(self.frame_42)
         self.label_44.setObjectName(u"label_44")
+        sizePolicy2.setHeightForWidth(self.label_44.sizePolicy().hasHeightForWidth())
+        self.label_44.setSizePolicy(sizePolicy2)
 
         self.horizontalLayout_60.addWidget(self.label_44)
 
         self.trigger_cb = QComboBox(self.frame_42)
         self.trigger_cb.setObjectName(u"trigger_cb")
+        sizePolicy2.setHeightForWidth(self.trigger_cb.sizePolicy().hasHeightForWidth())
+        self.trigger_cb.setSizePolicy(sizePolicy2)
 
         self.horizontalLayout_60.addWidget(self.trigger_cb)
 
@@ -2012,8 +2033,8 @@ class Ui_MainWindow(object):
 
         self.frame_94 = QFrame(self.frame_80)
         self.frame_94.setObjectName(u"frame_94")
-        sizePolicy7.setHeightForWidth(self.frame_94.sizePolicy().hasHeightForWidth())
-        self.frame_94.setSizePolicy(sizePolicy7)
+        sizePolicy6.setHeightForWidth(self.frame_94.sizePolicy().hasHeightForWidth())
+        self.frame_94.setSizePolicy(sizePolicy6)
         self.frame_94.setFrameShape(QFrame.NoFrame)
         self.frame_94.setFrameShadow(QFrame.Raised)
         self.frame_94.setLineWidth(0)
@@ -2022,8 +2043,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_29.setContentsMargins(0, 0, 0, 0)
         self.label_85 = QLabel(self.frame_94)
         self.label_85.setObjectName(u"label_85")
-        sizePolicy1.setHeightForWidth(self.label_85.sizePolicy().hasHeightForWidth())
-        self.label_85.setSizePolicy(sizePolicy1)
+        sizePolicy8.setHeightForWidth(self.label_85.sizePolicy().hasHeightForWidth())
+        self.label_85.setSizePolicy(sizePolicy8)
         self.label_85.setMaximumSize(QSize(16777215, 20))
         self.label_85.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
 
@@ -2050,6 +2071,8 @@ class Ui_MainWindow(object):
 
         self.frame_44 = QFrame(self.frame_94)
         self.frame_44.setObjectName(u"frame_44")
+        sizePolicy2.setHeightForWidth(self.frame_44.sizePolicy().hasHeightForWidth())
+        self.frame_44.setSizePolicy(sizePolicy2)
         self.frame_44.setMinimumSize(QSize(0, 50))
         self.frame_44.setMaximumSize(QSize(16777215, 50))
         self.frame_44.setFrameShape(QFrame.StyledPanel)
@@ -2066,14 +2089,14 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_64.addWidget(self.delete_method_btn)
 
-        self.achive_btn = QPushButton(self.frame_44)
-        self.achive_btn.setObjectName(u"achive_btn")
-        sizePolicy1.setHeightForWidth(self.achive_btn.sizePolicy().hasHeightForWidth())
-        self.achive_btn.setSizePolicy(sizePolicy1)
-        self.achive_btn.setMinimumSize(QSize(22, 40))
-        self.achive_btn.setMaximumSize(QSize(16777215, 40))
+        self.archive_btn = QPushButton(self.frame_44)
+        self.archive_btn.setObjectName(u"archive_btn")
+        sizePolicy1.setHeightForWidth(self.archive_btn.sizePolicy().hasHeightForWidth())
+        self.archive_btn.setSizePolicy(sizePolicy1)
+        self.archive_btn.setMinimumSize(QSize(22, 40))
+        self.archive_btn.setMaximumSize(QSize(16777215, 40))
 
-        self.horizontalLayout_64.addWidget(self.achive_btn)
+        self.horizontalLayout_64.addWidget(self.archive_btn)
 
         self.import_btn = QPushButton(self.frame_44)
         self.import_btn.setObjectName(u"import_btn")
@@ -2967,7 +2990,7 @@ class Ui_MainWindow(object):
         self.label_85.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
         self.delete_method_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
 "Method", None))
-        self.achive_btn.setText(QCoreApplication.translate("MainWindow", u"Achive\n"
+        self.archive_btn.setText(QCoreApplication.translate("MainWindow", u"Archive\n"
 "Selected", None))
         self.import_btn.setText(QCoreApplication.translate("MainWindow", u"Import", None))
 #if QT_CONFIG(tooltip)

@@ -113,7 +113,7 @@ class Update_UI(QMainWindow, SystemPara):
         )
         self.ui.save_config_btn.clicked.connect(self.save_configuration)
         self.ui.save_as_btn.clicked.connect(self.save_as_configuration)
-        self.ui.achive_btn.clicked.connect(self.achive_method)
+        self.ui.archive_btn.clicked.connect(self.archive_method)
         self.ui.import_btn.clicked.connect(self.import_method)
         self.ui.items_list.currentTextChanged.connect(self.show_modify_item)
         self.ui.add_component.clicked.connect(self.add_item)
@@ -215,12 +215,16 @@ class Update_UI(QMainWindow, SystemPara):
             font:  75 10pt "Arial"; \
             color:  green;'
         )
-        self.ui.statusBar.addPermanentWidget(VLine())
+        self.vline1 = VLine()
+        self.ui.statusBar.addPermanentWidget(self.vline1)
         self.ui.statusBar.addPermanentWidget(self.status1)
-        self.ui.statusBar.addPermanentWidget(VLine())
+        self.vline2 = VLine()
+        self.ui.statusBar.addPermanentWidget(self.vline2)
         self.ui.statusBar.addPermanentWidget(self.status2)
         self.status1.hide()
+        self.vline1.hide()
         self.status2.hide()
+        self.vline2.hide()
 
     def hide_log_frequence(self) -> None:
         """
@@ -1678,23 +1682,22 @@ class Update_UI(QMainWindow, SystemPara):
                 highlighted_method = (
                     self.ui.avail_method_lw.currentItem().text()
                 )
+                steps = self.list_methods[highlighted_method]
+                for step in steps:
+                    item = QListWidgetItem()
+                    item.setFlags(
+                        qtc.Qt.ItemIsSelectable
+                        | qtc.Qt.ItemIsEditable
+                        | qtc.Qt.ItemIsDragEnabled
+                        | qtc.Qt.ItemIsUserCheckable
+                        | qtc.Qt.ItemIsEnabled
+                    )
+                    item.setText(f"{step}")
+                    self.ui.method_step_Lw.addItem(item)
 
             self.ui.save_current_method_btn.setDisabled(False)
             self.ui.del_step_btn.setDisabled(False)
             self.ui.delete_method_btn.setDisabled(False)
-
-            steps = self.list_methods[highlighted_method]
-            for step in steps:
-                item = QListWidgetItem()
-                item.setFlags(
-                    qtc.Qt.ItemIsSelectable
-                    | qtc.Qt.ItemIsEditable
-                    | qtc.Qt.ItemIsDragEnabled
-                    | qtc.Qt.ItemIsUserCheckable
-                    | qtc.Qt.ItemIsEnabled
-                )
-                item.setText(f"{step}")
-                self.ui.method_step_Lw.addItem(item)
 
     def show_run_method_step(self) -> None:
         """
@@ -2290,20 +2293,7 @@ class Update_UI(QMainWindow, SystemPara):
             dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
             dir = "\\".join(dir)
             self.ui.label_25.setText(f"{dir}\\")
-
-            #     self.set_folder_name()
-
-            # def set_folder_name(self) -> None:
-            #     """
-            #     set the project folder to a project name
-            #     """
-            # if self.ui.project_name_le.text():
-            # foldername = self.ui.project_name_le.text()
-            # self.RESULTS_PATH = os.path.join(self.RESULTS_PATH, foldername)
             os.makedirs(self.RESULTS_PATH, exist_ok=True)
-            # self.run_time_summary = os.path.join(
-            #     self.RESULTS_PATH, f"{foldername}-time_summary.csv"
-            # )
         self.save_json()
 
     def show_filename(self, file_name: str) -> None:
@@ -2355,8 +2345,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.frame_86.setVisible(False)
             self.ui.line_8.setVisible(False)
         if len(self.valve_list) == 0:
-            self.ui.frame_89.setVisible(False)
-            self.ui.frame_43.setVisible(False)
+            self.ui.frame_45.setVisible(False)
             self.ui.line_2.setVisible(False)
         if len(self.uv_list) == 0:
             self.ui.frame_34.setVisible(False)
@@ -2410,9 +2399,9 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.avail_seq_lw.selectionModel().clear()
         self.ui.sequence_step_lw.clear()
 
-    def achive_method(self) -> None:
+    def archive_method(self) -> None:
         """
-        move the method to achive method file
+        move the method to archive method file
         """
         highlighted_method = self.ui.avail_method_lw.currentItem()
         highlighted_num = self.ui.avail_method_lw.currentRow()
@@ -2426,7 +2415,7 @@ class Update_UI(QMainWindow, SystemPara):
                             del_method = QMessageBox.question(
                                 self,
                                 f"Method in Sequences {key}",
-                                "Are you sure that you want to achive it?",
+                                "Are you sure that you want to archive it?",
                                 QMessageBox.Yes | QMessageBox.No,
                             )
                             if del_method == QMessageBox.No:
@@ -2435,19 +2424,19 @@ class Update_UI(QMainWindow, SystemPara):
                     if not delete_item:
                         break
                 if delete_item:
-                    achive_file = self.method_file_path.replace(
-                        "methods", "methods_achive"
+                    archive_file = self.method_file_path.replace(
+                        "methods", "methods_archive"
                     )
-                    if not os.path.isfile(achive_file):
+                    if not os.path.isfile(archive_file):
                         data = {}
                         data["method"] = {}
-                        with open(achive_file, "w", encoding="utf-8") as f:
+                        with open(archive_file, "w", encoding="utf-8") as f:
                             json.dump(data, f, indent=2)
-                    with open(achive_file, "r", encoding="utf-8") as f:
+                    with open(archive_file, "r", encoding="utf-8") as f:
                         method_conf = json.load(f)["method"]
                     method = self.list_methods[chosen_method]
                     method_conf.update({chosen_method: method})
-                    with open(achive_file, "w", encoding="utf-8") as f:
+                    with open(archive_file, "w", encoding="utf-8") as f:
                         data = {}
                         data["method"] = method_conf
                         json.dump(data, f, indent=2)

@@ -293,11 +293,11 @@ class WorkFlow(Instrument):
         self.running_list_name = ""
 
         if self.stop_run:
-            log.info("Workflow terminated, dispense pump")
+            log.info("Workflow terminated, Please dispense pump")
             self.stop_run = False
             self.run_status.emit(True)
-            for i, running_pump in enumerate(self.running_pumps):
-                self.full_dispense_pump(i, running_pump)
+            # for i, running_pump in enumerate(self.running_pumps):
+            #     self.full_dispense_pump(i, running_pump)
             self.run_status.emit(False)
         self.log_and_show("Run Finished")
 

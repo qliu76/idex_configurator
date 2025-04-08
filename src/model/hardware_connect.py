@@ -77,13 +77,7 @@ class SystemHardware(SystemPara):
 
             except Exception as e:
                 del self.valve_list[i]
-                # self.valve_list[i] = f"{self.valve_list[i]}-OFF"
-                # self.running_valves[self.valve_list[i]] = None
                 log.error(e)
-                # raise SystemExit(
-                #     "Unable to initialize valve, make sure"
-                #     " that devices are connected and powered on"
-                # )
 
         self.running_pumps = {}
         for i, pump in enumerate(self.liquid_pumps):
@@ -120,14 +114,7 @@ class SystemHardware(SystemPara):
 
             except Exception as e:
                 del self.liquid_pump_list[i]
-                # self.liquid_pump_list[i] = (f"{self.liquid_pump_list[i]}"
-                #                             + "-OFF")
-                # self.running_pumps[self.liquid_pump_list[i]] = None
                 log.error(e)
-                # raise SystemExit(
-                #     "Unable to initialize sampling pump, make sure "
-                #     "that devices are connected and powered on"
-                # )
 
         self.running_degassers = {}
         for i, vacuum_pump in enumerate(self.degassers):
@@ -166,12 +153,6 @@ class SystemHardware(SystemPara):
             except Exception as e:
                 log.error(e)
                 del self.degasser_list[i]
-                # self.degasser_list[i] = f"{self.degasser_list[i]}-OFF"
-                # self.running_degassers[self.degasser_list[i]] = None
-                # raise SystemExit(
-                #     "Unable to initialize vacuum pump, make sure "
-                #     "that devices are connected and powered on"
-                # )
 
         self.running_ps200s = {}
         for i, pressure_sensor in enumerate(self.PS200s):
@@ -198,19 +179,10 @@ class SystemHardware(SystemPara):
                     ] = pressure_obj
                 else:
                     del self.PS200_list[i]
-                    # self.PS200_list[i] = f"{self.PS200_list[i]}-OFF"
-                    # self.running_ps200s[self.PS200_list[i]] = None
                     log.error("PS200 I2C Address not set")
-                    # raise SystemExit("PS200 I2C Address not set")
             except Exception as e:
                 log.error(e)
                 del self.PS200_list[i]
-                # self.PS200_list[i] = f"{self.PS200_list[i]}-OFF"
-                # self.running_ps200s[self.PS200_list[i]] = None
-                # raise SystemExit(
-                #     "Unable to initialize vacuum pump, make sure "
-                #     "that devices are connected and powered on"
-                # )
 
         self.running_uvs = {}
         self.uv_status = []
@@ -240,19 +212,10 @@ class SystemHardware(SystemPara):
                     uv_obj.set_led_state(0)
                 else:
                     del self.uv_list[i]
-                    # self.uv_list[i] = f"{self.uv_list[i]}-OFF"
-                    # self.running_uvs[self.uv_list[i]] = None
                     log.error("SIB I2C Address not set")
-                    # raise SystemExit("SIB I2C Address not set")
             except Exception as e:
                 del self.uv_list[i]
-                # self.uv_list[i] = f"{self.uv_list[i]}-OFF"
-                # self.running_uvs[self.uv_list[i]] = None
                 log.error(e)
-                # raise SystemExit(
-                #     "Unable to initialize vacuum pump, make sure "
-                #     "that devices are connected and powered on"
-                # )
 
         self.running_cfps = {}
         for i, cfp in enumerate(self.cfps):
@@ -280,19 +243,10 @@ class SystemHardware(SystemPara):
                     ] = cfp_obj
                 else:
                     del self.cfp_list[i]
-                    # self.cfp_list[i] = f"{self.cfp_list[i]}-OFF"
-                    # self.running_cfps[self.cfp_list[i]] = None
                     log.error("CC board I2C Address not set")
-                    # raise SystemExit("CC board I2C Address not set")
             except Exception as e:
                 log.error(e)
                 del self.cfp_list[i]
-                # self.cfp_list[i] = f"{self.cfp_list[i]}-OFF"
-                # self.running_cfps[self.cfp_list[i]] = None
-                # raise SystemExit(
-                #     "Unable to initialize vacuum pump, make sure "
-                #     "that devices are connected and powered on"
-                # )
 
         self.running_triggers = {}
         for i, trigger in enumerate(self.triggers):

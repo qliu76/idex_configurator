@@ -222,8 +222,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.log_system_data_btn.setEnabled(True)
                 if len(self.signal_list) != 0:
                     self.status1.show()
+                    self.vline1.show
                 if len(self.uv_list) != 0:
                     self.status2.show()
+                    self.vline2.show()
                 for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
@@ -573,9 +575,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         save uv data
         """
-        # name = self.ui.lineEdit.text()
-        # whole_name = f"{self.uv_list[uv_index]}_{name}"
-        # self.filename_generate(whole_name)
         field_names = [
             "Date/Time",
             "Time [sec]",
@@ -628,11 +627,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_time2 = time.time()
             self.logging_worker = Worker(self.log_system_data, True)
             self.threadpool.start(self.logging_worker)
-            # self.log_system_data(True)
-            # self.start_system_logging.emit(True)
         else:
             self.log_system_data(False)
-            # self.start_system_logging.emit(False)
 
     def log_system_data(self, bool: bool) -> None:
         """
