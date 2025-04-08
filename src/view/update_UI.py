@@ -1624,12 +1624,6 @@ class Update_UI(QMainWindow, SystemPara):
                 )[0]
                 self.ui.avail_method_lw.setCurrentItem(highlighted_method)
                 self.method_step()
-            # else:
-            #     QMessageBox.information(
-            #         self,
-            #         "Method name",
-            #         "Need a name for the method!",
-            #     )
 
     def update_method(self) -> None:
         """
@@ -2475,12 +2469,19 @@ class Update_UI(QMainWindow, SystemPara):
 
     def import_method(self) -> None:
         """
+        open import method window
         import method from a method file
         """
         self.import_method_window.file_loc = self.method_file_path
         self.import_method_window.show()
 
     def update_after_import(self, im_method: dict) -> None:
+        """
+        update method list after import and close import window
+
+        Args:
+            im_method (dict): imported methods
+        """
         if im_method:
             for name, steps in im_method.items():
                 if name not in self.list_methods.keys():

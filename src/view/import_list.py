@@ -55,6 +55,9 @@ class import_method_w(SystemPara, QWidget, Ui_Form):
         self.update_sig.emit(selected)
 
     def cancel_import(self) -> None:
+        """
+        cancel import windown=
+        """
         self.update_sig.emit(None)
 
     def show_tooltip(self) -> None:
