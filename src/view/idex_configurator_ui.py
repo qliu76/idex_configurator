@@ -2785,9 +2785,9 @@ class Ui_MainWindow(object):
         self.frame_25.setFrameShadow(QFrame.Plain)
         self.frame_25.setLineWidth(0)
         self.horizontalLayout_32 = QHBoxLayout(self.frame_25)
-        self.horizontalLayout_32.setSpacing(0)
+        self.horizontalLayout_32.setSpacing(20)
         self.horizontalLayout_32.setObjectName(u"horizontalLayout_32")
-        self.horizontalLayout_32.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_32.setContentsMargins(10, 0, 10, 0)
         self.auto_arrange_btn = QPushButton(self.frame_25)
         self.auto_arrange_btn.setObjectName(u"auto_arrange_btn")
         self.auto_arrange_btn.setMinimumSize(QSize(22, 50))
@@ -2803,6 +2803,12 @@ class Ui_MainWindow(object):
         self.log_system_data_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_32.addWidget(self.log_system_data_btn)
+
+        self.zero_uv_btn = QPushButton(self.frame_25)
+        self.zero_uv_btn.setObjectName(u"zero_uv_btn")
+        self.zero_uv_btn.setMinimumSize(QSize(22, 50))
+
+        self.horizontalLayout_32.addWidget(self.zero_uv_btn)
 
 
         self.verticalLayout_2.addWidget(self.frame_25)
@@ -3061,5 +3067,6 @@ class Ui_MainWindow(object):
         self.log_system_data_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Start/Stop system data logging", None))
 #endif // QT_CONFIG(tooltip)
         self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log System Data", None))
+        self.zero_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Zero UV", None))
     # retranslateUi
 

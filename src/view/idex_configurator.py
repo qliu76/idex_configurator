@@ -78,6 +78,16 @@ class IdexConfigurator(Update_UI, WorkFlow):
         )
         self.ui.log_system_data_btn.clicked.connect(self.start_log_system_data)
         self.start_system_logging.connect(self.log_system_data)
+        self.ui.zero_uv_btn.clicked.connect(self.zero_uv_ui)
+
+    def zero_uv_ui(self) -> None:
+        """
+        zeor uv specified on balance uv dropdown list
+        """
+        uv_name = self.ui.uv_cb.currentText()
+        uv_detector = self.running_uvs[uv_name]
+        uv_index = self.uv_list.index(uv_name)
+        self.balance_uv(uv_index, uv_detector)
 
     def get_vavle_pos(self) -> None:
         """
@@ -226,6 +236,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if len(self.uv_list) != 0:
                     self.status2.show()
                     self.vline2.show()
+                    self.ui.zero_uv_btn.setVisible(True)
                 for i, pump in enumerate(self.liquid_pump_list):
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]

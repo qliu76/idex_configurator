@@ -80,6 +80,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.tabWidget.setTabVisible(3, False)
         self.ui.tabWidget.setTabVisible(4, False)
         self.ui.live_plot_chb.setVisible(False)
+
         self.draw_scene: object = QGraphicsScene(self)
         self.draw_scene.setSceneRect(0, 0, 450, 700)
         self.ui.system_view.setScene(self.draw_scene)
@@ -221,10 +222,11 @@ class Update_UI(QMainWindow, SystemPara):
         self.vline2 = VLine()
         self.ui.statusBar.addPermanentWidget(self.vline2)
         self.ui.statusBar.addPermanentWidget(self.status2)
-        self.status1.hide()
-        self.vline1.hide()
-        self.status2.hide()
-        self.vline2.hide()
+        self.status1.setVisible(False)
+        self.vline1.setVisible(False)
+        self.status2.setVisible(False)
+        self.vline2.setVisible(False)
+        self.ui.zero_uv_btn.setVisible(False)
 
     def hide_log_frequence(self) -> None:
         """
