@@ -47,6 +47,7 @@ class Hardware(SystemHardware, SystemPara):
     start_log_timer = qtc.Signal(float)  # signal to start logging timer
     start_uv_log_sig = qtc.Signal(bool)
     start_system_logging = qtc.Signal(bool)
+    update_pv = qtc.Signal(bool)
 
     def __init__(self) -> None:
         super(Hardware, self).__init__()
@@ -554,5 +555,30 @@ class Hardware(SystemHardware, SystemPara):
             trigger.relay_on()
             time.sleep(1)
             trigger.relay_off()
+        except Exception as e:
+            log.error(e)
+
+    def svm_operation(self, svm_name: str, action: str, cha: int) -> None:
+        """
+        operation of svm solenoid valve
+
+        Args:
+            svm (str): svm board name
+            action (str): open or close
+            cha (int): channel nnumber
+        """
+        try:
+            log.info(f"{action} {svm_name} channel {cha}")
+            svm_obj = self.running_svms[svm_name]
+            if action == "energize":
+                result = self.queue_function(svm_obj.solenoid_activate, cha)
+                if result == 1:
+                    self.svms[svm_name]["Status"][cha-1] = 1
+            else:
+                result = self.queue_function(svm_obj.solenoid_deactivate, cha)
+                if result == 1:
+                    self.svms[svm_name]["Status"][cha-1] = 0
+            self.update_pv.emit(True)
+            self.save_json()
         except Exception as e:
             log.error(e)

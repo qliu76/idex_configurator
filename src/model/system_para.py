@@ -32,13 +32,23 @@ class SystemPara:
         self.zero_uv = []
         self.timer_list = []
         self.data_converted = False
-        self.running_list_name = ''
+        self.running_list_name = ""
         self.system_logging = False
         self.system_log_sig = False
         self.log_file = False
         # initiate variables
         self.start_time1 = time.time()
         self.start_time2 = self.start_time1
+        self.list_components = [
+            "valve",
+            "liquid pump",
+            "degasser",
+            "PS200",
+            "UV",
+            "CFP",
+            "Trigger",
+            "SVM",
+        ]
 
     def create_file_path(self) -> None:
         """
@@ -73,6 +83,10 @@ class SystemPara:
         try:
             with open(self.config_file_path, "r", encoding="utf-8") as f:
                 configure = json.load(f)
+                comp_list = list(configure["hardware"].keys())
+            for component in self.list_components:
+                if component not in comp_list:
+                    configure["hardware"][component] = {}
             self.com_ports: dict = configure["COMport"]
             self.valves: dict = configure["hardware"]["valve"]
             self.liquid_pumps: dict = configure["hardware"]["liquid_pump"]
@@ -81,6 +95,7 @@ class SystemPara:
             self.uvs: dict = configure["hardware"]["UV"]
             self.cfps: dict = configure["hardware"]["CFP"]
             self.triggers: dict = configure["hardware"]["Trigger"]
+            self.svms: dict = configure["hardware"]["SVM"]
             self.com_ports_list: list = list(self.com_ports.keys())
             self.valve_list: list = list(self.valves.keys())
             for valve in self.valves.values():
@@ -93,6 +108,7 @@ class SystemPara:
                 self.zero_uv.append(uv["Status"])
             self.cfp_list: list = list(self.cfps.keys())
             self.trigger_list: list = list(self.triggers.keys())
+            self.svm_list: list = list(self.svms.keys())
             self.hardware_list: list = configure["hardware"].keys()
             self.all_items: list = [
                 self.valves,
@@ -102,6 +118,7 @@ class SystemPara:
                 self.uvs,
                 self.cfps,
                 self.triggers,
+                self.svms
             ]
             self.item_list: list = (
                 self.valve_list
@@ -111,6 +128,7 @@ class SystemPara:
                 + self.uv_list
                 + self.cfp_list
                 + self.trigger_list
+                + self.svm_list
             )
             self.signal_list = [
                 self.PS200_list,
@@ -120,6 +138,7 @@ class SystemPara:
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
+            self.save_json()
         except Exception as e:
             log.error(e)
 
@@ -135,6 +154,7 @@ class SystemPara:
         self.uvs = {}
         self.cfps = {}
         self.triggers = {}
+        self.svms = {}
         self.project_name = ""
         self.save_json()
         self.list_methods = {}
@@ -156,6 +176,7 @@ class SystemPara:
                 "UV": self.uvs,
                 "CFP": self.cfps,
                 "Trigger": self.triggers,
+                "SVM": self.svms,
             }
             data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:

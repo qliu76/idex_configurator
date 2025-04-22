@@ -2,7 +2,7 @@
 
 import logging
 
-from ihslibrary import htrs, i2cadapter, idexdegasser, dpp
+from ihslibrary import htrs, i2cadapter, idexdegasser, dpp, svm
 from ihslibrary.thirdparty import relay
 
 from .system_para import SystemPara
@@ -264,6 +264,39 @@ class SystemHardware(SystemPara):
             except Exception as e:
                 log.error(e)
                 del self.trigger_list[i]
+
+        self.running_svms = {}
+        for i, svm_board in enumerate(self.svms):
+            try:
+                com_name = self.svms[svm_board]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    address = self.svms[svm_board]["Address"]
+                    if address:
+                        i2c = True
+                        serial_main_1 = i2cadapter.I2CAdapter(
+                            port=com_name
+                        )
+                    else:
+                        i2c = False
+                        serial_main_1 = com_name
+
+                if i2c:
+                    svm_obj = svm.SVMBoard(
+                        serial_main=serial_main_1,
+                        device_address=self.svms[
+                            svm_board
+                        ]["Address"],
+                    )
+                else:
+                    svm_obj = svm.SVMBoard(port=serial_main_1)
+                svm_obj.solenoid_open(0)
+                self.running_svms[self.svm_list[i]] = svm_obj
+            except Exception as e:
+                log.error(e)
+                del self.svm_list[i]
 
         return True
 

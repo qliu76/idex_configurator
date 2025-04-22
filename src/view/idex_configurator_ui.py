@@ -47,7 +47,7 @@ class Ui_MainWindow(object):
         self.centralwidget.setStyleSheet(u"QPushButton{\n"
 "	font: 75 10pt \"Arial\";\n"
 "	border: 1px solid #8f8f91;\n"
-"	min-width: 20px;\n"
+"	min-width: 75px;\n"
 "	border-radius: 10px;\n"
 "	background-color: rgb(240, 246, 255);\n"
 "}\n"
@@ -159,21 +159,21 @@ class Ui_MainWindow(object):
 
         self.set_up_system_btn = QPushButton(self.start_tab)
         self.set_up_system_btn.setObjectName(u"set_up_system_btn")
-        self.set_up_system_btn.setMinimumSize(QSize(22, 50))
+        self.set_up_system_btn.setMinimumSize(QSize(77, 50))
         self.set_up_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.set_up_system_btn)
 
         self.change_system_btn = QPushButton(self.start_tab)
         self.change_system_btn.setObjectName(u"change_system_btn")
-        self.change_system_btn.setMinimumSize(QSize(22, 50))
+        self.change_system_btn.setMinimumSize(QSize(77, 50))
         self.change_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.change_system_btn)
 
         self.load_system_btn = QPushButton(self.start_tab)
         self.load_system_btn.setObjectName(u"load_system_btn")
-        self.load_system_btn.setMinimumSize(QSize(22, 50))
+        self.load_system_btn.setMinimumSize(QSize(77, 50))
         self.load_system_btn.setToolTipDuration(3000)
 
         self.verticalLayout_3.addWidget(self.load_system_btn)
@@ -214,19 +214,19 @@ class Ui_MainWindow(object):
         self.horizontalLayout_8.setContentsMargins(0, 0, 0, 0)
         self.load_existing_system_btn = QPushButton(self.frame_5)
         self.load_existing_system_btn.setObjectName(u"load_existing_system_btn")
-        self.load_existing_system_btn.setMinimumSize(QSize(22, 60))
+        self.load_existing_system_btn.setMinimumSize(QSize(77, 60))
 
         self.horizontalLayout_8.addWidget(self.load_existing_system_btn)
 
         self.save_config_btn = QPushButton(self.frame_5)
         self.save_config_btn.setObjectName(u"save_config_btn")
-        self.save_config_btn.setMinimumSize(QSize(22, 60))
+        self.save_config_btn.setMinimumSize(QSize(77, 60))
 
         self.horizontalLayout_8.addWidget(self.save_config_btn)
 
         self.save_as_btn = QPushButton(self.frame_5)
         self.save_as_btn.setObjectName(u"save_as_btn")
-        self.save_as_btn.setMinimumSize(QSize(22, 60))
+        self.save_as_btn.setMinimumSize(QSize(77, 60))
 
         self.horizontalLayout_8.addWidget(self.save_as_btn)
 
@@ -285,7 +285,7 @@ class Ui_MainWindow(object):
 
         self.add_component = QPushButton(self.frame_6)
         self.add_component.setObjectName(u"add_component")
-        self.add_component.setMinimumSize(QSize(22, 50))
+        self.add_component.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_3.addWidget(self.add_component)
 
@@ -299,7 +299,7 @@ class Ui_MainWindow(object):
         sizePolicy2.setVerticalStretch(0)
         sizePolicy2.setHeightForWidth(self.frame_7.sizePolicy().hasHeightForWidth())
         self.frame_7.setSizePolicy(sizePolicy2)
-        self.frame_7.setMinimumSize(QSize(0, 90))
+        self.frame_7.setMinimumSize(QSize(0, 120))
         self.frame_7.setFrameShape(QFrame.StyledPanel)
         self.frame_7.setFrameShadow(QFrame.Raised)
         self.frame_7.setLineWidth(0)
@@ -500,6 +500,25 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addWidget(self.trigger_fr)
 
+        self.svm_fr = QFrame(self.frame_7)
+        self.svm_fr.setObjectName(u"svm_fr")
+        self.svm_fr.setFrameShape(QFrame.StyledPanel)
+        self.svm_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_63 = QHBoxLayout(self.svm_fr)
+        self.horizontalLayout_63.setObjectName(u"horizontalLayout_63")
+        self.label_45 = QLabel(self.svm_fr)
+        self.label_45.setObjectName(u"label_45")
+
+        self.horizontalLayout_63.addWidget(self.label_45)
+
+        self.svm_name_le = QLineEdit(self.svm_fr)
+        self.svm_name_le.setObjectName(u"svm_name_le")
+
+        self.horizontalLayout_63.addWidget(self.svm_name_le)
+
+
+        self.verticalLayout.addWidget(self.svm_fr)
+
         self.com_fr = QFrame(self.frame_7)
         self.com_fr.setObjectName(u"com_fr")
         self.com_fr.setInputMethodHints(Qt.ImhDigitsOnly)
@@ -565,6 +584,7 @@ class Ui_MainWindow(object):
 
         self.frame_8 = QFrame(self.frame_4)
         self.frame_8.setObjectName(u"frame_8")
+        self.frame_8.setMaximumSize(QSize(16777215, 1000))
         self.frame_8.setFrameShape(QFrame.NoFrame)
         self.frame_8.setFrameShadow(QFrame.Raised)
         self.frame_8.setLineWidth(0)
@@ -649,7 +669,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_12 = QVBoxLayout(self.frame_20)
         self.verticalLayout_12.setSpacing(0)
         self.verticalLayout_12.setObjectName(u"verticalLayout_12")
-        self.verticalLayout_12.setContentsMargins(0, 0, 0, 20)
+        self.verticalLayout_12.setContentsMargins(10, 0, 10, 9)
         self.frame_23 = QFrame(self.frame_20)
         self.frame_23.setObjectName(u"frame_23")
         self.frame_23.setFrameShape(QFrame.NoFrame)
@@ -769,6 +789,7 @@ class Ui_MainWindow(object):
         self.check_i2c_fr.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_31 = QHBoxLayout(self.check_i2c_fr)
         self.horizontalLayout_31.setObjectName(u"horizontalLayout_31")
+        self.horizontalLayout_31.setContentsMargins(0, 5, 0, 0)
         self.modify_i2c_chb = QCheckBox(self.check_i2c_fr)
         self.modify_i2c_chb.setObjectName(u"modify_i2c_chb")
 
@@ -792,19 +813,19 @@ class Ui_MainWindow(object):
         self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
         self.modify_item_btn = QPushButton(self.frame_13)
         self.modify_item_btn.setObjectName(u"modify_item_btn")
-        self.modify_item_btn.setMinimumSize(QSize(22, 50))
+        self.modify_item_btn.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_15.addWidget(self.modify_item_btn)
 
         self.delete_item_btn = QPushButton(self.frame_13)
         self.delete_item_btn.setObjectName(u"delete_item_btn")
-        self.delete_item_btn.setMinimumSize(QSize(22, 50))
+        self.delete_item_btn.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_15.addWidget(self.delete_item_btn)
 
         self.find_i2c_btn = QPushButton(self.frame_13)
         self.find_i2c_btn.setObjectName(u"find_i2c_btn")
-        self.find_i2c_btn.setMinimumSize(QSize(22, 50))
+        self.find_i2c_btn.setMinimumSize(QSize(77, 50))
         self.find_i2c_btn.setMaximumSize(QSize(150, 16777215))
         self.find_i2c_btn.setToolTipDuration(3000)
 
@@ -812,7 +833,7 @@ class Ui_MainWindow(object):
 
         self.run_system_btn = QPushButton(self.frame_13)
         self.run_system_btn.setObjectName(u"run_system_btn")
-        self.run_system_btn.setMinimumSize(QSize(22, 50))
+        self.run_system_btn.setMinimumSize(QSize(77, 50))
         self.run_system_btn.setMaximumSize(QSize(16777215, 150))
         self.run_system_btn.setToolTipDuration(3000)
 
@@ -938,7 +959,7 @@ class Ui_MainWindow(object):
         sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.com_refresh_btn.sizePolicy().hasHeightForWidth())
         self.com_refresh_btn.setSizePolicy(sizePolicy4)
-        self.com_refresh_btn.setMinimumSize(QSize(22, 50))
+        self.com_refresh_btn.setMinimumSize(QSize(77, 50))
         self.com_refresh_btn.setMaximumSize(QSize(150, 16777215))
         self.com_refresh_btn.setFont(font)
 
@@ -1071,7 +1092,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_21.setObjectName(u"horizontalLayout_21")
         self.connect_btn = QPushButton(self.connect_frame)
         self.connect_btn.setObjectName(u"connect_btn")
-        self.connect_btn.setMinimumSize(QSize(22, 50))
+        self.connect_btn.setMinimumSize(QSize(77, 50))
         self.connect_btn.setMaximumSize(QSize(200, 16777215))
 
         self.horizontalLayout_21.addWidget(self.connect_btn)
@@ -1088,7 +1109,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_22.setObjectName(u"horizontalLayout_22")
         self.disconnect_btn = QPushButton(self.disconnect_frame)
         self.disconnect_btn.setObjectName(u"disconnect_btn")
-        self.disconnect_btn.setMinimumSize(QSize(22, 50))
+        self.disconnect_btn.setMinimumSize(QSize(77, 50))
         self.disconnect_btn.setMaximumSize(QSize(200, 16777215))
         self.disconnect_btn.setFont(font)
 
@@ -1172,7 +1193,7 @@ class Ui_MainWindow(object):
         self.set_project_name_btn.setObjectName(u"set_project_name_btn")
         sizePolicy.setHeightForWidth(self.set_project_name_btn.sizePolicy().hasHeightForWidth())
         self.set_project_name_btn.setSizePolicy(sizePolicy)
-        self.set_project_name_btn.setMinimumSize(QSize(22, 50))
+        self.set_project_name_btn.setMinimumSize(QSize(77, 50))
         self.set_project_name_btn.setMaximumSize(QSize(1500, 50))
 
         self.verticalLayout_9.addWidget(self.set_project_name_btn)
@@ -1235,7 +1256,7 @@ class Ui_MainWindow(object):
         sizePolicy7.setHeightForWidth(self.frame_80.sizePolicy().hasHeightForWidth())
         self.frame_80.setSizePolicy(sizePolicy7)
         self.frame_80.setMinimumSize(QSize(350, 0))
-        self.frame_80.setMaximumSize(QSize(350, 16777215))
+        self.frame_80.setMaximumSize(QSize(400, 16777215))
         self.frame_80.setFrameShape(QFrame.NoFrame)
         self.frame_80.setFrameShadow(QFrame.Raised)
         self.frame_80.setLineWidth(0)
@@ -1307,7 +1328,7 @@ class Ui_MainWindow(object):
         sizePolicy9.setVerticalStretch(0)
         sizePolicy9.setHeightForWidth(self.add_pump_btn.sizePolicy().hasHeightForWidth())
         self.add_pump_btn.setSizePolicy(sizePolicy9)
-        self.add_pump_btn.setMinimumSize(QSize(22, 30))
+        self.add_pump_btn.setMinimumSize(QSize(77, 30))
         self.add_pump_btn.setMaximumSize(QSize(75, 16777215))
         self.add_pump_btn.setToolTipDuration(2000)
 
@@ -1399,7 +1420,7 @@ class Ui_MainWindow(object):
         self.add_home_pump_btn.setObjectName(u"add_home_pump_btn")
         sizePolicy9.setHeightForWidth(self.add_home_pump_btn.sizePolicy().hasHeightForWidth())
         self.add_home_pump_btn.setSizePolicy(sizePolicy9)
-        self.add_home_pump_btn.setMinimumSize(QSize(22, 30))
+        self.add_home_pump_btn.setMinimumSize(QSize(77, 30))
         self.add_home_pump_btn.setMaximumSize(QSize(75, 750))
         self.add_home_pump_btn.setToolTipDuration(2000)
 
@@ -1459,7 +1480,7 @@ class Ui_MainWindow(object):
         self.add_valve_btn.setObjectName(u"add_valve_btn")
         sizePolicy9.setHeightForWidth(self.add_valve_btn.sizePolicy().hasHeightForWidth())
         self.add_valve_btn.setSizePolicy(sizePolicy9)
-        self.add_valve_btn.setMinimumSize(QSize(22, 30))
+        self.add_valve_btn.setMinimumSize(QSize(77, 30))
         self.add_valve_btn.setMaximumSize(QSize(75, 16777215))
         self.add_valve_btn.setToolTipDuration(2000)
 
@@ -1485,51 +1506,35 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_47.addWidget(self.valve_list_combo)
 
-        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_47.addItem(self.horizontalSpacer_11)
-
-
-        self.verticalLayout_17.addWidget(self.frame_89)
-
-        self.frame_43 = QFrame(self.frame_45)
-        self.frame_43.setObjectName(u"frame_43")
-        sizePolicy2.setHeightForWidth(self.frame_43.sizePolicy().hasHeightForWidth())
-        self.frame_43.setSizePolicy(sizePolicy2)
-        self.frame_43.setMaximumSize(QSize(16777215, 25))
-        self.frame_43.setFrameShape(QFrame.StyledPanel)
-        self.frame_43.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_63 = QHBoxLayout(self.frame_43)
-        self.horizontalLayout_63.setObjectName(u"horizontalLayout_63")
-        self.horizontalLayout_63.setContentsMargins(0, 0, 0, 0)
-        self.horizontalSpacer_10 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_63.addItem(self.horizontalSpacer_10)
-
-        self.label_21 = QLabel(self.frame_43)
+        self.label_21 = QLabel(self.frame_89)
         self.label_21.setObjectName(u"label_21")
         sizePolicy3.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
         self.label_21.setSizePolicy(sizePolicy3)
         self.label_21.setMaximumSize(QSize(80, 16777215))
         self.label_21.setLineWidth(0)
 
-        self.horizontalLayout_63.addWidget(self.label_21)
+        self.horizontalLayout_47.addWidget(self.label_21)
 
-        self.cb_valve_pos = QComboBox(self.frame_43)
+        self.cb_valve_pos = QComboBox(self.frame_89)
         self.cb_valve_pos.setObjectName(u"cb_valve_pos")
         sizePolicy10.setHeightForWidth(self.cb_valve_pos.sizePolicy().hasHeightForWidth())
         self.cb_valve_pos.setSizePolicy(sizePolicy10)
-        self.cb_valve_pos.setMaximumSize(QSize(75, 16777215))
+        self.cb_valve_pos.setMaximumSize(QSize(50, 16777215))
 
-        self.horizontalLayout_63.addWidget(self.cb_valve_pos)
+        self.horizontalLayout_47.addWidget(self.cb_valve_pos)
 
-        self.valve_mode_cb = QComboBox(self.frame_43)
+        self.valve_mode_cb = QComboBox(self.frame_89)
         self.valve_mode_cb.setObjectName(u"valve_mode_cb")
+        self.valve_mode_cb.setMaximumSize(QSize(50, 16777215))
 
-        self.horizontalLayout_63.addWidget(self.valve_mode_cb)
+        self.horizontalLayout_47.addWidget(self.valve_mode_cb)
+
+        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_47.addItem(self.horizontalSpacer_11)
 
 
-        self.verticalLayout_17.addWidget(self.frame_43)
+        self.verticalLayout_17.addWidget(self.frame_89)
 
 
         self.verticalLayout_8.addWidget(self.frame_45)
@@ -1560,7 +1565,7 @@ class Ui_MainWindow(object):
         self.add_degasser_btn.setObjectName(u"add_degasser_btn")
         sizePolicy9.setHeightForWidth(self.add_degasser_btn.sizePolicy().hasHeightForWidth())
         self.add_degasser_btn.setSizePolicy(sizePolicy9)
-        self.add_degasser_btn.setMinimumSize(QSize(22, 30))
+        self.add_degasser_btn.setMinimumSize(QSize(77, 30))
         self.add_degasser_btn.setMaximumSize(QSize(75, 16777215))
         self.add_degasser_btn.setToolTipDuration(2000)
 
@@ -1631,7 +1636,7 @@ class Ui_MainWindow(object):
         self.add_wait_btn.setObjectName(u"add_wait_btn")
         sizePolicy9.setHeightForWidth(self.add_wait_btn.sizePolicy().hasHeightForWidth())
         self.add_wait_btn.setSizePolicy(sizePolicy9)
-        self.add_wait_btn.setMinimumSize(QSize(22, 30))
+        self.add_wait_btn.setMinimumSize(QSize(77, 30))
         self.add_wait_btn.setMaximumSize(QSize(75, 16777215))
         self.add_wait_btn.setToolTipDuration(2000)
 
@@ -1690,14 +1695,14 @@ class Ui_MainWindow(object):
         self.frame_88.setFrameShadow(QFrame.Sunken)
         self.frame_88.setLineWidth(0)
         self.horizontalLayout_46 = QHBoxLayout(self.frame_88)
-        self.horizontalLayout_46.setSpacing(10)
+        self.horizontalLayout_46.setSpacing(5)
         self.horizontalLayout_46.setObjectName(u"horizontalLayout_46")
         self.horizontalLayout_46.setContentsMargins(0, 0, 0, 0)
         self.add_logging_btn = QPushButton(self.frame_88)
         self.add_logging_btn.setObjectName(u"add_logging_btn")
         sizePolicy9.setHeightForWidth(self.add_logging_btn.sizePolicy().hasHeightForWidth())
         self.add_logging_btn.setSizePolicy(sizePolicy9)
-        self.add_logging_btn.setMinimumSize(QSize(22, 30))
+        self.add_logging_btn.setMinimumSize(QSize(77, 30))
         self.add_logging_btn.setMaximumSize(QSize(75, 16777215))
         self.add_logging_btn.setToolTipDuration(2000)
 
@@ -1716,44 +1721,29 @@ class Ui_MainWindow(object):
         self.system_logging_cb.setObjectName(u"system_logging_cb")
         sizePolicy9.setHeightForWidth(self.system_logging_cb.sizePolicy().hasHeightForWidth())
         self.system_logging_cb.setSizePolicy(sizePolicy9)
+        self.system_logging_cb.setMaximumSize(QSize(50, 16777215))
 
         self.horizontalLayout_46.addWidget(self.system_logging_cb)
 
-
-        self.verticalLayout_28.addWidget(self.frame_88)
-
-        self.frame_41 = QFrame(self.frame_40)
-        self.frame_41.setObjectName(u"frame_41")
-        sizePolicy2.setHeightForWidth(self.frame_41.sizePolicy().hasHeightForWidth())
-        self.frame_41.setSizePolicy(sizePolicy2)
-        self.frame_41.setFrameShape(QFrame.NoFrame)
-        self.frame_41.setFrameShadow(QFrame.Plain)
-        self.horizontalLayout_57 = QHBoxLayout(self.frame_41)
-        self.horizontalLayout_57.setObjectName(u"horizontalLayout_57")
-        self.horizontalLayout_57.setContentsMargins(0, 0, 0, 0)
-        self.horizontalSpacer_9 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_57.addItem(self.horizontalSpacer_9)
-
-        self.label_42 = QLabel(self.frame_41)
+        self.label_42 = QLabel(self.frame_88)
         self.label_42.setObjectName(u"label_42")
         self.label_42.setLineWidth(0)
 
-        self.horizontalLayout_57.addWidget(self.label_42)
+        self.horizontalLayout_46.addWidget(self.label_42)
 
-        self.system_log_speed_le = QLineEdit(self.frame_41)
+        self.system_log_speed_le = QLineEdit(self.frame_88)
         self.system_log_speed_le.setObjectName(u"system_log_speed_le")
 
-        self.horizontalLayout_57.addWidget(self.system_log_speed_le)
+        self.horizontalLayout_46.addWidget(self.system_log_speed_le)
 
-        self.label_41 = QLabel(self.frame_41)
+        self.label_41 = QLabel(self.frame_88)
         self.label_41.setObjectName(u"label_41")
         self.label_41.setLineWidth(0)
 
-        self.horizontalLayout_57.addWidget(self.label_41)
+        self.horizontalLayout_46.addWidget(self.label_41)
 
 
-        self.verticalLayout_28.addWidget(self.frame_41)
+        self.verticalLayout_28.addWidget(self.frame_88)
 
 
         self.verticalLayout_8.addWidget(self.frame_40)
@@ -1796,7 +1786,7 @@ class Ui_MainWindow(object):
         self.add_uv_btn.setObjectName(u"add_uv_btn")
         sizePolicy9.setHeightForWidth(self.add_uv_btn.sizePolicy().hasHeightForWidth())
         self.add_uv_btn.setSizePolicy(sizePolicy9)
-        self.add_uv_btn.setMinimumSize(QSize(22, 30))
+        self.add_uv_btn.setMinimumSize(QSize(77, 30))
         self.add_uv_btn.setMaximumSize(QSize(75, 16777215))
         self.add_uv_btn.setToolTipDuration(2000)
 
@@ -1829,7 +1819,7 @@ class Ui_MainWindow(object):
         self.add_uv_log_btn.setObjectName(u"add_uv_log_btn")
         sizePolicy9.setHeightForWidth(self.add_uv_log_btn.sizePolicy().hasHeightForWidth())
         self.add_uv_log_btn.setSizePolicy(sizePolicy9)
-        self.add_uv_log_btn.setMinimumSize(QSize(22, 30))
+        self.add_uv_log_btn.setMinimumSize(QSize(77, 30))
         self.add_uv_log_btn.setMaximumSize(QSize(75, 16777215))
         self.add_uv_log_btn.setToolTipDuration(2000)
 
@@ -1875,7 +1865,7 @@ class Ui_MainWindow(object):
         self.add_balance_uv_btn.setObjectName(u"add_balance_uv_btn")
         sizePolicy9.setHeightForWidth(self.add_balance_uv_btn.sizePolicy().hasHeightForWidth())
         self.add_balance_uv_btn.setSizePolicy(sizePolicy9)
-        self.add_balance_uv_btn.setMinimumSize(QSize(22, 30))
+        self.add_balance_uv_btn.setMinimumSize(QSize(77, 30))
         self.add_balance_uv_btn.setMaximumSize(QSize(75, 16777215))
         self.add_balance_uv_btn.setToolTipDuration(2000)
 
@@ -1923,7 +1913,7 @@ class Ui_MainWindow(object):
         self.add_cfp_btn.setObjectName(u"add_cfp_btn")
         sizePolicy9.setHeightForWidth(self.add_cfp_btn.sizePolicy().hasHeightForWidth())
         self.add_cfp_btn.setSizePolicy(sizePolicy9)
-        self.add_cfp_btn.setMinimumSize(QSize(22, 30))
+        self.add_cfp_btn.setMinimumSize(QSize(77, 30))
         self.add_cfp_btn.setMaximumSize(QSize(75, 16777215))
         self.add_cfp_btn.setToolTipDuration(2000)
 
@@ -1994,7 +1984,7 @@ class Ui_MainWindow(object):
         self.add_trigger_btn.setObjectName(u"add_trigger_btn")
         sizePolicy8.setHeightForWidth(self.add_trigger_btn.sizePolicy().hasHeightForWidth())
         self.add_trigger_btn.setSizePolicy(sizePolicy8)
-        self.add_trigger_btn.setMinimumSize(QSize(22, 30))
+        self.add_trigger_btn.setMinimumSize(QSize(77, 30))
         self.add_trigger_btn.setMaximumSize(QSize(75, 16777215))
         self.add_trigger_btn.setToolTipDuration(2000)
 
@@ -2016,6 +2006,70 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayout_8.addWidget(self.frame_42)
+
+        self.line_25 = QFrame(self.frame_81)
+        self.line_25.setObjectName(u"line_25")
+        self.line_25.setFrameShadow(QFrame.Plain)
+        self.line_25.setFrameShape(QFrame.Shape.HLine)
+
+        self.verticalLayout_8.addWidget(self.line_25)
+
+        self.frame_41 = QFrame(self.frame_81)
+        self.frame_41.setObjectName(u"frame_41")
+        self.frame_41.setFrameShape(QFrame.StyledPanel)
+        self.frame_41.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_57 = QHBoxLayout(self.frame_41)
+        self.horizontalLayout_57.setSpacing(5)
+        self.horizontalLayout_57.setObjectName(u"horizontalLayout_57")
+        self.horizontalLayout_57.setContentsMargins(0, 0, 0, 0)
+        self.add_svm_btn = QPushButton(self.frame_41)
+        self.add_svm_btn.setObjectName(u"add_svm_btn")
+        sizePolicy9.setHeightForWidth(self.add_svm_btn.sizePolicy().hasHeightForWidth())
+        self.add_svm_btn.setSizePolicy(sizePolicy9)
+        self.add_svm_btn.setMinimumSize(QSize(77, 30))
+        self.add_svm_btn.setMaximumSize(QSize(75, 16777215))
+        self.add_svm_btn.setToolTipDuration(2000)
+
+        self.horizontalLayout_57.addWidget(self.add_svm_btn)
+
+        self.label_46 = QLabel(self.frame_41)
+        self.label_46.setObjectName(u"label_46")
+        sizePolicy.setHeightForWidth(self.label_46.sizePolicy().hasHeightForWidth())
+        self.label_46.setSizePolicy(sizePolicy)
+        self.label_46.setMaximumSize(QSize(60, 16777215))
+        self.label_46.setLineWidth(0)
+
+        self.horizontalLayout_57.addWidget(self.label_46)
+
+        self.svm_list_cb = QComboBox(self.frame_41)
+        self.svm_list_cb.setObjectName(u"svm_list_cb")
+        self.svm_list_cb.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_57.addWidget(self.svm_list_cb)
+
+        self.svm_action_cb = QComboBox(self.frame_41)
+        self.svm_action_cb.setObjectName(u"svm_action_cb")
+        self.svm_action_cb.setMaximumSize(QSize(75, 16777215))
+
+        self.horizontalLayout_57.addWidget(self.svm_action_cb)
+
+        self.label_47 = QLabel(self.frame_41)
+        self.label_47.setObjectName(u"label_47")
+        sizePolicy.setHeightForWidth(self.label_47.sizePolicy().hasHeightForWidth())
+        self.label_47.setSizePolicy(sizePolicy)
+        self.label_47.setMaximumSize(QSize(45, 16777215))
+        self.label_47.setLineWidth(0)
+
+        self.horizontalLayout_57.addWidget(self.label_47)
+
+        self.svm_channel_cb = QComboBox(self.frame_41)
+        self.svm_channel_cb.setObjectName(u"svm_channel_cb")
+        self.svm_channel_cb.setMaximumSize(QSize(40, 16777215))
+
+        self.horizontalLayout_57.addWidget(self.svm_channel_cb)
+
+
+        self.verticalLayout_8.addWidget(self.frame_41)
 
 
         self.verticalLayout_16.addWidget(self.frame_81)
@@ -2084,7 +2138,7 @@ class Ui_MainWindow(object):
         self.delete_method_btn.setObjectName(u"delete_method_btn")
         sizePolicy1.setHeightForWidth(self.delete_method_btn.sizePolicy().hasHeightForWidth())
         self.delete_method_btn.setSizePolicy(sizePolicy1)
-        self.delete_method_btn.setMinimumSize(QSize(22, 40))
+        self.delete_method_btn.setMinimumSize(QSize(77, 40))
         self.delete_method_btn.setMaximumSize(QSize(150000, 40))
 
         self.horizontalLayout_64.addWidget(self.delete_method_btn)
@@ -2093,7 +2147,7 @@ class Ui_MainWindow(object):
         self.archive_btn.setObjectName(u"archive_btn")
         sizePolicy1.setHeightForWidth(self.archive_btn.sizePolicy().hasHeightForWidth())
         self.archive_btn.setSizePolicy(sizePolicy1)
-        self.archive_btn.setMinimumSize(QSize(22, 40))
+        self.archive_btn.setMinimumSize(QSize(77, 40))
         self.archive_btn.setMaximumSize(QSize(16777215, 40))
 
         self.horizontalLayout_64.addWidget(self.archive_btn)
@@ -2102,7 +2156,7 @@ class Ui_MainWindow(object):
         self.import_btn.setObjectName(u"import_btn")
         sizePolicy1.setHeightForWidth(self.import_btn.sizePolicy().hasHeightForWidth())
         self.import_btn.setSizePolicy(sizePolicy1)
-        self.import_btn.setMinimumSize(QSize(22, 40))
+        self.import_btn.setMinimumSize(QSize(77, 40))
         self.import_btn.setMaximumSize(QSize(16777215, 40))
 
         self.horizontalLayout_64.addWidget(self.import_btn)
@@ -2154,7 +2208,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout.setContentsMargins(-1, 0, -1, 0)
         self.add_high_method_btn = QPushButton(self.frame_33)
         self.add_high_method_btn.setObjectName(u"add_high_method_btn")
-        self.add_high_method_btn.setMinimumSize(QSize(22, 30))
+        self.add_high_method_btn.setMinimumSize(QSize(77, 30))
         self.add_high_method_btn.setMaximumSize(QSize(350, 30))
         self.add_high_method_btn.setToolTipDuration(2000)
 
@@ -2203,14 +2257,14 @@ class Ui_MainWindow(object):
         self.horizontalLayout_38.setContentsMargins(0, 5, 5, 5)
         self.clear_method_btn = QPushButton(self.frame_77)
         self.clear_method_btn.setObjectName(u"clear_method_btn")
-        self.clear_method_btn.setMinimumSize(QSize(22, 50))
+        self.clear_method_btn.setMinimumSize(QSize(77, 50))
         self.clear_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.clear_method_btn)
 
         self.save_current_method_btn = QPushButton(self.frame_77)
         self.save_current_method_btn.setObjectName(u"save_current_method_btn")
-        self.save_current_method_btn.setMinimumSize(QSize(22, 30))
+        self.save_current_method_btn.setMinimumSize(QSize(77, 30))
         self.save_current_method_btn.setMaximumSize(QSize(10000, 50))
         self.save_current_method_btn.setToolTipDuration(2000)
 
@@ -2218,14 +2272,14 @@ class Ui_MainWindow(object):
 
         self.save_method_btn = QPushButton(self.frame_77)
         self.save_method_btn.setObjectName(u"save_method_btn")
-        self.save_method_btn.setMinimumSize(QSize(22, 50))
+        self.save_method_btn.setMinimumSize(QSize(77, 50))
         self.save_method_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.save_method_btn)
 
         self.del_step_btn = QPushButton(self.frame_77)
         self.del_step_btn.setObjectName(u"del_step_btn")
-        self.del_step_btn.setMinimumSize(QSize(22, 50))
+        self.del_step_btn.setMinimumSize(QSize(77, 50))
         self.del_step_btn.setToolTipDuration(2000)
 
         self.horizontalLayout_38.addWidget(self.del_step_btn)
@@ -2256,7 +2310,7 @@ class Ui_MainWindow(object):
         self.run_btn.setObjectName(u"run_btn")
         sizePolicy9.setHeightForWidth(self.run_btn.sizePolicy().hasHeightForWidth())
         self.run_btn.setSizePolicy(sizePolicy9)
-        self.run_btn.setMinimumSize(QSize(22, 30))
+        self.run_btn.setMinimumSize(QSize(77, 30))
 
         self.horizontalLayout_48.addWidget(self.run_btn)
 
@@ -2264,7 +2318,7 @@ class Ui_MainWindow(object):
         self.stop_btn.setObjectName(u"stop_btn")
         sizePolicy9.setHeightForWidth(self.stop_btn.sizePolicy().hasHeightForWidth())
         self.stop_btn.setSizePolicy(sizePolicy9)
-        self.stop_btn.setMinimumSize(QSize(22, 30))
+        self.stop_btn.setMinimumSize(QSize(77, 30))
 
         self.horizontalLayout_48.addWidget(self.stop_btn)
 
@@ -2382,7 +2436,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_62.setContentsMargins(9, 0, 9, 0)
         self.add_to_sequence_btn = QPushButton(self.frame_105)
         self.add_to_sequence_btn.setObjectName(u"add_to_sequence_btn")
-        self.add_to_sequence_btn.setMinimumSize(QSize(22, 30))
+        self.add_to_sequence_btn.setMinimumSize(QSize(77, 30))
         icon = QIcon()
         icon.addFile(u":/icons/down-arrow.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.add_to_sequence_btn.setIcon(icon)
@@ -2391,7 +2445,7 @@ class Ui_MainWindow(object):
 
         self.del_from_sequence_btn = QPushButton(self.frame_105)
         self.del_from_sequence_btn.setObjectName(u"del_from_sequence_btn")
-        self.del_from_sequence_btn.setMinimumSize(QSize(22, 30))
+        self.del_from_sequence_btn.setMinimumSize(QSize(77, 30))
         icon1 = QIcon()
         icon1.addFile(u":/icons/up-arrows.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.del_from_sequence_btn.setIcon(icon1)
@@ -2425,19 +2479,19 @@ class Ui_MainWindow(object):
         self.horizontalLayout_37.setContentsMargins(9, 0, 9, 0)
         self.save_seq_btn = QPushButton(self.frame_31)
         self.save_seq_btn.setObjectName(u"save_seq_btn")
-        self.save_seq_btn.setMinimumSize(QSize(22, 40))
+        self.save_seq_btn.setMinimumSize(QSize(77, 40))
 
         self.horizontalLayout_37.addWidget(self.save_seq_btn)
 
         self.save_as_seq_btn = QPushButton(self.frame_31)
         self.save_as_seq_btn.setObjectName(u"save_as_seq_btn")
-        self.save_as_seq_btn.setMinimumSize(QSize(22, 40))
+        self.save_as_seq_btn.setMinimumSize(QSize(77, 40))
 
         self.horizontalLayout_37.addWidget(self.save_as_seq_btn)
 
         self.clear_seq_btn = QPushButton(self.frame_31)
         self.clear_seq_btn.setObjectName(u"clear_seq_btn")
-        self.clear_seq_btn.setMinimumSize(QSize(22, 40))
+        self.clear_seq_btn.setMinimumSize(QSize(77, 40))
 
         self.horizontalLayout_37.addWidget(self.clear_seq_btn)
 
@@ -2566,7 +2620,7 @@ class Ui_MainWindow(object):
 
         self.run_method_btn = QPushButton(self.frame_17)
         self.run_method_btn.setObjectName(u"run_method_btn")
-        self.run_method_btn.setMinimumSize(QSize(22, 35))
+        self.run_method_btn.setMinimumSize(QSize(77, 35))
         self.run_method_btn.setMaximumSize(QSize(16777215, 35))
         self.run_method_btn.setToolTipDuration(2000)
 
@@ -2608,7 +2662,7 @@ class Ui_MainWindow(object):
         self.del_seq_btn.setObjectName(u"del_seq_btn")
         sizePolicy9.setHeightForWidth(self.del_seq_btn.sizePolicy().hasHeightForWidth())
         self.del_seq_btn.setSizePolicy(sizePolicy9)
-        self.del_seq_btn.setMinimumSize(QSize(22, 30))
+        self.del_seq_btn.setMinimumSize(QSize(77, 30))
         self.del_seq_btn.setMaximumSize(QSize(120, 16777215))
 
         self.horizontalLayout_51.addWidget(self.del_seq_btn)
@@ -2648,7 +2702,7 @@ class Ui_MainWindow(object):
         self.stop_run_btn.setObjectName(u"stop_run_btn")
         sizePolicy9.setHeightForWidth(self.stop_run_btn.sizePolicy().hasHeightForWidth())
         self.stop_run_btn.setSizePolicy(sizePolicy9)
-        self.stop_run_btn.setMinimumSize(QSize(22, 40))
+        self.stop_run_btn.setMinimumSize(QSize(77, 40))
 
         self.horizontalLayout_53.addWidget(self.stop_run_btn)
 
@@ -2664,7 +2718,7 @@ class Ui_MainWindow(object):
         self.run_sequce_btn.setObjectName(u"run_sequce_btn")
         sizePolicy9.setHeightForWidth(self.run_sequce_btn.sizePolicy().hasHeightForWidth())
         self.run_sequce_btn.setSizePolicy(sizePolicy9)
-        self.run_sequce_btn.setMinimumSize(QSize(22, 40))
+        self.run_sequce_btn.setMinimumSize(QSize(77, 40))
 
         self.horizontalLayout_16.addWidget(self.run_sequce_btn)
 
@@ -2790,7 +2844,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_32.setContentsMargins(10, 0, 10, 0)
         self.auto_arrange_btn = QPushButton(self.frame_25)
         self.auto_arrange_btn.setObjectName(u"auto_arrange_btn")
-        self.auto_arrange_btn.setMinimumSize(QSize(22, 50))
+        self.auto_arrange_btn.setMinimumSize(QSize(77, 50))
         self.auto_arrange_btn.setMaximumSize(QSize(200, 16777215))
         self.auto_arrange_btn.setToolTipDuration(3000)
 
@@ -2798,7 +2852,7 @@ class Ui_MainWindow(object):
 
         self.log_system_data_btn = QPushButton(self.frame_25)
         self.log_system_data_btn.setObjectName(u"log_system_data_btn")
-        self.log_system_data_btn.setMinimumSize(QSize(22, 50))
+        self.log_system_data_btn.setMinimumSize(QSize(77, 50))
         self.log_system_data_btn.setMaximumSize(QSize(200, 16777215))
         self.log_system_data_btn.setToolTipDuration(3000)
 
@@ -2806,7 +2860,7 @@ class Ui_MainWindow(object):
 
         self.zero_uv_btn = QPushButton(self.frame_25)
         self.zero_uv_btn.setObjectName(u"zero_uv_btn")
-        self.zero_uv_btn.setMinimumSize(QSize(22, 50))
+        self.zero_uv_btn.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_32.addWidget(self.zero_uv_btn)
 
@@ -2887,6 +2941,7 @@ class Ui_MainWindow(object):
         self.label_15.setText(QCoreApplication.translate("MainWindow", u"UV detector  name:", None))
         self.label_35.setText(QCoreApplication.translate("MainWindow", u"Continuous Flow Pump (CFP) name:", None))
         self.label_43.setText(QCoreApplication.translate("MainWindow", u"Trigger name:", None))
+        self.label_45.setText(QCoreApplication.translate("MainWindow", u"SVM name:", None))
         self.label_18.setText(QCoreApplication.translate("MainWindow", u"COM:", None))
         self.label_19.setText(QCoreApplication.translate("MainWindow", u"I2C address:", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"COM port name:", None))
@@ -2993,6 +3048,12 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.add_trigger_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
         self.label_44.setText(QCoreApplication.translate("MainWindow", u"Trigger: Send", None))
+#if QT_CONFIG(tooltip)
+        self.add_svm_btn.setToolTip(QCoreApplication.translate("MainWindow", u"add a step to operate CFP", None))
+#endif // QT_CONFIG(tooltip)
+        self.add_svm_btn.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+        self.label_46.setText(QCoreApplication.translate("MainWindow", u"SVM", None))
+        self.label_47.setText(QCoreApplication.translate("MainWindow", u"channel", None))
         self.label_85.setText(QCoreApplication.translate("MainWindow", u"Available Methods:", None))
         self.delete_method_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
 "Method", None))

@@ -97,6 +97,7 @@ class Update_UI(QMainWindow, SystemPara):
             "UV detector",
             "Continuous Flow Pump",
             "Trigger Relay",
+            "SVM board",
         ]
         self.com_ports_list = []
         self.chosen_sequence = ""
@@ -144,6 +145,9 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_cfp_btn.clicked.connect(self.add_cfp_action_to_list)
         self.ui.add_trigger_btn.clicked.connect(
             self.add_trigger_action_to_list
+        )
+        self.ui.add_svm_btn.clicked.connect(
+            self.add_svm_action_to_list
         )
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
@@ -318,6 +322,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.uv_fr,
             self.ui.cfp_fr,
             self.ui.trigger_fr,
+            self.ui.svm_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         if num == 0:
@@ -476,6 +481,16 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_com_cb.setCurrentText(
                     self.triggers[item]["COM"]
                 )
+                return
+        for item in self.svm_list:
+            if item_name == item:
+                self.modify_num = 8
+                self.modify_item_bool = [True, True, False, False, False]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.svms[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(
+                    self.svms[item]["COM"])
+                self.ui.modify_i2c_le.setText(str(self.svms[item]["Address"]))
                 return
 
     def open_file(self, filename: str) -> None:
@@ -651,6 +666,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//detector.png",
             self.APP_DIR + "//src/view//detector.png",
             self.APP_DIR + "//src/view//trigger.png",
+            self.APP_DIR + "//src/view//pv.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -760,6 +776,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_cfp(row, column)
                 case 7:
                     self.add_trigger(row, column)
+                case 8:
+                    self.add_svm(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -770,6 +788,11 @@ class Update_UI(QMainWindow, SystemPara):
         """
         add a com port
         """
+        if len(self.com_ports_list) > 3:
+            self.show_msg(
+                "Only 3 COM ports allowed",
+                "Change COM in Config file directly")
+            return
         missing_info = True
         name = self.ui.com_port_name_le.text()
         if name:
@@ -1108,7 +1131,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def add_trigger(self, row: int, column: int) -> None:
         """
-        add a continuous flow pump
+        add a trigger
 
         Args:
             row (int): row number of position
@@ -1147,6 +1170,51 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": None,
                 "Name": name,
                 "Status": "",
+                "Position": [10 + row * 220, 10 + column * 220],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_svm(self, row: int, column: int) -> None:
+        """
+        add a svm board
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.svm_name_le.text()
+            if name:
+                if name in self.svm_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "SVM Board name is missing",
+                    "Please give a name",
+                )
+                return
+
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+                else:
+                    i2c_address = int(i2c_address)
+            else:
+                i2c_address = None
+            com_port = self.ui.com_set_cb.currentText()
+            self.svms[name] = {
+                "COM": com_port,
+                "Address": i2c_address,
+                "Name": name,
+                "Status": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 "Position": [10 + row * 220, 10 + column * 220],
             }
             self.added_item = True
@@ -1524,6 +1592,21 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsEnabled
         )
         item.setText(f"Trigger Send {trigger_name} signal")
+        self.ui.method_step_Lw.addItem(item)
+
+    def add_svm_action_to_list(self) -> None:
+        svm_name = self.ui.svm_list_cb.currentText()
+        svm_action = self.ui.svm_action_cb.currentText()
+        svm_ch = self.ui.svm_channel_cb.currentText()
+        item = QListWidgetItem()
+        item.setFlags(
+            qtc.Qt.ItemIsSelectable
+            | qtc.Qt.ItemIsEditable
+            | qtc.Qt.ItemIsDragEnabled
+            | qtc.Qt.ItemIsUserCheckable
+            | qtc.Qt.ItemIsEnabled
+        )
+        item.setText(f"SVM {svm_name} {svm_action} channel {svm_ch}")
         self.ui.method_step_Lw.addItem(item)
 
     def add_method_to_list(self) -> None:
@@ -1972,6 +2055,35 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 return False
             return True
+        elif "SVM" in words:
+            svm_name = words[1]
+            svm_action = words[2]
+            svm_cha = words[-1]
+            if svm_name not in self.svm_list:
+                self.show_msg(
+                    "Cannot operate offline component",
+                    f"Check step {num}! Component is offline",
+                )
+                return False
+            if svm_action not in ["energize", "de-energize"]:
+                self.show_msg(
+                    "Third word should be an action",
+                    f"Check step {num}!",
+                )
+                return False
+            if not svm_cha.isnumeric():
+                self.show_msg(
+                    "channel should be an integer",
+                    f"Check step {num}!",
+                )
+                return False
+            if not (int(svm_cha) > 0 & int(svm_cha) < 11):
+                self.show_msg(
+                    "channel should be an integer between 1 and 10",
+                    f"Check step {num}!",
+                )
+                return False
+            return True
         else:
             self.show_msg("Check step", f"Please check step {num} text")
             return False
@@ -2340,6 +2452,12 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
         self.ui.trigger_cb.clear()
         self.ui.trigger_cb.addItems(self.trigger_list)
+        self.ui.svm_list_cb.clear()
+        self.ui.svm_list_cb.addItems(self.svm_list)
+        self.ui.svm_action_cb.clear()
+        self.ui.svm_action_cb.addItems(["energize", "de-energize"])
+        self.ui.svm_channel_cb.clear()
+        self.ui.svm_channel_cb.addItems([f"{i}" for i in range(1, 11)])
         if len(self.liquid_pump_list) == 0:
             self.ui.frame_35.setVisible(False)
             self.ui.line_21.setVisible(False)
@@ -2482,3 +2600,20 @@ class Update_UI(QMainWindow, SystemPara):
             self.save_method_json()
             self.update_method()
         self.import_method_window.close()
+
+    def update_svm_status(self) -> None:
+        """
+        update svm channel infomation
+        """
+        try:
+            for svm_board in self.svm_list:
+                svm_sta_list = self.svms[svm_board]["Status"]
+                svm_list_status = [f"{a}" for a in svm_sta_list]
+                first_part = svm_list_status[0: 5]
+                second_part = svm_list_status[5:]
+                status_list1 = " ".join(first_part)
+                status_list2 = " ".join(second_part)
+                status_list = f"{status_list1}\n{status_list2}"
+                self.items[svm_board].set_status(status_list)
+        except Exception as e:
+            log.error(e)

@@ -79,6 +79,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.ui.log_system_data_btn.clicked.connect(self.start_log_system_data)
         self.start_system_logging.connect(self.log_system_data)
         self.ui.zero_uv_btn.clicked.connect(self.zero_uv_ui)
+        self.update_pv.connect(self.update_svm_status)
 
     def zero_uv_ui(self) -> None:
         """
@@ -147,6 +148,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.stop_vacuum_pump(vac_pump)
             for cfp in self.running_cfps.values():
                 self.queue_function(cfp.pump_stop)
+            for svm_boards in self.running_svms.values():
+                self.queue_function(svm_boards.solenoid_open, 0)
             self.threadpool.clear()
             for timer in self.timer_list:
                 timer.stop()
@@ -260,6 +263,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
                     self.items[trigger].set_status("Connected")
+                self.update_svm_status()
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )

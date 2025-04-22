@@ -209,6 +209,16 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [trigger]
                         )
+                    elif "SVM" in text:
+                        svm_name = text[1]
+                        svm_on_off = text[2]
+                        channel = text[-1]
+                        self.func[sample_num][method_number].append(
+                            self.svm_operation
+                        )
+                        self.vari[sample_num][method_number].append(
+                            [svm_name, svm_on_off, int(channel)]
+                        )
                     else:
                         self.msg_box.emit(
                             "Error", "Not recognized sequence step!"
