@@ -3543,9 +3543,15 @@ QLineEdit{
                             <verstretch>0</verstretch>
                            </sizepolicy>
                           </property>
+                          <property name="minimumSize">
+                           <size>
+                            <width>100</width>
+                            <height>0</height>
+                           </size>
+                          </property>
                           <property name="maximumSize">
                            <size>
-                            <width>250</width>
+                            <width>100</width>
                             <height>16777215</height>
                            </size>
                           </property>
@@ -3567,7 +3573,7 @@ QLineEdit{
                           </property>
                           <property name="maximumSize">
                            <size>
-                            <width>50</width>
+                            <width>400</width>
                             <height>16777215</height>
                            </size>
                           </property>
@@ -3584,7 +3590,14 @@ QLineEdit{
                          </widget>
                         </item>
                         <item>
-                         <widget class="QLineEdit" name="system_log_speed_le"/>
+                         <widget class="QLineEdit" name="system_log_speed_le">
+                          <property name="maximumSize">
+                           <size>
+                            <width>40</width>
+                            <height>16777215</height>
+                           </size>
+                          </property>
+                         </widget>
                         </item>
                         <item>
                          <widget class="QLabel" name="label_41">

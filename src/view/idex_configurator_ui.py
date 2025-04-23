@@ -1718,7 +1718,8 @@ class Ui_MainWindow(object):
         self.label_30.setObjectName(u"label_30")
         sizePolicy11.setHeightForWidth(self.label_30.sizePolicy().hasHeightForWidth())
         self.label_30.setSizePolicy(sizePolicy11)
-        self.label_30.setMaximumSize(QSize(250, 16777215))
+        self.label_30.setMinimumSize(QSize(100, 0))
+        self.label_30.setMaximumSize(QSize(100, 16777215))
         self.label_30.setLineWidth(0)
 
         self.horizontalLayout_46.addWidget(self.label_30)
@@ -1727,7 +1728,7 @@ class Ui_MainWindow(object):
         self.system_logging_cb.setObjectName(u"system_logging_cb")
         sizePolicy9.setHeightForWidth(self.system_logging_cb.sizePolicy().hasHeightForWidth())
         self.system_logging_cb.setSizePolicy(sizePolicy9)
-        self.system_logging_cb.setMaximumSize(QSize(50, 16777215))
+        self.system_logging_cb.setMaximumSize(QSize(400, 16777215))
 
         self.horizontalLayout_46.addWidget(self.system_logging_cb)
 
@@ -1739,6 +1740,7 @@ class Ui_MainWindow(object):
 
         self.system_log_speed_le = QLineEdit(self.frame_88)
         self.system_log_speed_le.setObjectName(u"system_log_speed_le")
+        self.system_log_speed_le.setMaximumSize(QSize(40, 16777215))
 
         self.horizontalLayout_46.addWidget(self.system_log_speed_le)
 

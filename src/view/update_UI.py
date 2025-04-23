@@ -237,9 +237,13 @@ class Update_UI(QMainWindow, SystemPara):
         hide the logging frequence frame
         """
         if self.ui.system_logging_cb.currentIndex() == 0:
-            self.ui.frame_41.setVisible(True)
+            self.ui.label_42.setVisible(True)
+            self.ui.system_log_speed_le.setVisible(True)
+            self.ui.label_41.setVisible(True)
         else:
-            self.ui.frame_41.setVisible(False)
+            self.ui.label_42.setVisible(False)
+            self.ui.system_log_speed_le.setVisible(False)
+            self.ui.label_41.setVisible(False)
 
     def open_i2c_window(self) -> None:
         """
