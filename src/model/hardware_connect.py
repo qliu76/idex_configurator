@@ -294,6 +294,7 @@ class SystemHardware(SystemPara):
                 else:
                     svm_obj = svm.SVMBoard(port=serial_main_1)
                 svm_obj.solenoid_open(0)
+                self.svms[svm_board]["Status"] = [0 for _ in range(10)]
                 self.running_svms[self.svm_list[i]] = svm_obj
             except Exception as e:
                 log.error(e)
