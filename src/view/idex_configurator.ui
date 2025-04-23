@@ -2456,7 +2456,7 @@ QLineEdit{
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
-                   <height>40</height>
+                   <height>0</height>
                   </size>
                  </property>
                  <property name="maximumSize">
@@ -2496,7 +2496,7 @@ QLineEdit{
                   <item>
                    <widget class="QLabel" name="label_84">
                     <property name="sizePolicy">
-                     <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+                     <sizepolicy hsizetype="Expanding" vsizetype="Minimum">
                       <horstretch>0</horstretch>
                       <verstretch>0</verstretch>
                      </sizepolicy>
@@ -2523,6 +2523,18 @@ QLineEdit{
                   </item>
                   <item>
                    <widget class="Line" name="line_21">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>5</height>
+                     </size>
+                    </property>
                     <property name="frameShadow">
                      <enum>QFrame::Plain</enum>
                     </property>
@@ -4094,6 +4106,18 @@ QLineEdit{
                   </item>
                   <item>
                    <widget class="Line" name="line_22">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>5</height>
+                     </size>
+                    </property>
                     <property name="frameShadow">
                      <enum>QFrame::Plain</enum>
                     </property>
@@ -4194,6 +4218,18 @@ QLineEdit{
                   </item>
                   <item>
                    <widget class="Line" name="line_25">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>5</height>
+                     </size>
+                    </property>
                     <property name="frameShadow">
                      <enum>QFrame::Plain</enum>
                     </property>
@@ -4204,6 +4240,18 @@ QLineEdit{
                   </item>
                   <item>
                    <widget class="QFrame" name="frame_41">
+                    <property name="sizePolicy">
+                     <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
+                      <horstretch>0</horstretch>
+                      <verstretch>0</verstretch>
+                     </sizepolicy>
+                    </property>
+                    <property name="maximumSize">
+                     <size>
+                      <width>16777215</width>
+                      <height>35</height>
+                     </size>
+                    </property>
                     <property name="frameShape">
                      <enum>QFrame::NoFrame</enum>
                     </property>

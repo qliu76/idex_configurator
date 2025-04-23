@@ -1269,7 +1269,7 @@ class Ui_MainWindow(object):
         self.frame_81.setObjectName(u"frame_81")
         sizePolicy3.setHeightForWidth(self.frame_81.sizePolicy().hasHeightForWidth())
         self.frame_81.setSizePolicy(sizePolicy3)
-        self.frame_81.setMinimumSize(QSize(0, 40))
+        self.frame_81.setMinimumSize(QSize(0, 0))
         self.frame_81.setMaximumSize(QSize(16777215, 550))
         self.frame_81.setFrameShape(QFrame.NoFrame)
         self.frame_81.setFrameShadow(QFrame.Plain)
@@ -1281,8 +1281,11 @@ class Ui_MainWindow(object):
         self.verticalLayout_8.setContentsMargins(5, 0, 5, 5)
         self.label_84 = QLabel(self.frame_81)
         self.label_84.setObjectName(u"label_84")
-        sizePolicy1.setHeightForWidth(self.label_84.sizePolicy().hasHeightForWidth())
-        self.label_84.setSizePolicy(sizePolicy1)
+        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        sizePolicy8.setHorizontalStretch(0)
+        sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.label_84.sizePolicy().hasHeightForWidth())
+        self.label_84.setSizePolicy(sizePolicy8)
         self.label_84.setMaximumSize(QSize(16777215, 30))
         self.label_84.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
         self.label_84.setFrameShape(QFrame.NoFrame)
@@ -1292,6 +1295,9 @@ class Ui_MainWindow(object):
 
         self.line_21 = QFrame(self.frame_81)
         self.line_21.setObjectName(u"line_21")
+        sizePolicy.setHeightForWidth(self.line_21.sizePolicy().hasHeightForWidth())
+        self.line_21.setSizePolicy(sizePolicy)
+        self.line_21.setMaximumSize(QSize(16777215, 5))
         self.line_21.setFrameShadow(QFrame.Plain)
         self.line_21.setFrameShape(QFrame.Shape.HLine)
 
@@ -1299,9 +1305,6 @@ class Ui_MainWindow(object):
 
         self.frame_35 = QFrame(self.frame_81)
         self.frame_35.setObjectName(u"frame_35")
-        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-        sizePolicy8.setHorizontalStretch(0)
-        sizePolicy8.setVerticalStretch(0)
         sizePolicy8.setHeightForWidth(self.frame_35.sizePolicy().hasHeightForWidth())
         self.frame_35.setSizePolicy(sizePolicy8)
         self.frame_35.setMaximumSize(QSize(16777215, 100))
@@ -1968,6 +1971,9 @@ class Ui_MainWindow(object):
 
         self.line_22 = QFrame(self.frame_81)
         self.line_22.setObjectName(u"line_22")
+        sizePolicy.setHeightForWidth(self.line_22.sizePolicy().hasHeightForWidth())
+        self.line_22.setSizePolicy(sizePolicy)
+        self.line_22.setMaximumSize(QSize(16777215, 5))
         self.line_22.setFrameShadow(QFrame.Plain)
         self.line_22.setFrameShape(QFrame.Shape.HLine)
 
@@ -2012,6 +2018,9 @@ class Ui_MainWindow(object):
 
         self.line_25 = QFrame(self.frame_81)
         self.line_25.setObjectName(u"line_25")
+        sizePolicy.setHeightForWidth(self.line_25.sizePolicy().hasHeightForWidth())
+        self.line_25.setSizePolicy(sizePolicy)
+        self.line_25.setMaximumSize(QSize(16777215, 5))
         self.line_25.setFrameShadow(QFrame.Plain)
         self.line_25.setFrameShape(QFrame.Shape.HLine)
 
@@ -2019,6 +2028,9 @@ class Ui_MainWindow(object):
 
         self.frame_41 = QFrame(self.frame_81)
         self.frame_41.setObjectName(u"frame_41")
+        sizePolicy3.setHeightForWidth(self.frame_41.sizePolicy().hasHeightForWidth())
+        self.frame_41.setSizePolicy(sizePolicy3)
+        self.frame_41.setMaximumSize(QSize(16777215, 35))
         self.frame_41.setFrameShape(QFrame.NoFrame)
         self.frame_41.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_57 = QHBoxLayout(self.frame_41)
