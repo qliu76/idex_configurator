@@ -280,6 +280,12 @@ You can also run system and choose a configuration.</string>
         <layout class="QHBoxLayout" name="horizontalLayout_4">
          <item>
           <widget class="QFrame" name="frame_2">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
            <property name="frameShape">
             <enum>QFrame::StyledPanel</enum>
            </property>
@@ -2748,7 +2754,14 @@ QLineEdit{
                          </widget>
                         </item>
                         <item>
-                         <widget class="QLineEdit" name="volume_input"/>
+                         <widget class="QLineEdit" name="volume_input">
+                          <property name="maximumSize">
+                           <size>
+                            <width>75</width>
+                            <height>16777215</height>
+                           </size>
+                          </property>
+                         </widget>
                         </item>
                         <item>
                          <widget class="QLabel" name="label_78">
@@ -2886,7 +2899,7 @@ QLineEdit{
                      </size>
                     </property>
                     <property name="frameShape">
-                     <enum>QFrame::StyledPanel</enum>
+                     <enum>QFrame::NoFrame</enum>
                     </property>
                     <property name="frameShadow">
                      <enum>QFrame::Raised</enum>
@@ -3455,7 +3468,7 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="frameShape">
-                        <enum>QFrame::Box</enum>
+                        <enum>QFrame::NoFrame</enum>
                        </property>
                        <property name="frameShadow">
                         <enum>QFrame::Sunken</enum>
@@ -3732,7 +3745,7 @@ QLineEdit{
                         </size>
                        </property>
                        <property name="frameShape">
-                        <enum>QFrame::StyledPanel</enum>
+                        <enum>QFrame::NoFrame</enum>
                        </property>
                        <property name="frameShadow">
                         <enum>QFrame::Raised</enum>
@@ -4104,7 +4117,7 @@ QLineEdit{
                      </size>
                     </property>
                     <property name="frameShape">
-                     <enum>QFrame::StyledPanel</enum>
+                     <enum>QFrame::NoFrame</enum>
                     </property>
                     <property name="frameShadow">
                      <enum>QFrame::Raised</enum>
@@ -4192,7 +4205,7 @@ QLineEdit{
                   <item>
                    <widget class="QFrame" name="frame_41">
                     <property name="frameShape">
-                     <enum>QFrame::StyledPanel</enum>
+                     <enum>QFrame::NoFrame</enum>
                     </property>
                     <property name="frameShadow">
                      <enum>QFrame::Raised</enum>
@@ -4254,7 +4267,7 @@ QLineEdit{
                        </property>
                        <property name="maximumSize">
                         <size>
-                         <width>60</width>
+                         <width>30</width>
                          <height>16777215</height>
                         </size>
                        </property>
@@ -4280,7 +4293,7 @@ QLineEdit{
                       <widget class="QComboBox" name="svm_action_cb">
                        <property name="maximumSize">
                         <size>
-                         <width>75</width>
+                         <width>200</width>
                          <height>16777215</height>
                         </size>
                        </property>
@@ -5936,14 +5949,14 @@ Step</string>
       </widget>
       <widget class="QFrame" name="frame_24">
        <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <sizepolicy hsizetype="Maximum" vsizetype="Expanding">
          <horstretch>0</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
        <property name="minimumSize">
         <size>
-         <width>500</width>
+         <width>400</width>
          <height>0</height>
         </size>
        </property>
@@ -5992,6 +6005,12 @@ Step</string>
          <layout class="QVBoxLayout" name="verticalLayout_2">
           <item>
            <widget class="QFrame" name="frame_15">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -6072,9 +6091,15 @@ Step</string>
           </item>
           <item>
            <widget class="QGraphicsView" name="system_view">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
             <property name="minimumSize">
              <size>
-              <width>490</width>
+              <width>400</width>
               <height>650</height>
              </size>
             </property>
@@ -6120,7 +6145,7 @@ Step</string>
           <item>
            <widget class="QFrame" name="frame_25">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>

@@ -339,7 +339,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     elif pos == np.nan:
                         self.items[valve_name].set_status("Valve disconnected")
                     else:
-                        self.move_valve(self.running_valves[valve], target)
+                        self.move_valve(
+                            self.running_valves[valve], target, "default")
                         pos1 = self.get_valve_position(
                             self.running_valves[valve]
                         )

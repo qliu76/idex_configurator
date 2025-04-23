@@ -285,6 +285,7 @@ class SystemHardware(SystemPara):
 
                 if i2c:
                     svm_obj = svm.SVMBoard(
+                        is_i2c=True,
                         serial_main=serial_main_1,
                         device_address=self.svms[
                             svm_board

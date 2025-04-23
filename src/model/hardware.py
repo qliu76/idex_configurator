@@ -206,9 +206,11 @@ class Hardware(SystemHardware, SystemPara):
             if pos:
                 if pos > 0:
                     pos_volume = round(
-                        (pump_step - pos) / pump_step * pump_volume, 1)
+                        (pump_step - pos) / pump_step * pump_volume, 1
+                    )
                     self.pump_status.emit(
-                        pump_num, f"At {pos}\nvolume: {pos_volume} uL")
+                        pump_num, f"At {pos}\nvolume: {pos_volume} uL"
+                    )
                 else:
                     self.pump_status.emit(pump_num, "Home Pump")
             else:
@@ -267,15 +269,15 @@ class Hardware(SystemHardware, SystemPara):
             if liquid_pump:
                 self.pump_status.emit(pump_num, "Homing Pump")
                 flowrate = (
-                    self.liquid_pumps[
-                        self.liquid_pump_list[pump_num]]["Volume"]
+                    self.liquid_pumps[self.liquid_pump_list[pump_num]][
+                        "Volume"
+                    ]
                     * 1000
                 )
                 self.queue_function(liquid_pump.pump_home, flowrate)
                 self.wait_for_pump_move(liquid_pump)
                 pos = self.get_liquid_pump_position(liquid_pump)
-                self.pump_status.emit(pump_num,
-                                      f"Pump Homed!  At pos {pos}")
+                self.pump_status.emit(pump_num, f"Pump Homed!  At pos {pos}")
         except Exception as e:
             log.error(e)
 
@@ -380,7 +382,9 @@ class Hardware(SystemHardware, SystemPara):
             log.error(e)
             return None
 
-    def move_valve(self, valve: object, position: int, mode: str) -> None:
+    def move_valve(
+        self, valve: object, position: int, mode: str = "default"
+    ) -> None:
         """
         move valve to position
 
@@ -534,8 +538,9 @@ class Hardware(SystemHardware, SystemPara):
             if cfp:
                 if flowrate > 0:
                     self.queue_function(cfp.pump_flow, int(flowrate * 1000))
-                    self.cfp_status.emit(cfp_num,
-                                         f"Running at {flowrate} uL/min")
+                    self.cfp_status.emit(
+                        cfp_num, f"Running at {flowrate} uL/min"
+                    )
                 else:
                     self.queue_function(cfp.pump_stop)
                     self.cfp_status.emit(cfp_num, "Pump Stopped")
@@ -573,11 +578,11 @@ class Hardware(SystemHardware, SystemPara):
             if action == "energize":
                 result = self.queue_function(svm_obj.solenoid_activate, cha)
                 if result == 1:
-                    self.svms[svm_name]["Status"][cha-1] = 1
+                    self.svms[svm_name]["Status"][cha - 1] = 1
             else:
                 result = self.queue_function(svm_obj.solenoid_deactivate, cha)
                 if result == 1:
-                    self.svms[svm_name]["Status"][cha-1] = 0
+                    self.svms[svm_name]["Status"][cha - 1] = 0
             self.update_pv.emit(True)
             self.save_json()
         except Exception as e:
