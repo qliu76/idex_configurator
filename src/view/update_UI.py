@@ -2476,6 +2476,9 @@ class Update_UI(QMainWindow, SystemPara):
         if len(self.trigger_list) == 0:
             self.ui.line_22.setVisible(False)
             self.ui.frame_42.setVisible(False)
+        if len(self.svm_list) == 0:
+            self.ui.line_25.setVisible(False)
+            self.ui.frame_41.setVisible(False)
 
     def show_tooltip(self) -> None:
         """
