@@ -46,7 +46,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.data_generated.connect(self.live_plot_window.rt_plot.plot_update)
         self.step_start.connect(self.live_plot_window.rt_plot.draw_vline)
         self.delete_vline.connect(self.live_plot_window.rt_plot.delete_vlines)
-        self.disconncet_sig.connect(self.disconnect_system)
+        self.disconnect_sig.connect(self.disconnect_system)
         self.ui.live_plot_chb.stateChanged.connect(self.open_plot_window)
         self.ui.history_plot_chb.stateChanged.connect(self.open_history_window)
         self.live_plot_window.close_plot.connect(self.check_live_plot_window)
@@ -247,7 +247,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     if pos:
-                        if pos > 0:
+                        if pos >= 0:
                             pos_volume = round(
                                 (pump_step - pos) / pump_step * pump_volume, 1
                             )
@@ -658,7 +658,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if self.system_logging:
             QMessageBox.information(
                 self,
-                "System Logging" "System is already logging",
+                "System Logging",
+                "System is already logging",
             )
             return
 

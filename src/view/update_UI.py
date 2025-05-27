@@ -62,7 +62,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     savedata = qtc.Signal(bool)
     sequence_generated = qtc.Signal(int, list, list, bool, bool, list)
-    disconncet_sig = qtc.Signal(bool)
+    disconnect_sig = qtc.Signal(bool)
 
     def __init__(self) -> None:
         """
@@ -531,7 +531,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         try:
             if self.Conn_Flag:
-                self.disconncet_sig.emit(True)
+                self.disconnect_sig.emit(True)
             existing_folder = QFileDialog.getExistingDirectory(
                 self.ui.load_system_btn,
                 "Open folder",
@@ -555,7 +555,7 @@ class Update_UI(QMainWindow, SystemPara):
         configure a new system and create blank json files
         """
         if self.Conn_Flag:
-            self.disconncet_sig.emit(True)
+            self.disconnect_sig.emit(True)
         json_list = []
         for folder_name in os.listdir(self.system_config_path):
             if os.path.isdir(
@@ -599,7 +599,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         try:
             if self.Conn_Flag:
-                self.disconncet_sig.emit(True)
+                self.disconnect_sig.emit(True)
             new_folder = QFileDialog.getExistingDirectory(
                 self.ui.load_system_btn,
                 "Open a Configured System Folder",
@@ -611,7 +611,6 @@ class Update_UI(QMainWindow, SystemPara):
                     new_folder, "methods.json"
                 )
                 self.RESULTS_PATH = os.path.join(new_folder, "Results")
-                self.read_json()
                 if self.project_name != "":
                     self.RESULTS_PATH = os.path.join(
                         self.RESULTS_PATH, self.project_name
@@ -628,6 +627,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         start connect system
         """
+        self.read_json()
         system_name = (
             self.config_file_path.replace("///", "/")
             .split("/")[-1]

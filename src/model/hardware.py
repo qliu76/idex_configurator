@@ -204,7 +204,7 @@ class Hardware(SystemHardware, SystemPara):
             pump_step = self.liquid_pumps[pump_name]["Steps"]
             pump_volume = self.liquid_pumps[pump_name]["Volume"]
             if pos:
-                if pos > 0:
+                if pos >= 0:
                     pos_volume = round(
                         (pump_step - pos) / pump_step * pump_volume, 1
                     )
