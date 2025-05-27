@@ -611,6 +611,7 @@ class Update_UI(QMainWindow, SystemPara):
                     new_folder, "methods.json"
                 )
                 self.RESULTS_PATH = os.path.join(new_folder, "Results")
+                self.read_json()
                 if self.project_name != "":
                     self.RESULTS_PATH = os.path.join(
                         self.RESULTS_PATH, self.project_name
