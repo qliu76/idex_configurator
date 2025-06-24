@@ -65,7 +65,7 @@ class WorkFlow(Instrument):
 
                 for item in list2[sample_num][method_number]:
                     text = item.split()
-                    if "uL/min" in text and len(text) > 4:
+                    if "uL/min" in text and "CFP" not in text:
                         index = text.index("at")
                         pump_name = " ".join(text[1:index])
                         running_pump = self.running_pumps[pump_name]
