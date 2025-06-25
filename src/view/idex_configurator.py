@@ -33,7 +33,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.msg_box.connect(self.show_msg)
         self.pump_status.connect(self.show_pump_status)
         self.cfp_status.connect(self.show_cfp_status)
-        self.ui.valve_list_combo.currentTextChanged.connect(self.get_vavle_pos)
+        self.ui.valve_list_combo.currentTextChanged.connect(self.get_valve_pos)
         self.sequence_generated.connect(self.get_seq_list)
         self.sequence_num.connect(self.listview_update)
         self.status_update.connect(self.status_bar_update)
@@ -90,11 +90,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
         uv_index = self.uv_list.index(uv_name)
         self.balance_uv(uv_index, uv_detector)
 
-    def get_vavle_pos(self) -> None:
+    def get_valve_pos(self) -> None:
         """
         get total positions of a valve and add the list to the combobox
         """
         try:
+            if self.ui.valve_list_combo.count() == 0:
+                return
             valve_name = self.ui.valve_list_combo.currentText()
             if not valve_name.endswith("OFF"):
                 pos_num = self.valves[valve_name]["Total_pos"] + 1
@@ -229,11 +231,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
                 self.ui.connect_btn.setDisabled(True)
                 self.ui.disconnect_btn.setDisabled(False)
-                if len(self.signal_list) > 0:
+                if len(self.signal_name_list) > 0:
                     self.ui.live_plot_chb.setVisible(True)
+                else:
+                    self.ui.live_plot_chb.setVisible(False)
                 self.btn_status_ready()
                 self.ui.log_system_data_btn.setEnabled(True)
-                if len(self.signal_list) != 0:
+                if len(self.signal_name_list) != 0:
                     self.status1.show()
                     self.vline1.show
                 if len(self.uv_list) != 0:

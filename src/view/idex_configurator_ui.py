@@ -2327,7 +2327,7 @@ class Ui_MainWindow(object):
         self.run_btn.setObjectName(u"run_btn")
         sizePolicy9.setHeightForWidth(self.run_btn.sizePolicy().hasHeightForWidth())
         self.run_btn.setSizePolicy(sizePolicy9)
-        self.run_btn.setMinimumSize(QSize(77, 30))
+        self.run_btn.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_48.addWidget(self.run_btn)
 
@@ -2335,7 +2335,7 @@ class Ui_MainWindow(object):
         self.stop_btn.setObjectName(u"stop_btn")
         sizePolicy9.setHeightForWidth(self.stop_btn.sizePolicy().hasHeightForWidth())
         self.stop_btn.setSizePolicy(sizePolicy9)
-        self.stop_btn.setMinimumSize(QSize(77, 30))
+        self.stop_btn.setMinimumSize(QSize(77, 50))
 
         self.horizontalLayout_48.addWidget(self.stop_btn)
 
@@ -2933,7 +2933,7 @@ class Ui_MainWindow(object):
 "\n"
 "You can configurate a system from a blank template and save the configuration file.\n"
 "\n"
-"You can also choose an existing configuration file and modify the file or save as a new file.\n"
+"You can choose an existing configuration file and modify the file or save as a new file.\n"
 "\n"
 "You can also run system and choose a configuration.", None))
 #if QT_CONFIG(tooltip)
@@ -3110,7 +3110,7 @@ class Ui_MainWindow(object):
         self.del_step_btn.setToolTip(QCoreApplication.translate("MainWindow", u"delete a step in the method", None))
 #endif // QT_CONFIG(tooltip)
         self.del_step_btn.setText(QCoreApplication.translate("MainWindow", u"Delete\n"
-"Step", None))
+"Steps", None))
         self.run_btn.setText(QCoreApplication.translate("MainWindow", u"Run Selected Lines", None))
         self.stop_btn.setText(QCoreApplication.translate("MainWindow", u"Stop", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.Method_dev_tab), QCoreApplication.translate("MainWindow", u"Method Dev", None))

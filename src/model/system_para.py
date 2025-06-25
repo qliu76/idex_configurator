@@ -155,7 +155,7 @@ class SystemPara:
         self.cfps = {}
         self.triggers = {}
         self.svms = {}
-        self.project_name = ""
+        self.project_name = "Default"
         self.save_json()
         self.list_methods = {}
         self.list_sequences = {}

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QLabel,
     QToolTip,
+    QMenu,
 )
 
 from model import SystemPara
@@ -146,9 +147,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.add_trigger_btn.clicked.connect(
             self.add_trigger_action_to_list
         )
-        self.ui.add_svm_btn.clicked.connect(
-            self.add_svm_action_to_list
-        )
+        self.ui.add_svm_btn.clicked.connect(self.add_svm_action_to_list)
         self.ui.add_high_method_btn.clicked.connect(self.add_method_to_list)
         self.ui.del_step_btn.clicked.connect(self.del_fr_list)
         self.ui.save_method_btn.clicked.connect(self.save_method)
@@ -195,6 +194,11 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
         self.ui.com_refresh_btn.clicked.connect(self.scan_com_port)
 
+        self.ui.method_step_Lw.setContextMenuPolicy(qtc.Qt.CustomContextMenu)
+        self.ui.method_step_Lw.customContextMenuRequested.connect(
+            self.show_context_menu
+        )
+
         self.ui.add_to_method_lw.itemClicked.connect(self.show_tooltip)
         self.ui.lineEdit.textChanged.connect(
             lambda: self.filename_verify("self.ui.lineEdit")
@@ -231,6 +235,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.status2.setVisible(False)
         self.vline2.setVisible(False)
         self.ui.zero_uv_btn.setVisible(False)
+
+        self.copy_items = []
 
     def hide_log_frequence(self) -> None:
         """
@@ -492,8 +498,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.modify_item_bool = [True, True, False, False, False]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.svms[item]["Name"])
-                self.ui.modify_com_cb.setCurrentText(
-                    self.svms[item]["COM"])
+                self.ui.modify_com_cb.setCurrentText(self.svms[item]["COM"])
                 self.ui.modify_i2c_le.setText(str(self.svms[item]["Address"]))
                 return
 
@@ -513,11 +518,13 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.tabWidget.setCurrentIndex(1)
         self.ui.json_file_name.setText(filename.split("/")[-1])
         self.read_json()
-        if self.project_name != "":
-            self.RESULTS_PATH = os.path.join(
-                self.RESULTS_PATH, self.project_name
-            )
-            self.ui.project_name_le.setText(self.project_name)
+        if self.project_name == "":
+            self.project_name = "Default"
+            self.save_json()
+        self.RESULTS_PATH = os.path.join(
+            self.RESULTS_PATH, self.project_name
+        )
+        self.ui.project_name_le.setText(self.project_name)
         dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
         dir = "\\".join(dir)
         self.ui.label_25.setText(f"{dir}\\")
@@ -612,11 +619,13 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 self.RESULTS_PATH = os.path.join(new_folder, "Results")
                 self.read_json()
-                if self.project_name != "":
-                    self.RESULTS_PATH = os.path.join(
-                        self.RESULTS_PATH, self.project_name
-                    )
-                    self.ui.project_name_le.setText(self.project_name)
+                if self.project_name == "":
+                    self.project_name = "Default"
+                    self.save_json()
+                self.RESULTS_PATH = os.path.join(
+                    self.RESULTS_PATH, self.project_name
+                )
+                self.ui.project_name_le.setText(self.project_name)
                 dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
                 dir = "\\".join(dir)
                 self.ui.label_25.setText(f"{dir}\\")
@@ -635,6 +644,7 @@ class Update_UI(QMainWindow, SystemPara):
             .split(".")[0]
         )
         self.ui.configure_lbl.setText(system_name)
+        log.info(f"{system_name} loaded!")
         self.show_all_items()
         self.draw_scene.clear()
         self.set_items_pic()
@@ -796,7 +806,8 @@ class Update_UI(QMainWindow, SystemPara):
         if len(self.com_ports_list) > 3:
             self.show_msg(
                 "Only 3 COM ports allowed",
-                "Change COM in Config file directly")
+                "Change COM in Config file directly",
+            )
             return
         missing_info = True
         name = self.ui.com_port_name_le.text()
@@ -1639,9 +1650,12 @@ class Update_UI(QMainWindow, SystemPara):
         delete a method from the sequence list
         """
         if self.ui.method_step_Lw.count() > 1:
-            cur_row = self.ui.method_step_Lw.currentRow()
-            self.ui.method_step_Lw.takeItem(cur_row)
-            self.ui.method_step_Lw.setCurrentRow(cur_row)
+            selected_items = self.ui.method_step_Lw.selectedItems()
+            for cur_row in selected_items:
+                self.ui.method_step_Lw.setCurrentItem(cur_row)
+                cur_row_num = self.ui.method_step_Lw.currentRow()
+                self.ui.method_step_Lw.takeItem(cur_row_num)
+                self.ui.method_step_Lw.setCurrentRow(cur_row_num)
         else:
             self.del_all()
 
@@ -2198,8 +2212,8 @@ class Update_UI(QMainWindow, SystemPara):
             method = self.ui.avail_method_lw_4.currentItem().text()
             self.ui.statusBar.showMessage(
                 f"Running method: {method}: "
-                + f"(step{position[2]+1}/{self.ui.method_step_Lw_2.count()}) "
-                + f"for cycle {position[0] + 1}"
+                + f"(step{position[2] + 1}/{self.ui.method_step_Lw_2.count()})"
+                + f" for cycle {position[0] + 1}"
             )
         else:
             if position[4]:
@@ -2214,7 +2228,7 @@ class Update_UI(QMainWindow, SystemPara):
                 total_steps = self.ui.method_step_Lw_2.count()
             self.ui.statusBar.showMessage(
                 f"Running method: {method}: "
-                + f"(step{position[2]+1}/{total_steps}) "
+                + f"(step{position[2] + 1}/{total_steps}) "
             )
 
     def generate_quick_run(self) -> None:
@@ -2330,7 +2344,7 @@ class Update_UI(QMainWindow, SystemPara):
                         if not self.step_check(step, num + 1):
                             self.show_msg(
                                 "Check Method",
-                                f"Check step {num+1} of {method}",
+                                f"Check step {num + 1} of {method}",
                             )
                             self.ui.sequence_step_lw.setCurrentRow(x)
                             self.ui.method_step_Lw.setCurrentRow(num)
@@ -2394,8 +2408,12 @@ class Update_UI(QMainWindow, SystemPara):
         """
         delete a method from full run list
         """
-        highlighted_method = self.ui.sequence_step_lw.currentRow()
-        self.ui.sequence_step_lw.takeItem(highlighted_method)
+        if self.ui.sequence_step_lw.count() > 1:
+            selected_items = self.ui.sequence_step_lw.selectedItems()
+            for cur_row in selected_items:
+                self.ui.sequence_step_lw.setCurrentItem(cur_row)
+                cur_row_num = self.ui.sequence_step_lw.currentRow()
+                self.ui.sequence_step_lw.takeItem(cur_row_num)
 
     def set_folder(self) -> None:
         """
@@ -2437,53 +2455,94 @@ class Update_UI(QMainWindow, SystemPara):
         """
         initialize the UI for method devlopment
         """
-        self.ui.pump_list_combo.clear()
-        self.ui.pump_list_combo.addItems(self.liquid_pump_list)
-        self.ui.pump_list_combo_2.clear()
-        self.ui.pump_list_combo_2.addItems(self.liquid_pump_list)
-        self.ui.valve_list_combo.clear()
-        self.ui.valve_list_combo.addItems(self.valve_list)
-        self.ui.vacuum_list_combo.clear()
-        self.ui.vacuum_list_combo.addItems(self.degasser_list)
-        self.ui.uv_cb.clear()
-        self.ui.uv_cb.addItems(self.uv_list)
-        self.ui.uv_cb_2.clear()
-        self.ui.uv_cb_2.addItems(self.uv_list)
-        self.ui.uv_cb_3.clear()
-        self.ui.uv_cb_3.addItems(self.uv_list)
-        self.ui.cfp_cb.clear()
-        self.ui.cfp_cb.addItems(self.cfp_list)
-        self.ui.uv_action_cb.clear()
-        self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
-        self.ui.trigger_cb.clear()
-        self.ui.trigger_cb.addItems(self.trigger_list)
-        self.ui.svm_list_cb.clear()
-        self.ui.svm_list_cb.addItems(self.svm_list)
-        self.ui.svm_action_cb.clear()
-        self.ui.svm_action_cb.addItems(["energize", "de-energize"])
-        self.ui.svm_channel_cb.clear()
-        self.ui.svm_channel_cb.addItems([f"{i}" for i in range(1, 11)])
-        if len(self.liquid_pump_list) == 0:
-            self.ui.frame_35.setVisible(False)
-            self.ui.line_21.setVisible(False)
-        if len(self.degasser_list) == 0:
-            self.ui.frame_86.setVisible(False)
-            self.ui.line_8.setVisible(False)
-        if len(self.valve_list) == 0:
-            self.ui.frame_45.setVisible(False)
-            self.ui.line_2.setVisible(False)
-        if len(self.uv_list) == 0:
-            self.ui.frame_34.setVisible(False)
-            self.ui.line_4.setVisible(False)
-        if len(self.cfp_list) == 0:
-            self.ui.line_20.setVisible(False)
-            self.ui.frame_38.setVisible(False)
-        if len(self.trigger_list) == 0:
-            self.ui.line_22.setVisible(False)
-            self.ui.frame_42.setVisible(False)
-        if len(self.svm_list) == 0:
-            self.ui.line_25.setVisible(False)
-            self.ui.frame_41.setVisible(False)
+        try:
+            self.ui.pump_list_combo.clear()
+            self.ui.pump_list_combo.addItems(self.liquid_pump_list)
+            self.ui.pump_list_combo_2.clear()
+            self.ui.pump_list_combo_2.addItems(self.liquid_pump_list)
+            self.ui.valve_list_combo.clear()
+            self.ui.valve_list_combo.addItems(self.valve_list)
+            self.ui.vacuum_list_combo.clear()
+            self.ui.vacuum_list_combo.addItems(self.degasser_list)
+            self.ui.uv_cb.clear()
+            self.ui.uv_cb.addItems(self.uv_list)
+            self.ui.uv_cb_2.clear()
+            self.ui.uv_cb_2.addItems(self.uv_list)
+            self.ui.uv_cb_3.clear()
+            self.ui.uv_cb_3.addItems(self.uv_list)
+            self.ui.cfp_cb.clear()
+            self.ui.cfp_cb.addItems(self.cfp_list)
+            self.ui.uv_action_cb.clear()
+            self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
+            self.ui.trigger_cb.clear()
+            self.ui.trigger_cb.addItems(self.trigger_list)
+            self.ui.svm_list_cb.clear()
+            self.ui.svm_list_cb.addItems(self.svm_list)
+            self.ui.svm_action_cb.clear()
+            self.ui.svm_action_cb.addItems(["energize", "de-energize"])
+            self.ui.svm_channel_cb.clear()
+            self.ui.svm_channel_cb.addItems([f"{i}" for i in range(1, 11)])
+            if len(self.liquid_pump_list) == 0:
+                self.ui.frame_35.setVisible(False)
+                self.ui.line_21.setVisible(False)
+            else:
+                self.ui.frame_35.setVisible(True)
+                self.ui.line_21.setVisible(True)
+            if len(self.degasser_list) == 0:
+                self.ui.frame_86.setVisible(False)
+                self.ui.line_8.setVisible(False)
+            else:
+                self.ui.frame_86.setVisible(True)
+                self.ui.line_8.setVisible(True)
+            if len(self.valve_list) == 0:
+                self.ui.frame_45.setVisible(False)
+                self.ui.line_2.setVisible(False)
+            else:
+                self.ui.frame_45.setVisible(True)
+                self.ui.line_2.setVisible(True)
+            if len(self.uv_list) == 0:
+                self.ui.frame_34.setVisible(False)
+                self.ui.line_4.setVisible(False)
+            else:
+                self.ui.frame_34.setVisible(True)
+                self.ui.line_4.setVisible(True)
+            if len(self.cfp_list) == 0:
+                self.ui.line_20.setVisible(False)
+                self.ui.frame_38.setVisible(False)
+            else:
+                self.ui.line_20.setVisible(True)
+                self.ui.frame_38.setVisible(True)
+            if len(self.trigger_list) == 0:
+                self.ui.line_22.setVisible(False)
+                self.ui.frame_42.setVisible(False)
+            else:
+                self.ui.line_22.setVisible(True)
+                self.ui.frame_42.setVisible(True)
+            if len(self.svm_list) == 0:
+                self.ui.line_25.setVisible(False)
+                self.ui.frame_41.setVisible(False)
+            else:
+                self.ui.line_25.setVisible(True)
+                self.ui.frame_41.setVisible(True)
+            if (
+                len(
+                    [
+                        signal
+                        for sig_list in self.signal_list
+                        for signal in sig_list
+                    ]
+                )
+                == 0
+            ):
+                self.ui.line_3.setVisible(False)
+                self.ui.frame_40.setVisible(False)
+                self.ui.log_system_data_btn.setVisible(False)
+            else:
+                self.ui.line_3.setVisible(True)
+                self.ui.frame_40.setVisible(True)
+                self.ui.log_system_data_btn.setVisible(True)
+        except Exception as e:
+            log.error(e)
 
     def show_tooltip(self) -> None:
         """
@@ -2617,7 +2676,7 @@ class Update_UI(QMainWindow, SystemPara):
             for svm_board in self.svm_list:
                 svm_sta_list = self.svms[svm_board]["Status"]
                 svm_list_status = [f"{a}" for a in svm_sta_list]
-                first_part = svm_list_status[0: 5]
+                first_part = svm_list_status[0:5]
                 second_part = svm_list_status[5:]
                 status_list1 = " ".join(first_part)
                 status_list2 = " ".join(second_part)
@@ -2625,3 +2684,43 @@ class Update_UI(QMainWindow, SystemPara):
                 self.items[svm_board].set_status(status_list)
         except Exception as e:
             log.error(e)
+
+    def show_context_menu(self, pos) -> None:
+        """
+        show context menu
+        """
+        menu = QMenu()
+        if self.ui.method_step_Lw.selectedItems():
+            action1 = menu.addAction("Copy selected lines")
+            action1.triggered.connect(self.copy_lines)
+            if len(self.copy_items) > 0:
+                action3 = menu.addAction("Insert before selected row")
+                action3.triggered.connect(self.insert_lines_before)
+                action2 = menu.addAction("Insert after selected row")
+                action2.triggered.connect(self.insert_lines_after)
+
+        menu.exec(self.ui.method_step_Lw.mapToGlobal(pos))
+
+    def copy_lines(self) -> None:
+        """
+        copy the selected items in the list
+        """
+        self.copy_items = self.ui.method_step_Lw.selectedItems()
+
+    def insert_lines_after(self) -> None:
+        """
+        insert copied lines after highlighted line
+        """
+        current_row = self.ui.method_step_Lw.currentRow()
+        for item in self.copy_items:
+            self.ui.method_step_Lw.insertItem(current_row + 1, item.text())
+            current_row += 1
+
+    def insert_lines_before(self) -> None:
+        """
+        insert copied lines before highlighted line
+        """
+        current_row = self.ui.method_step_Lw.currentRow()
+        for item in self.copy_items:
+            self.ui.method_step_Lw.insertItem(current_row, item.text())
+            current_row += 1

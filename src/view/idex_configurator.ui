@@ -199,7 +199,7 @@ QListWidget:disabled{
 
 You can configurate a system from a blank template and save the configuration file.
 
-You can also choose an existing configuration file and modify the file or save as a new file.
+You can choose an existing configuration file and modify the file or save as a new file.
 
 You can also run system and choose a configuration.</string>
               </property>
@@ -4937,7 +4937,7 @@ New</string>
                        </property>
                        <property name="text">
                         <string>Delete
-Step</string>
+Steps</string>
                        </property>
                       </widget>
                      </item>
@@ -5001,7 +5001,7 @@ Step</string>
                        <property name="minimumSize">
                         <size>
                          <width>77</width>
-                         <height>30</height>
+                         <height>50</height>
                         </size>
                        </property>
                        <property name="text">
@@ -5020,7 +5020,7 @@ Step</string>
                        <property name="minimumSize">
                         <size>
                          <width>77</width>
-                         <height>30</height>
+                         <height>50</height>
                         </size>
                        </property>
                        <property name="text">
