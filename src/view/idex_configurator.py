@@ -231,15 +231,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
                 self.ui.connect_btn.setDisabled(True)
                 self.ui.disconnect_btn.setDisabled(False)
-                if len(self.signal_name_list) > 0:
+                signal_list = []
+                for signal in self.signal_list:
+                    signal_list.extend(signal)
+                if len(signal_list) > 0:
                     self.ui.live_plot_chb.setVisible(True)
+                    self.status1.show()
+                    self.vline1.show
                 else:
                     self.ui.live_plot_chb.setVisible(False)
                 self.btn_status_ready()
                 self.ui.log_system_data_btn.setEnabled(True)
-                if len(self.signal_name_list) != 0:
-                    self.status1.show()
-                    self.vline1.show
                 if len(self.uv_list) != 0:
                     self.status2.show()
                     self.vline2.show()

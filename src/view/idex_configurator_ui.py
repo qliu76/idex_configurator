@@ -1938,6 +1938,7 @@ class Ui_MainWindow(object):
 
         self.cfp_cb = QComboBox(self.frame_38)
         self.cfp_cb.setObjectName(u"cfp_cb")
+        self.cfp_cb.setMaximumSize(QSize(75, 16777215))
 
         self.horizontalLayout_55.addWidget(self.cfp_cb)
 
@@ -1955,7 +1956,7 @@ class Ui_MainWindow(object):
         sizePolicy10.setHeightForWidth(self.cfp_flow_rate_le.sizePolicy().hasHeightForWidth())
         self.cfp_flow_rate_le.setSizePolicy(sizePolicy10)
         self.cfp_flow_rate_le.setMinimumSize(QSize(30, 0))
-        self.cfp_flow_rate_le.setMaximumSize(QSize(40, 16777215))
+        self.cfp_flow_rate_le.setMaximumSize(QSize(75, 16777215))
 
         self.horizontalLayout_55.addWidget(self.cfp_flow_rate_le)
 

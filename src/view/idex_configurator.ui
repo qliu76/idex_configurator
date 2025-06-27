@@ -4046,7 +4046,14 @@ QLineEdit{
                       </widget>
                      </item>
                      <item>
-                      <widget class="QComboBox" name="cfp_cb"/>
+                      <widget class="QComboBox" name="cfp_cb">
+                       <property name="maximumSize">
+                        <size>
+                         <width>75</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                      </widget>
                      </item>
                      <item>
                       <widget class="QLabel" name="label_37">
@@ -4086,7 +4093,7 @@ QLineEdit{
                        </property>
                        <property name="maximumSize">
                         <size>
-                         <width>40</width>
+                         <width>75</width>
                          <height>16777215</height>
                         </size>
                        </property>
