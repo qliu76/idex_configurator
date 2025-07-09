@@ -624,7 +624,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.save_json()
                 self.RESULTS_PATH = os.path.join(
                     self.RESULTS_PATH, self.project_name
-                )
+                ).replace("\\", "/")
+                os.makedirs(self.RESULTS_PATH, exist_ok=True)
                 self.ui.project_name_le.setText(self.project_name)
                 dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
                 dir = "\\".join(dir)
