@@ -788,6 +788,28 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_12.addWidget(self.modify_extra2_fr)
 
+        self.modify_extra3_fr = QFrame(self.frame_20)
+        self.modify_extra3_fr.setObjectName(u"modify_extra3_fr")
+        self.modify_extra3_fr.setFrameShape(QFrame.StyledPanel)
+        self.modify_extra3_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_65 = QHBoxLayout(self.modify_extra3_fr)
+        self.horizontalLayout_65.setSpacing(0)
+        self.horizontalLayout_65.setObjectName(u"horizontalLayout_65")
+        self.horizontalLayout_65.setContentsMargins(0, 0, 0, 0)
+        self.extra_name3_lbl = QLabel(self.modify_extra3_fr)
+        self.extra_name3_lbl.setObjectName(u"extra_name3_lbl")
+        self.extra_name3_lbl.setMinimumSize(QSize(100, 0))
+
+        self.horizontalLayout_65.addWidget(self.extra_name3_lbl)
+
+        self.extra3_le = QLineEdit(self.modify_extra3_fr)
+        self.extra3_le.setObjectName(u"extra3_le")
+
+        self.horizontalLayout_65.addWidget(self.extra3_le)
+
+
+        self.verticalLayout_12.addWidget(self.modify_extra3_fr)
+
         self.check_i2c_fr = QFrame(self.frame_20)
         self.check_i2c_fr.setObjectName(u"check_i2c_fr")
         self.check_i2c_fr.setFrameShape(QFrame.NoFrame)
@@ -2981,6 +3003,7 @@ class Ui_MainWindow(object):
         self.label_17.setText(QCoreApplication.translate("MainWindow", u"I2C Address:", None))
         self.extra_name1_lbl.setText(QCoreApplication.translate("MainWindow", u"Extra 1:", None))
         self.extra_name2_lbl.setText(QCoreApplication.translate("MainWindow", u"Extra 2:", None))
+        self.extra_name3_lbl.setText(QCoreApplication.translate("MainWindow", u"Extra 3: ", None))
         self.modify_i2c_chb.setText(QCoreApplication.translate("MainWindow", u"is I2C", None))
         self.modify_item_btn.setText(QCoreApplication.translate("MainWindow", u"Modify Selected", None))
         self.delete_item_btn.setText(QCoreApplication.translate("MainWindow", u"Delete Selected", None))

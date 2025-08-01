@@ -365,7 +365,13 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.frame_24.setHidden(False)
 
     def hide_modify_frame(
-        self, bool1: bool, bool2: bool, bool3: bool, bool4: bool, bool5: bool
+        self,
+        bool1: bool,
+        bool2: bool,
+        bool3: bool,
+        bool4: bool,
+        bool5: bool,
+        bool6: bool,
     ) -> None:
         """
         whether to hide/show item modify frame
@@ -376,12 +382,14 @@ class Update_UI(QMainWindow, SystemPara):
             bool3 (bool): whether to show modify_extra1_fr
             bool4 (bool): whether to show modify_extra2_fr
             bool5 (bool): whether to show check_i2c_fr
+            bool6 (bool): whether to show modify_extra3_fr
         """
         self.ui.modify_com_fr.setVisible(bool1)
         self.ui.modify_i2c_fr.setVisible(bool2)
         self.ui.modify_extra1_fr.setVisible(bool3)
         self.ui.modify_extra2_fr.setVisible(bool4)
-        self.ui.check_i2c_fr.setVisible(bool5)
+        self.ui.modify_extra3_fr.setVisible(bool5)
+        self.ui.check_i2c_fr.setVisible(bool6)
 
     def show_modify_item(self) -> None:
         """
@@ -396,7 +404,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.com_ports_list:
             if item_name == item:
                 self.modify_num = 0
-                self.modify_item_bool = [False, False, False, False, True]
+                self.modify_item_bool = [
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                    True,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.name_lbl.setText("COM_port")
                 self.ui.modify_name_le.setText(
@@ -409,7 +424,7 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.valve_list:
             if item_name == item:
                 self.modify_num = 1
-                self.modify_item_bool = [True, True, True, False, False]
+                self.modify_item_bool = [True, True, True, False, False, False]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.valves[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.valves[item]["COM"])
@@ -422,7 +437,7 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.liquid_pump_list:
             if item_name == item:
                 self.modify_num = 2
-                self.modify_item_bool = [True, True, True, True, False]
+                self.modify_item_bool = [True, True, True, True, True, False]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.liquid_pumps[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(
@@ -439,11 +454,22 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.extra2_le.setText(
                     str(self.liquid_pumps[item]["Volume"])
                 )
+                self.ui.extra_name3_lbl.setText("Post-wait(sec)")
+                self.ui.extra3_le.setText(
+                    str(self.liquid_pumps[item]["Post-wait(sec)"])
+                )
                 return
         for item in self.degasser_list:
             if item_name == item:
                 self.modify_num = 3
-                self.modify_item_bool = [True, True, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.degassers[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(
@@ -456,7 +482,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.PS200_list:
             if item_name == item:
                 self.modify_num = 4
-                self.modify_item_bool = [True, True, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.PS200s[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.PS200s[item]["COM"])
@@ -467,7 +500,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.uv_list:
             if item_name == item:
                 self.modify_num = 5
-                self.modify_item_bool = [True, True, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.uvs[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.uvs[item]["COM"])
@@ -476,7 +516,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.cfp_list:
             if item_name == item:
                 self.modify_num = 6
-                self.modify_item_bool = [True, True, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.cfps[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.cfps[item]["COM"])
@@ -485,7 +532,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.trigger_list:
             if item_name == item:
                 self.modify_num = 7
-                self.modify_item_bool = [True, False, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.triggers[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(
@@ -495,7 +549,14 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.svm_list:
             if item_name == item:
                 self.modify_num = 8
-                self.modify_item_bool = [True, True, False, False, False]
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.svms[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.svms[item]["COM"])
@@ -523,7 +584,8 @@ class Update_UI(QMainWindow, SystemPara):
             self.save_json()
         self.RESULTS_PATH = os.path.join(
             self.RESULTS_PATH, self.project_name
-        )
+        ).replace("\\", "/")
+        os.makedirs(self.RESULTS_PATH, exist_ok=True)
         self.ui.project_name_le.setText(self.project_name)
         dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
         dir = "\\".join(dir)
@@ -1251,6 +1313,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Address": int(self.ui.modify_i2c_le.text()),
                 self.ui.extra_name1_lbl.text(): self.ui.extra1_le.text(),
                 self.ui.extra_name2_lbl.text(): self.ui.extra2_le.text(),
+                self.ui.extra_name3_lbl.text(): self.ui.extra3_le.text(),
                 "Is_I2C": self.ui.modify_i2c_chb.isChecked(),
             }
             variable = [True, *self.modify_item_bool]
@@ -1259,7 +1322,7 @@ class Update_UI(QMainWindow, SystemPara):
                 if item_name == name:
                     for index, (key, value) in enumerate(paras.items()):
                         if variable[index]:
-                            if index in [2, 3, 4]:
+                            if index in [2, 3, 4, 5]:
                                 all[self.modify_num][name][key] = int(value)
                             else:
                                 all[self.modify_num][name][key] = value
@@ -2314,54 +2377,59 @@ class Update_UI(QMainWindow, SystemPara):
         """
         function to generate a sequence run
         """
-        runlist = []
-        seqlist = []
-        log.info("Start sequence run")
-        self.log_file = False
-        count_num = 0
-        if not self.ui.avail_seq_lw.currentItem():
-            QMessageBox.information(
-                self,
-                "No Sequence is chosen",
-                "Please add a sequence list to run!",
+        try:
+            runlist = []
+            seqlist = []
+            log.info("Start sequence run")
+            self.log_file = False
+            count_num = 0
+            if not self.ui.avail_seq_lw.currentItem():
+                QMessageBox.information(
+                    self,
+                    "No Sequence is chosen",
+                    "Please add a sequence list to run!",
+                )
+                return
+            if self.ui.sequence_step_lw.count() > 0:
+                runlist.append([])
+                seqlist.append([])
+                cycle_num = int(self.ui.run_times.text())
+                for x in range((self.ui.sequence_step_lw.count())):
+                    method = self.ui.sequence_step_lw.item(x).text()
+                    runlist[count_num].append(method)
+                    if method not in self.list_methods.keys():
+                        QMessageBox.information(
+                            self,
+                            "Method Error",
+                            "Method Error! Not in Method list",
+                        )
+                        return
+                    else:
+                        for num, step in enumerate(self.list_methods[method]):
+                            if not self.step_check(step, num + 1):
+                                self.show_msg(
+                                    "Check Method",
+                                    f"Check step {num + 1} of {method}",
+                                )
+                                self.ui.sequence_step_lw.setCurrentRow(x)
+                                self.ui.method_step_Lw.setCurrentRow(num)
+                                break
+                            if "logging" in step:
+                                self.log_file = True
+                                if "System" in step:
+                                    self.system_log_sig = True
+                        seqlist[count_num].append(self.list_methods[method])
+                count_num += 1
+            if self.log_file:
+                self.running_list_name = (
+                    self.ui.avail_seq_lw.currentItem().text()
+                )
+                # self.filename_generate(self.running_list_name)
+            self.sequence_generated.emit(
+                cycle_num, runlist, seqlist, True, False, []
             )
-            return
-        if self.ui.sequence_step_lw.count() > 0:
-            runlist.append([])
-            seqlist.append([])
-            cycle_num = int(self.ui.run_times.text())
-            for x in range((self.ui.sequence_step_lw.count())):
-                method = self.ui.sequence_step_lw.item(x).text()
-                runlist[count_num].append(method)
-                if method not in self.list_methods.keys():
-                    QMessageBox.information(
-                        self,
-                        "Method Error",
-                        "Method Error! Not in Method list",
-                    )
-                    return
-                else:
-                    for num, step in enumerate(self.list_methods[method]):
-                        if not self.step_check(step, num + 1):
-                            self.show_msg(
-                                "Check Method",
-                                f"Check step {num + 1} of {method}",
-                            )
-                            self.ui.sequence_step_lw.setCurrentRow(x)
-                            self.ui.method_step_Lw.setCurrentRow(num)
-                            break
-                        if "logging" in step:
-                            self.log_file = True
-                            if "System" in step:
-                                self.system_log_sig = True
-                    seqlist[count_num].append(self.list_methods[method])
-            count_num += 1
-        if self.log_file:
-            self.running_list_name = self.ui.avail_seq_lw.currentItem().text()
-            # self.filename_generate(self.running_list_name)
-        self.sequence_generated.emit(
-            cycle_num, runlist, seqlist, True, False, []
-        )
+        except Exception as e:
+            log.error(e)
 
     @qtc.Slot(str)
     def status_bar_update(self, status_update: str) -> None:
@@ -2586,6 +2654,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.avail_seq_lw.selectionModel().clear()
         self.ui.avail_seq_lw.selectionModel().clear()
         self.ui.sequence_step_lw.clear()
+        self.chosen_sequence = ""
 
     def archive_method(self) -> None:
         """

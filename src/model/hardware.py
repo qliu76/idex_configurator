@@ -215,7 +215,7 @@ class Hardware(SystemHardware, SystemPara):
                     self.pump_status.emit(pump_num, "Home Pump")
             else:
                 self.pump_status.emit(pump_num, "ERROR")
-            time.sleep(3)
+            time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
         except Exception as e:
             log.error(e)
 

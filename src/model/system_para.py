@@ -138,6 +138,9 @@ class SystemPara:
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
+            for item in self.liquid_pump_list:
+                if "Post-wait(sec)" not in self.liquid_pumps[item]:
+                    self.liquid_pumps[item]["Post-wait(sec)"] = 1
             self.save_json()
         except Exception as e:
             log.error(e)
@@ -199,6 +202,7 @@ class SystemPara:
             the field name in the data structure
         """
         try:
+            file_path = file_path.replace("\\", "/")
             with open(
                 file_path, mode="a", newline="", encoding="utf-8"
             ) as file:
