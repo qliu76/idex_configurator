@@ -277,7 +277,7 @@ class SystemPara:
             filename_list = filename.split("-")
             filelist = filename_list[0]
             if filelist not in self.folder_filelist:
-                self.folder_filelist[filelist] = 1
+                self.folder_filelist[filelist] = int(filename_list[1])
             else:
                 if int(filename_list[1]) > self.folder_filelist[filelist]:
                     self.folder_filelist[filelist] = int(filename_list[1])
