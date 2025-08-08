@@ -2038,6 +2038,13 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_60.addWidget(self.trigger_cb)
 
+        self.trigger_action_cb = QComboBox(self.frame_42)
+        self.trigger_action_cb.setObjectName(u"trigger_action_cb")
+        sizePolicy3.setHeightForWidth(self.trigger_action_cb.sizePolicy().hasHeightForWidth())
+        self.trigger_action_cb.setSizePolicy(sizePolicy3)
+
+        self.horizontalLayout_60.addWidget(self.trigger_action_cb)
+
 
         self.verticalLayout_8.addWidget(self.frame_42)
 

@@ -201,13 +201,14 @@ class WorkFlow(Instrument):
                             [cfp_index, cfp, flow_rate]
                         )
                     elif "Trigger" in text:
-                        trigger_name = " ".join(text[2:-1])
+                        trigger_name = " ".join(text[2:-2])
+                        trigger_action = text[-2]
                         trigger = self.running_triggers[trigger_name]
                         self.func[sample_num][method_number].append(
                             self.start_trigger
                         )
                         self.vari[sample_num][method_number].append(
-                            [trigger]
+                            [trigger, trigger_action]
                         )
                     elif "SVM" in text:
                         svm_name = text[1]

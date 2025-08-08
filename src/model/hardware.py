@@ -547,19 +547,23 @@ class Hardware(SystemHardware, SystemPara):
         except Exception as e:
             log.error(e)
 
-    def start_trigger(self, trigger: object) -> None:
+    def start_trigger(self, trigger: object, action: str) -> None:
         """
         start trigger
 
         Args:
             trigger_num (int): trigger number
             trigger (object): trigger object
+            action(str): action ("Trigger", "ON", "OFF")
         """
         try:
             log.info("start trigger")
-            trigger.relay_on()
-            time.sleep(1)
-            trigger.relay_off()
+            if action != "OFF":
+                trigger.relay_on()
+            if action == "Trigger":
+                time.sleep(1)
+            if action != "ON":
+                trigger.relay_off()
         except Exception as e:
             log.error(e)
 

@@ -1310,7 +1310,7 @@ class Update_UI(QMainWindow, SystemPara):
             paras = {
                 self.ui.name_lbl.text(): self.ui.modify_name_le.text(),
                 "COM": self.ui.modify_com_cb.currentText(),
-                "Address": int(self.ui.modify_i2c_le.text()),
+                "Address": self.ui.modify_i2c_le.text(),
                 self.ui.extra_name1_lbl.text(): self.ui.extra1_le.text(),
                 self.ui.extra_name2_lbl.text(): self.ui.extra2_le.text(),
                 self.ui.extra_name3_lbl.text(): self.ui.extra3_le.text(),
@@ -1326,12 +1326,12 @@ class Update_UI(QMainWindow, SystemPara):
                                 all[self.modify_num][name][key] = int(value)
                             else:
                                 all[self.modify_num][name][key] = value
-                    new_name = all[self.modify_num][name]["Name"]
-                    if new_name != name:
-                        all[self.modify_num][new_name] = all[self.modify_num][
-                            name
-                        ]
-                        del all[self.modify_num][name]
+                    if "Name" in all[self.modify_num][name]:
+                        new_name = all[self.modify_num][name]["Name"]
+                        if new_name != name:
+                            all[self.modify_num][new_name] = all[
+                                self.modify_num][name]
+                            del all[self.modify_num][name]
                     break
             self.save_json()
             self.open_file(self.config_file_path)
@@ -1663,6 +1663,7 @@ class Update_UI(QMainWindow, SystemPara):
         add a trigger command to the method step
         """
         trigger_name = self.ui.trigger_cb.currentText()
+        trigger_action = self.ui.trigger_action_cb.currentText()
         item = QListWidgetItem()
         item.setFlags(
             qtc.Qt.ItemIsSelectable
@@ -1671,7 +1672,7 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsUserCheckable
             | qtc.Qt.ItemIsEnabled
         )
-        item.setText(f"Trigger Send {trigger_name} signal")
+        item.setText(f"Trigger Send {trigger_name} {trigger_action} signal")
         self.ui.method_step_Lw.addItem(item)
 
     def add_svm_action_to_list(self) -> None:
@@ -2130,11 +2131,18 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             return True
         elif "Trigger" in words:
-            trigger_name = " ".join(words[2:-1])
+            trigger_name = " ".join(words[2:-2])
             if trigger_name not in self.trigger_list:
                 self.show_msg(
-                    "Cannot operate offline component",
-                    f"Check step {num}! Component is offline",
+                    "Trigger name not exist",
+                    f"Check step {num}! Trigger name not exist",
+                )
+                return False
+            trigger_action = words[-2]
+            if trigger_action not in ["Trigger", "ON", "OFF"]:
+                self.show_msg(
+                    "Trigger action not recognized",
+                    f"Check step {num}! Trigger action not recognized",
                 )
                 return False
             return True
@@ -2545,6 +2553,8 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.uv_action_cb.addItems(["Turn ON", "Turn OFF"])
             self.ui.trigger_cb.clear()
             self.ui.trigger_cb.addItems(self.trigger_list)
+            self.ui.trigger_action_cb.clear()
+            self.ui.trigger_action_cb.addItems(["Trigger", "ON", "OFF"])
             self.ui.svm_list_cb.clear()
             self.ui.svm_list_cb.addItems(self.svm_list)
             self.ui.svm_action_cb.clear()

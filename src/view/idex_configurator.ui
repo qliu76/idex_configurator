@@ -4276,6 +4276,16 @@ QLineEdit{
                        </property>
                       </widget>
                      </item>
+                     <item>
+                      <widget class="QComboBox" name="trigger_action_cb">
+                       <property name="sizePolicy">
+                        <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
+                         <horstretch>0</horstretch>
+                         <verstretch>0</verstretch>
+                        </sizepolicy>
+                       </property>
+                      </widget>
+                     </item>
                     </layout>
                    </widget>
                   </item>
