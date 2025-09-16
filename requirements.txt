@@ -1,5 +1,5 @@
 PySide6_Essentials
-pandas
+numpy
 pyinstaller
 pySerial
 pyqtgraph

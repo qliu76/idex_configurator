@@ -583,7 +583,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.project_name = "Default"
             self.save_json()
         self.RESULTS_PATH = os.path.join(
-            self.RESULTS_PATH, self.project_name
+            self.RESULT_PATH, self.project_name
         ).replace("\\", "/")
         os.makedirs(self.RESULTS_PATH, exist_ok=True)
         self.ui.project_name_le.setText(self.project_name)
@@ -614,7 +614,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.method_file_path = os.path.join(
                     existing_folder, "methods.json"
                 )
-                self.RESULTS_PATH = os.path.join(existing_folder, "Results")
+                self.RESULT_PATH = os.path.join(existing_folder, "Results")
                 self.open_file(self.config_file_path)
         except Exception as e:
             log.error(e)
@@ -643,8 +643,8 @@ class Update_UI(QMainWindow, SystemPara):
                 self.method_file_path = os.path.join(
                     new_folder, "methods.json"
                 )
-                self.RESULTS_PATH = os.path.join(new_folder, "Results")
-                os.makedirs(self.RESULTS_PATH, exist_ok=True)
+                self.RESULT_PATH = os.path.join(new_folder, "Results")
+                os.makedirs(self.RESULT_PATH, exist_ok=True)
                 self.blank_json()
             self.open_file(self.config_file_path)
 
@@ -679,13 +679,13 @@ class Update_UI(QMainWindow, SystemPara):
                 self.method_file_path = os.path.join(
                     new_folder, "methods.json"
                 )
-                self.RESULTS_PATH = os.path.join(new_folder, "Results")
+                self.RESULT_PATH = os.path.join(new_folder, "Results")
                 self.read_json()
                 if self.project_name == "":
                     self.project_name = "Default"
                     self.save_json()
                 self.RESULTS_PATH = os.path.join(
-                    self.RESULTS_PATH, self.project_name
+                    self.RESULT_PATH, self.project_name
                 ).replace("\\", "/")
                 os.makedirs(self.RESULTS_PATH, exist_ok=True)
                 self.ui.project_name_le.setText(self.project_name)
@@ -811,8 +811,8 @@ class Update_UI(QMainWindow, SystemPara):
                 self.method_file_path = os.path.join(
                     new_folder, "methods.json"
                 )
-                self.RESULTS_PATH = os.path.join(new_folder, "Results")
-                os.makedirs(self.RESULTS_PATH, exist_ok=True)
+                self.RESULT_PATH = os.path.join(new_folder, "Results")
+                os.makedirs(self.RESULT_PATH, exist_ok=True)
                 self.save_configuration()
                 self.list_methods = {}
                 self.list_sequences = {}
@@ -2497,7 +2497,7 @@ class Update_UI(QMainWindow, SystemPara):
         set folder to selected folder
         """
         select_folder = QFileDialog.getExistingDirectory(
-            self.ui.set_project_name_btn, "Select folder", self.RESULTS_PATH
+            self.ui.set_project_name_btn, "Select folder", self.RESULT_PATH
         )
         if select_folder:
             head_tail = (select_folder).split("/")

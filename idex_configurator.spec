@@ -23,7 +23,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='idex_configurator -V2.5',
+    name='idex_configurator -V2.6',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

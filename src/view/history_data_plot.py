@@ -60,7 +60,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.column_names = []
         self.x_label_index = 1
         self.y_label_index = 2
-        self.folder_path = self.RESULTS_PATH
+        self.folder_path = self.RESULT_PATH
 
         self.ui.listWidget.itemSelectionChanged.connect(self.data_change)
         self.ui.cb_x_axis.currentIndexChanged.connect(self.set_axis_label)

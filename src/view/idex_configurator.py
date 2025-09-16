@@ -417,7 +417,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         if self.ui.history_plot_chb.isChecked():
             self.history_plot_window.show()
-            self.history_plot_window.folder_path = self.RESULTS_PATH
+            self.history_plot_window.folder_path = self.RESULT_PATH
             head_tail = (
                 (self.history_plot_window.folder_path)
                 .replace("\\", "/")

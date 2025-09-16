@@ -27,7 +27,7 @@ os.makedirs(log_PATH, exist_ok=True)
 
 try:
     from ctypes import windll
-    myappid = 'IDEX_HS.degasser.tester.efficiency.version0.1'
+    myappid = 'IDEX_HS.IDEX_Configurator.version2.5'
     windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 except ImportError:
     pass
@@ -44,7 +44,7 @@ if __name__ == "__main__":
         maxBytes=5 * 1024 * 1024,
         backupCount=2,
         encoding=None,
-        delay=0,
+        delay=False,
     )
     logging.basicConfig(
         level=logging.INFO,
