@@ -17,13 +17,20 @@ a = Analysis(
 
 pyz = PYZ(a.pure)
 
+splash = Splash('C:/Users/qliu/Desktop/Python/idex_configurator/src/view/splash.png',
+    binaries=a.binaries,
+    datas=a.datas,
+)
+
 exe = EXE(
     pyz,
+    splash,
+    splash.binaries,
     a.scripts,
     a.binaries,
     a.datas,
     [],
-    name='idex_configurator -V2.6',
+    name='idex_configurator -V2.7',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -31,7 +38,7 @@ exe = EXE(
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,
-    icon='C:/Users/qliu/Desktop/Python/idex_configurator/src/config/icon.ico',
+    icon='C:/Users/qliu/Desktop/Python/idex_configurator/src/view/icon.ico',
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-import shutil
+# import shutil
 import sys
 import csv
 import time
@@ -61,20 +61,23 @@ class SystemPara:
             path = os.path.dirname(sys.executable)
             self.system_config_path = os.path.join(path, "config")
             os.makedirs(self.system_config_path, exist_ok=True)
-            old_config_path = os.path.join(self.APP_DIR, "src//config")
-            for file in os.listdir(old_config_path):
-                dst_file = os.path.join(self.system_config_path, file)
-                if not os.path.isfile(dst_file):
-                    src_file = os.path.join(old_config_path, file)
-                    shutil.copy(src_file, dst_file)
+            # old_config_path = os.path.join(self.APP_DIR, "src\\config")
+            # for file in os.listdir(old_config_path):
+            #     dst_file = os.path.join(self.system_config_path, file)
+            #     if not os.path.isfile(dst_file):
+            #         src_file = os.path.join(old_config_path, file)
+            #         shutil.copy(src_file, dst_file)
+            self.icon_file_path = os.path.join(
+                self.APP_DIR, "src//view//icon.ico")
         else:
             self.APP_DIR = os.path.dirname(
                 os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             )
             self.system_config_path = os.path.join(self.APP_DIR, "src//config")
             os.makedirs(self.system_config_path, exist_ok=True)
+            self.icon_file_path = os.path.join(
+                self.APP_DIR, "src//view//icon.ico")
         self.RESULT_PATH = self.system_config_path
-        self.icon_file_path = os.path.join(self.system_config_path, "icon.ico")
 
     def read_json(self) -> None:
         """

@@ -16,11 +16,13 @@ from view import IdexConfigurator
 if getattr(sys, "frozen", False):
     # we are running in executable mode
     APP_DIR = os.path.dirname(sys.executable)  # location of exe
-    icon_file_path = APP_DIR + "//config//icon.ico"
+    temp = sys._MEIPASS
+    icon_file_path = temp + "//src//view//icon.ico"
+    import pyi_splash
 else:
     # we are running in a normal Python environment
     APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    icon_file_path = APP_DIR + "//src//config//icon.ico"
+    icon_file_path = APP_DIR + "//src//view//icon.ico"
 
 log_PATH = os.path.join(APP_DIR, "Logs")
 os.makedirs(log_PATH, exist_ok=True)
@@ -86,6 +88,8 @@ if __name__ == "__main__":
         tray_icon.setContextMenu(menu)
         # show the window
         window.show()
+        if getattr(sys, 'frozen', False):
+            pyi_splash.close()
     except Exception as e:
         logging.error(e)
         raise SystemExit("Cannot start program, terminate code")

@@ -586,6 +586,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.RESULT_PATH, self.project_name
         ).replace("\\", "/")
         os.makedirs(self.RESULTS_PATH, exist_ok=True)
+        self.history_plot_window.folder_path = self.RESULT_PATH
         self.ui.project_name_le.setText(self.project_name)
         dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
         dir = "\\".join(dir)
@@ -688,6 +689,7 @@ class Update_UI(QMainWindow, SystemPara):
                     self.RESULT_PATH, self.project_name
                 ).replace("\\", "/")
                 os.makedirs(self.RESULTS_PATH, exist_ok=True)
+                self.history_plot_window.folder_path = self.RESULTS_PATH
                 self.ui.project_name_le.setText(self.project_name)
                 dir = self.RESULTS_PATH.replace("\\", "/").split("/")[-2:]
                 dir = "\\".join(dir)
@@ -2508,6 +2510,7 @@ class Update_UI(QMainWindow, SystemPara):
             dir = "\\".join(dir)
             self.ui.label_25.setText(f"{dir}\\")
             os.makedirs(self.RESULTS_PATH, exist_ok=True)
+            self.history_plot_window.folder_path = self.RESULT_PATH
         self.save_json()
 
     def show_filename(self, file_name: str) -> None:
