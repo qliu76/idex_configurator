@@ -53,7 +53,8 @@ class Hardware(SystemHardware, SystemPara):
         super(Hardware, self).__init__()
         log.info("start Hardware module")
         self.data_flag: bool = False
-        self.valve_moved = False
+        self.valve_moved: bool = False
+        self.pump_moving: bool = False
         self.stop_run: bool = False  # flag for stopping run
         self.y1_choice: list = [0, []]
         self.y2_choice: list = [0, []]
@@ -181,10 +182,12 @@ class Hardware(SystemHardware, SystemPara):
         try:
             if liquid_pump is None:
                 return
-            if bool:
-                self.pump_status.emit(pump_num, f"Aspirating at {flow} uL/min")
-            else:
-                self.pump_status.emit(pump_num, f"Dispensing at {flow} uL/min")
+            # if bool:
+            #     self.pump_status.emit(
+            #         pump_num, f"Aspirating at {flow} uL/min")
+            # else:
+            #     self.pump_status.emit(
+            #         pump_num, f"Dispensing at {flow} uL/min")
             # run_time: int = int(volume / flow * 60)
             if bool:
                 self.queue_function(
@@ -198,24 +201,26 @@ class Hardware(SystemHardware, SystemPara):
                     int(flow * 1000),
                     int(volume * 1000),
                 )
-            self.wait_for_pump_move(liquid_pump)
-            pos = self.get_liquid_pump_position(liquid_pump)
-            pump_name = self.liquid_pump_list[pump_num]
-            pump_step = self.liquid_pumps[pump_name]["Steps"]
-            pump_volume = self.liquid_pumps[pump_name]["Volume"]
-            if pos:
-                if pos >= 0:
-                    pos_volume = round(
-                        (pump_step - pos) / pump_step * pump_volume, 1
-                    )
-                    self.pump_status.emit(
-                        pump_num, f"At {pos}\nvolume: {pos_volume} uL"
-                    )
-                else:
-                    self.pump_status.emit(pump_num, "Home Pump")
-            else:
-                self.pump_status.emit(pump_num, "ERROR")
-            time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
+            self.pump_moving = True
+            # following code is for waiting pump to stop
+            # self.wait_for_pump_move(liquid_pump)
+            # pos = self.get_liquid_pump_position(liquid_pump)
+            # pump_name = self.liquid_pump_list[pump_num]
+            # pump_step = self.liquid_pumps[pump_name]["Steps"]
+            # pump_volume = self.liquid_pumps[pump_name]["Volume"]
+            # if pos:
+            #     if pos >= 0:
+            #         pos_volume = round(
+            #             (pump_step - pos) / pump_step * pump_volume, 1
+            #         )
+            #         self.pump_status.emit(
+            #             pump_num, f"At {pos}\nvolume: {pos_volume} uL"
+            #         )
+            #     else:
+            #         self.pump_status.emit(pump_num, "Home Pump")
+            # else:
+            #     self.pump_status.emit(pump_num, "ERROR")
+            # time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
         except Exception as e:
             log.error(e)
 

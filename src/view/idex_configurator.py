@@ -247,11 +247,19 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.vline2.show()
                     self.ui.zero_uv_btn.setVisible(True)
                 for i, pump in enumerate(self.liquid_pump_list):
+                    pump_step = self.liquid_pumps[pump]["Steps"]
+                    pump_volume = self.liquid_pumps[pump]["Volume"]
+                    status = self.queue_function(
+                        self.running_pumps[pump].get_pump_status)[2]
+                    if status == 0:
+                        self.pump_status.emit(
+                                i,
+                                f"At Home: 0\nvolume: {pump_volume} uL"
+                            )
+                        continue
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
                     )
-                    pump_step = self.liquid_pumps[pump]["Steps"]
-                    pump_volume = self.liquid_pumps[pump]["Volume"]
                     if pos:
                         if pos >= 0:
                             pos_volume = round(
@@ -354,6 +362,46 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         if pos1 != target:
                             self.items[valve_name].set_status("Position Error")
                 self.valve_moved = False
+            if self.pump_moving:
+                all_stopping = len(self.liquid_pump_list)
+                for i, pump in enumerate(self.liquid_pump_list):
+                    pump_step = self.liquid_pumps[pump]["Steps"]
+                    pump_volume = self.liquid_pumps[pump]["Volume"]
+                    status = self.queue_function(
+                        self.running_pumps[pump].get_pump_status)
+                    if status[2] == 0:
+                        self.pump_status.emit(
+                                i,
+                                f"At Home: 0\nvolume: {pump_volume} uL",
+                            )
+                        continue
+                    if status[0] == 0:
+                        all_stopping -= 1
+                        running_mode = "Stopped"
+                    elif status[0] == 1:
+                        running_mode = "Dispensing"
+                    elif status[0] == 2:
+                        running_mode = "Aspirating"
+                    pos = self.get_liquid_pump_position(
+                        self.running_pumps[pump]
+                    )
+                    if pos:
+                        if pos >= 0:
+                            pos_volume = round(
+                                (pump_step - pos) / pump_step * pump_volume, 1
+                            )
+                            self.pump_status.emit(
+                                i,
+                                running_mode +
+                                f": At {pos}\nvolume: {pos_volume} uL",
+                            )
+                        else:
+                            self.pump_status.emit(i, "Position Error")
+                    else:
+                        self.pump_status.emit(i, "ERROR")
+                if all_stopping == 0:
+                    self.pump_moving = False
+
             for i, uv in enumerate(self.uv_list):
                 status = self.queue_function(
                     self.running_uvs[uv].get_high_res_adc
@@ -417,7 +465,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         if self.ui.history_plot_chb.isChecked():
             self.history_plot_window.show()
-            self.history_plot_window.folder_path = self.RESULT_PATH
+            self.history_plot_window.folder_path = self.RESULTS_PATH
             head_tail = (
                 (self.history_plot_window.folder_path)
                 .replace("\\", "/")
