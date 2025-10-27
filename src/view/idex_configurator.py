@@ -26,7 +26,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
         super(IdexConfigurator, self).__init__()
 
         log.info("start IdexConfigurator class")
-        self.uv_logging = False
+        self.data_list = {}
+        self.logging_uv = {}
+        self.is_stand_alone = {}
 
         self.ui.connect_btn.clicked.connect(self.connect_hardware)
         self.data_send.connect(self.send_data_to_plot)
@@ -189,13 +191,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
             )
 
         if close == QMessageBox.Yes:
-            self.disconnect_system(True)
-            self.i2c_window.close()
-            self.history_plot_window.close()
             if self.Conn_Flag:
+                self.disconnect_system(True)
                 self.stop_run = True
                 try:
                     self.live_plot_window.close()
+                    self.i2c_window.close()
+                    self.history_plot_window.close()
                 except Exception:
                     pass
                 for vac_pump in self.running_degassers.values():
@@ -611,27 +613,27 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if uv_name in self.running_uvs:
             uv_detector = self.running_uvs[uv_name]
             uv_index = self.uv_list.index(uv_name)
-            self.is_stand_alone = False
+            self.is_stand_alone[uv_name] = False
         else:
             uv_detector = self.running_suvs[uv_name]
             uv_index = self.suv_list.index(uv_name)
-            self.is_stand_alone = True
+            self.is_stand_alone[uv_name] = True
 
         if sig == "Start":
-            if self.uv_logging:
+            if uv_name in self.logging_uv.keys():
                 QMessageBox.information(
                     self,
-                    "One high speed UV logging allowed",
-                    "There is already one UV is logging!",
+                    "Already logging",
+                    "The UV is already logging!",
                 )
                 return
             log.info("start UV high frequency logging")
-            self.data_list = [[], []]
-            self.logging_uv = uv_detector
-            self.uv_logging = True
-            self.status2.setText("UV logging now...")
-            self.status2.setStyleSheet("border: 0; color: red;")
-            if not self.is_stand_alone:
+            if len(self.logging_uv.keys()) == 0:
+                self.status2.setText("UV logging now...")
+                self.status2.setStyleSheet("border: 0; color: red;")
+            self.data_list[uv_name] = [[], []]
+            self.logging_uv[uv_name] = uv_detector
+            if not self.is_stand_alone[uv_name]:
                 if not self.uv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
             else:
@@ -640,20 +642,24 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_uv_log()
             self.start_uv_log_sig.emit(True)
         else:
-            log.info("stop UV high frequency logging")
-            self.uv_logging = False
+            log.info(f"stop {uv_name} high frequency logging")
             self.start_uv_log()
-            self.status2.setText("UV not Logging")
-            self.status2.setStyleSheet("border: 0; color: green;")
-            if self.is_stand_alone:
+            if self.is_stand_alone[uv_name]:
                 self.start_uv_log_sig.emit(False)
                 self.set_uv_state(uv_name, 0)
             else:
                 self.start_uv_log_sig.emit(False)
                 self.set_uv_state(uv_name, 0)
             if not self.stop_run:
-                self.save_uv_log_data(uv_index)
-            self.data_list.clear()
+                self.save_uv_log_data(uv_index, uv_name)
+            del self.data_list[uv_name]
+            del self.logging_uv[uv_name]
+            del self.is_stand_alone[uv_name]
+            if len(self.logging_uv.keys()) == 0:
+                self.status2.setText("UV not Logging")
+                self.status2.setStyleSheet("border: 0; color: green;")
+                self.is_stand_alone.clear()
+                self.data_list.clear()
 
     def start_uv_log_timer(self, sig: bool) -> None:
         """
@@ -673,14 +679,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         """
         time_stamp = datetime.now()
-        if self.is_stand_alone:
-            uv_sig = self.queue_function(self.logging_uv.uv_get, False)[1]
-        else:
-            uv_sig = self.queue_function(self.logging_uv.get_high_res_adc)
-        self.data_list[0].append(time_stamp)
-        self.data_list[1].append(uv_sig)
+        for uv_name in self.logging_uv.keys():
+            if self.is_stand_alone[uv_name]:
+                uv_sig = self.queue_function(
+                    self.logging_uv[uv_name].uv_get, False)[1]
+            else:
+                uv_sig = self.queue_function(
+                    self.logging_uv[uv_name].get_high_res_adc)
+            self.data_list[uv_name][0].append(time_stamp)
+            self.data_list[uv_name][1].append(uv_sig)
 
-    def save_uv_log_data(self, uv_index) -> None:
+    def save_uv_log_data(self, uv_index, uv_name) -> None:
         """
         save uv data
         """
@@ -693,24 +702,25 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "Zero UV ADC",
         ]
         try:
-            if self.is_stand_alone:
+            if self.is_stand_alone[uv_name]:
                 black_uv = self.black_suv[uv_index]
                 zero_uv = self.zero_suv[uv_index]
             else:
                 black_uv = self.black_uv[uv_index]
                 zero_uv = self.zero_uv[uv_index]
+            log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
             with open(self.DATA_PATH, "a", newline="") as file:
                 writer = csv.writer(file, delimiter=",")
                 writer.writerow(field_names)
-                first_time = self.data_list[0][0]
-                for index, data_time in enumerate(self.data_list[0]):
+                first_time = self.data_list[uv_name][0][0]
+                for index, data_time in enumerate(self.data_list[uv_name][0]):
                     time_data = round(
                         ((data_time) - first_time).total_seconds(), 2
                     )
-                    if self.data_list[1][index] < black_uv + 10:
+                    if self.data_list[uv_name][1][index] < black_uv + 10:
                         uv_raw_data = black_uv + 10
                     else:
-                        uv_raw_data = self.data_list[1][index]
+                        uv_raw_data = self.data_list[uv_name][1][index]
                     uv_data = round(
                         1000
                         * math.log10(
@@ -897,6 +907,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.status2.setText("UV not Logging")
             self.status2.setStyleSheet("border: 0; color: green;")
             self.data_list.clear()
+            self.logging_uv.clear()
+            self.is_stand_alone.clear()
         self.msg_box.emit("Wait", "Please wait for current step to finish!")
 
     def set_y1_list(self) -> None:
