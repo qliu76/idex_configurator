@@ -67,7 +67,7 @@ class Hardware(SystemHardware, SystemPara):
             list: list of pressure list and UV list
         """
 
-        data: list = [[], [], [], []]
+        data: list = [[], [], [], [], []]
         if len(self.PS200_list) > 0:
             for ps200_name in self.PS200_list:
                 ps200_obj = self.running_ps200s[ps200_name]
@@ -129,6 +129,17 @@ class Hardware(SystemHardware, SystemPara):
                     log.error(e)
                     dg_rpm = np.nan
                 data[3].append(dg_rpm)
+        if len(self.suv_list) > 0:
+            for suv_name in self.suv_list:
+                suv_obj = self.running_suvs[suv_name]
+                try:
+                    if suv_obj:
+                        suv_data = self.queue_function(
+                            suv_obj.uv_get, False)[1]
+                except Exception as e:
+                    log.error(e)
+                    suv_data = np.nan
+                data[4].append(suv_data)
         return data
 
     def queue_function(self, func, *args, **kwargs) -> typing.Any:
@@ -182,45 +193,44 @@ class Hardware(SystemHardware, SystemPara):
         try:
             if liquid_pump is None:
                 return
-            # if bool:
-            #     self.pump_status.emit(
-            #         pump_num, f"Aspirating at {flow} uL/min")
-            # else:
-            #     self.pump_status.emit(
-            #         pump_num, f"Dispensing at {flow} uL/min")
-            # run_time: int = int(volume / flow * 60)
             if bool:
+                action = "Aspirating"
                 self.queue_function(
                     liquid_pump.pump_aspirate,
                     int(flow * 1000),
                     int(volume * 1000),
                 )
             else:
+                action = "Dispensing"
                 self.queue_function(
                     liquid_pump.pump_dispense,
                     int(flow * 1000),
                     int(volume * 1000),
                 )
             self.pump_moving = True
-            # following code is for waiting pump to stop
-            # self.wait_for_pump_move(liquid_pump)
-            # pos = self.get_liquid_pump_position(liquid_pump)
-            # pump_name = self.liquid_pump_list[pump_num]
-            # pump_step = self.liquid_pumps[pump_name]["Steps"]
-            # pump_volume = self.liquid_pumps[pump_name]["Volume"]
-            # if pos:
-            #     if pos >= 0:
-            #         pos_volume = round(
-            #             (pump_step - pos) / pump_step * pump_volume, 1
-            #         )
-            #         self.pump_status.emit(
-            #             pump_num, f"At {pos}\nvolume: {pos_volume} uL"
-            #         )
-            #     else:
-            #         self.pump_status.emit(pump_num, "Home Pump")
-            # else:
-            #     self.pump_status.emit(pump_num, "ERROR")
-            # time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
+            pump_name = self.liquid_pump_list[pump_num]
+            if not self.liquid_pumps[pump_name]["Status"]:
+                return
+            # self.pump_moving = False
+            self.pump_status.emit(pump_num, f"{action} {flow}uL")
+            self.wait_for_pump_move(liquid_pump)
+            pos = self.get_liquid_pump_position(liquid_pump)
+            pump_step = self.liquid_pumps[pump_name]["Steps"]
+            pump_volume = self.liquid_pumps[pump_name]["Volume"]
+            if pos:
+                if pos >= 0:
+                    pos_volume = round(
+                        (pump_step - pos) / pump_step * pump_volume, 1
+                    )
+                    self.pump_status.emit(
+                        pump_num,
+                        f"{action}: At {pos}\nvolume: {pos_volume} uL"
+                    )
+                else:
+                    self.pump_status.emit(pump_num, "Home Pump")
+            else:
+                self.pump_status.emit(pump_num, "ERROR")
+            time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
         except Exception as e:
             log.error(e)
 
@@ -281,8 +291,16 @@ class Hardware(SystemHardware, SystemPara):
                 )
                 self.queue_function(liquid_pump.pump_home, flowrate)
                 self.wait_for_pump_move(liquid_pump)
-                pos = self.get_liquid_pump_position(liquid_pump)
-                self.pump_status.emit(pump_num, f"Pump Homed!  At pos {pos}")
+                status = self.queue_function(
+                        self.running_pumps[liquid_pump].get_pump_status
+                    )
+                if status[2] == 0:
+                    pump_volume = self.liquid_pumps[liquid_pump]["Volume"]
+                    self.pump_status.emit(
+                        pump_num, f"Pump Homed!  At pos {pump_volume}")
+                else:
+                    self.pump_status.emit(
+                        pump_num, "Error!  Pump not Homed")
         except Exception as e:
             log.error(e)
 
@@ -297,7 +315,7 @@ class Hardware(SystemHardware, SystemPara):
             if pump:
                 success = False
                 failed = False
-                while not success and not failed:
+                while not success and not failed and not self.stop_run:
                     time.sleep(1)
                     status = self.queue_function(pump.get_pump_status)[0]
                     failed = status == -1
@@ -478,7 +496,7 @@ class Hardware(SystemHardware, SystemPara):
             log.error(e)
             return None
 
-    def set_uv_state(self, uv: object, state: int) -> None:
+    def set_uv_state(self, uv_name: str, state: int) -> None:
         """
         set UV detector state
 
@@ -489,33 +507,48 @@ class Hardware(SystemHardware, SystemPara):
                          0: turn LED off
         """
         try:
-            self.queue_function(uv.set_led_state, state)
-            for key, val in self.running_uvs.items():
-                if val == uv:
-                    name = key
-                    break
-            uv_index = self.uv_list.index(name)
-            if state == 1:
-                self.uv_status[uv_index] = True
+            if uv_name in self.running_uvs:
+                uv = self.running_uvs[uv_name]
+                self.queue_function(uv.set_led_state, state)
+                uv_index = self.uv_list.index(uv_name)
+                if state == 1:
+                    self.uv_status[uv_index] = True
+                else:
+                    self.uv_status[uv_index] = False
             else:
-                self.uv_status[uv_index] = False
+                uv = self.running_suvs[uv_name]
+                self.queue_function(uv.set_led_state, state)
+                suv_index = self.suv_list.index(uv_name)
+                if state == 1:
+                    self.suv_status[suv_index] = True
+                else:
+                    self.suv_status[suv_index] = False
         except Exception as e:
             log.error(e)
 
-    def balance_uv(self, uv_num: int, uv: object) -> None:
+    def balance_uv(self, uv_name: str) -> None:
         """
         balance UV
 
         Args:
-            uv_num (int): uv index in self.uv_list
-            uv (object): UV detector
+            uv_name (str): uv name
         """
         try:
-            uv_level = self.queue_function(uv.get_high_res_adc)
-            self.zero_uv[uv_num] = uv_level
-            self.uvs[self.uv_list[uv_num]]["Status"] = uv_level
+            if uv_name in self.running_uvs:
+                uv = self.running_uvs[uv_name]
+                uv_num = self.uv_list.index(uv_name)
+                uv_level = self.queue_function(uv.get_high_res_adc)
+                self.zero_uv[uv_num] = uv_level
+                self.uvs[self.uv_list[uv_num]]["Status"] = uv_level
+                log.info(f"balanced {self.uv_list[uv_num]}")
+            else:
+                uv = self.running_suvs[uv_name]
+                uv_num = self.suv_list.index(uv_name)
+                suv_level = self.queue_function(uv.uv_get, False)[1]
+                self.zero_suv[uv_num] = suv_level
+                self.suvs[self.suv_list[uv_num]]["Status"] = suv_level
+                log.info(f"stand alone balanced {self.suv_list[uv_num]}")
             self.save_json()
-            log.info(f"balanced {self.uv_list[uv_num]}")
         except Exception as e:
             log.error(e)
 
@@ -528,6 +561,19 @@ class Hardware(SystemHardware, SystemPara):
             for uv in self.running_uvs.values():
                 self.black_uv.append(self.queue_function(uv.get_high_res_adc))
                 log.info(f"black uv is {self.black_uv[-1]}")
+        except Exception as e:
+            log.error(e)
+
+    def get_black_suv(self) -> None:
+        """
+        get uv ready with no power
+        """
+        try:
+            self.black_suv = []
+            for suv in self.running_suvs.values():
+                self.black_suv.append(
+                    self.queue_function(suv.uv_get, False)[1])
+                log.info(f"stand alone black suv is {self.black_suv[-1]}")
         except Exception as e:
             log.error(e)
 

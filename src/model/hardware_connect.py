@@ -2,7 +2,7 @@
 
 import logging
 
-from ihslibrary import htrs, i2cadapter, idexdegasser, dpp, svm
+from ihslibrary import htrs, i2cadapter, idexdegasser, dpp, svm, idexuv
 from ihslibrary.thirdparty import relay
 
 from .system_para import SystemPara
@@ -32,6 +32,8 @@ class SystemHardware(SystemPara):
             False if not connect successfully
         """
         self.com_control: dict = {}
+        self.i2c_com = []
+        self.serial_com = []
         # initialize dictionary to store COM port objects
         for com in self.com_ports_list:
             if self.com_ports[com]["Is_I2C"] is True:
@@ -40,6 +42,7 @@ class SystemHardware(SystemPara):
                 )
                 com_obj._ser.close()
                 self.com_control[com] = com_obj
+                self.i2c_com.append(com_obj)
             else:
                 self.com_control[com] = self.com_ports[com]["COM_port"]
         avail_com = list(self.com_control.keys())
@@ -70,6 +73,7 @@ class SystemHardware(SystemPara):
                     )
                 else:
                     valve_obj = htrs.ValveHTRS(port=serial_main_1)
+                    self.serial_com.append(valve_obj)
                 valve_obj.valve_home()
                 self.running_valves[
                     self.valve_list[i]
@@ -107,7 +111,7 @@ class SystemHardware(SystemPara):
                     )
                 else:
                     pump_obj = htrs.PumpHTRS(port=serial_main_1)
-                    log.info(f"pump position: {pump_obj.get_pump_firmware()}")
+                    self.serial_com.append(pump_obj)
                 self.running_pumps[self.liquid_pump_list[i]] = (
                     pump_obj
                 )
@@ -146,6 +150,7 @@ class SystemHardware(SystemPara):
                     degasser_obj = idexdegasser.IdexDegasser(
                         port=serial_main_1
                     )
+                    self.serial_com.append(degasser_obj)
                 degasser_obj.pump_start()
                 self.running_degassers[
                     self.degasser_list[i]
@@ -217,6 +222,42 @@ class SystemHardware(SystemPara):
                 del self.uv_list[i]
                 log.error(e)
 
+        self.running_suvs = {}
+        self.suv_status = []
+        for i, suv in enumerate(self.suvs):
+            try:
+                com_name = self.suvs[suv]["COM"]
+                if com_name in avail_com:
+                    serial_main_1 = self.com_control[com_name]
+                    i2c = self.com_ports[com_name]["Is_I2C"]
+                else:
+                    serial_main_1 = i2cadapter.I2CAdapter(
+                        port=com_name
+                        )
+                    i2c = True
+
+                if i2c:
+                    suv_obj = idexuv(
+                        is_i2c=True,
+                        serial_controller=serial_main_1,
+                        device_address=self.suvs[suv]["Address"],
+                    )
+                else:
+                    suv_obj = idexuv(
+                        is_i2c=False,
+                        port=serial_main_1,
+                    )
+                    self.serial_com.append(degasser_obj)
+                self.running_suvs[
+                    self.suv_list[i]
+                ] = suv_obj
+                self.suv_status.append(False)
+                suv_obj.set_led_state(0)
+                log.error("IDEX UV I2C Address not set")
+            except Exception as e:
+                del self.suv_list[i]
+                log.error(e)
+
         self.running_cfps = {}
         for i, cfp in enumerate(self.cfps):
             try:
@@ -260,6 +301,7 @@ class SystemHardware(SystemPara):
                     trigger_obj = relay.RelayControlSeries(
                         port=com_name
                     )
+                    self.serial_com.append(trigger_obj)
                 self.running_triggers[self.trigger_list[i]] = trigger_obj
             except Exception as e:
                 log.error(e)
@@ -293,6 +335,7 @@ class SystemHardware(SystemPara):
                     )
                 else:
                     svm_obj = svm.SVMBoard(port=serial_main_1)
+                    self.serial_com.append(svm_obj)
                 svm_obj.solenoid_open(0)
                 self.svms[svm_board]["Status"] = [0 for _ in range(10)]
                 self.running_svms[self.svm_list[i]] = svm_obj
@@ -306,9 +349,8 @@ class SystemHardware(SystemPara):
         """
         disconnect the hardware!
         """
-        for connection in self.com_control.values():
-            if type(connection) is not str:
-                connection._ser.close()
+        for connection in self.i2c_com + self.serial_com:
+            connection._ser.close()
         log.info("system disconnected")
 
 

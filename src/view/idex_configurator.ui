@@ -817,6 +817,28 @@ background-color: rgb(170, 255, 255);</string>
                    </widget>
                   </item>
                   <item>
+                   <widget class="QFrame" name="suv_fr">
+                    <property name="frameShape">
+                     <enum>QFrame::StyledPanel</enum>
+                    </property>
+                    <property name="frameShadow">
+                     <enum>QFrame::Raised</enum>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_66">
+                     <item>
+                      <widget class="QLabel" name="label_48">
+                       <property name="text">
+                        <string>Stand alone UV Detector Name:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLineEdit" name="suv_name_le"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
                    <widget class="QFrame" name="cfp_fr">
                     <property name="frameShape">
                      <enum>QFrame::StyledPanel</enum>

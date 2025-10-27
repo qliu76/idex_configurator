@@ -467,6 +467,25 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addWidget(self.uv_fr)
 
+        self.suv_fr = QFrame(self.frame_7)
+        self.suv_fr.setObjectName(u"suv_fr")
+        self.suv_fr.setFrameShape(QFrame.StyledPanel)
+        self.suv_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_66 = QHBoxLayout(self.suv_fr)
+        self.horizontalLayout_66.setObjectName(u"horizontalLayout_66")
+        self.label_48 = QLabel(self.suv_fr)
+        self.label_48.setObjectName(u"label_48")
+
+        self.horizontalLayout_66.addWidget(self.label_48)
+
+        self.suv_name_le = QLineEdit(self.suv_fr)
+        self.suv_name_le.setObjectName(u"suv_name_le")
+
+        self.horizontalLayout_66.addWidget(self.suv_name_le)
+
+
+        self.verticalLayout.addWidget(self.suv_fr)
+
         self.cfp_fr = QFrame(self.frame_7)
         self.cfp_fr.setObjectName(u"cfp_fr")
         self.cfp_fr.setFrameShape(QFrame.StyledPanel)
@@ -2996,6 +3015,7 @@ class Ui_MainWindow(object):
         self.label_14.setText(QCoreApplication.translate("MainWindow", u"Degasser name:", None))
         self.label_29.setText(QCoreApplication.translate("MainWindow", u"PS200 name:", None))
         self.label_15.setText(QCoreApplication.translate("MainWindow", u"UV detector  name:", None))
+        self.label_48.setText(QCoreApplication.translate("MainWindow", u"Stand alone UV Detector Name:", None))
         self.label_35.setText(QCoreApplication.translate("MainWindow", u"Continuous Flow Pump (CFP) name:", None))
         self.label_43.setText(QCoreApplication.translate("MainWindow", u"Trigger name:", None))
         self.label_45.setText(QCoreApplication.translate("MainWindow", u"SVM name:", None))

@@ -95,10 +95,11 @@ class Update_UI(QMainWindow, SystemPara):
             "liquid_pump",
             "degasser",
             "PS200",
-            "UV detector",
+            "SIB UV detector",
             "Continuous Flow Pump",
             "Trigger Relay",
             "SVM board",
+            "Stand-alone UV",
         ]
         self.com_ports_list = []
         self.chosen_sequence = ""
@@ -333,8 +334,11 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.cfp_fr,
             self.ui.trigger_fr,
             self.ui.svm_fr,
+            self.ui.suv_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
+        self.ui.label_19.setVisible(True)
+        self.ui.i2c_address_le.setVisible(True)
         if num == 0:
             self.ui.com_fr.setVisible(False)
         else:
@@ -343,6 +347,11 @@ class Update_UI(QMainWindow, SystemPara):
         for i, frame in enumerate(frames):
             if i == num:
                 frame.setVisible(True)
+                if i == 5:
+                    self.ui.label_19.setVisible(False)
+                    self.ui.i2c_address_le.setVisible(False)
+                if i == 9:
+                    self.ui.i2c_address_le.setText("22")
             else:
                 frame.setVisible(False)
 
@@ -417,6 +426,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_name_le.setText(
                     self.com_ports[item]["COM_port"]
                 )
+                self.ui.modify_i2c_chb.setText("Is I2C")
                 self.ui.modify_i2c_chb.setChecked(
                     self.com_ports[item]["Is_I2C"]
                 )
@@ -458,6 +468,12 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.extra3_le.setText(
                     str(self.liquid_pumps[item]["Post-wait(sec)"])
                 )
+                self.ui.check_i2c_fr.setVisible(True)
+                self.ui.modify_i2c_chb.setText("With pump wait time")
+                if self.liquid_pumps[item]["Status"]:
+                    self.ui.modify_i2c_chb.setChecked(True)
+                else:
+                    self.ui.modify_i2c_chb.setChecked(False)
                 return
         for item in self.degasser_list:
             if item_name == item:
@@ -502,7 +518,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.modify_num = 5
                 self.modify_item_bool = [
                     True,
-                    True,
+                    False,
                     False,
                     False,
                     False,
@@ -511,7 +527,6 @@ class Update_UI(QMainWindow, SystemPara):
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.uvs[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.uvs[item]["COM"])
-                self.ui.modify_i2c_le.setText(str(self.uvs[item]["Address"]))
                 return
         for item in self.cfp_list:
             if item_name == item:
@@ -561,6 +576,22 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_name_le.setText(self.svms[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.svms[item]["COM"])
                 self.ui.modify_i2c_le.setText(str(self.svms[item]["Address"]))
+                return
+        for item in self.suv_list:
+            if item_name == item:
+                self.modify_num = 9
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.suvs[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(self.suvs[item]["COM"])
+                self.ui.modify_i2c_le.setText(str(self.suvs[item]["Address"]))
                 return
 
     def open_file(self, filename: str) -> None:
@@ -615,8 +646,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.method_file_path = os.path.join(
                     existing_folder, "methods.json"
                 )
-                self.RESULT_PATH = os.path.join(
-                    existing_folder, "Results")
+                self.RESULT_PATH = os.path.join(existing_folder, "Results")
                 self.open_file(self.config_file_path)
         except Exception as e:
             log.error(e)
@@ -748,6 +778,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//detector.png",
             self.APP_DIR + "//src/view//trigger.png",
             self.APP_DIR + "//src/view//pv.png",
+            self.APP_DIR + "//src/view//detector.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -859,6 +890,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_trigger(row, column)
                 case 8:
                     self.add_svm(row, column)
+                case 9:
+                    self.add_suv(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -1012,11 +1045,15 @@ class Update_UI(QMainWindow, SystemPara):
                     i2c_address = int(i2c_address)
             else:
                 i2c_address = None
+            if self.ui.modify_com_cb.isChecked():
+                with_time_wait = True
+            else:
+                with_time_wait = False
             self.liquid_pumps[name] = {
                 "COM": com_port,
                 "Address": i2c_address,
                 "Name": name,
-                "Status": None,
+                "Status": with_time_wait,
                 "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
                 "Steps": int(steps),
@@ -1128,7 +1165,7 @@ class Update_UI(QMainWindow, SystemPara):
         try:
             name = self.ui.uv_name_le.text()
             if name:
-                if name in self.uv_list:
+                if name in self.uv_list + self.suv_list:
                     self.show_msg("Name already exist", "Give another name")
                     return
             else:
@@ -1156,6 +1193,53 @@ class Update_UI(QMainWindow, SystemPara):
             self.uvs[name] = {
                 "COM": com_port,
                 "Address": None,  # int(i2c_address),
+                "Name": name,
+                "Status": 40000,
+                "Position": [10 + row * 220, 10 + column * 220],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_suv(self, row: int, column: int) -> None:
+        """
+        add a Stand alone UV detector
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.suv_name_le.text()
+            if name:
+                if name in self.suv_list + self.uv_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Stand alone UV detector name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            i2c_address = self.ui.i2c_address_le.text()
+            if i2c_address:
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+            else:
+                self.show_msg(
+                    "I2C address missing",
+                    "Please input a number",
+                )
+                return
+
+            self.suvs[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
                 "Name": name,
                 "Status": 40000,
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -1327,13 +1411,18 @@ class Update_UI(QMainWindow, SystemPara):
                         if variable[index]:
                             if index in [2, 3, 4, 5]:
                                 all[self.modify_num][name][key] = int(value)
+                                if index == 5:
+                                    all[self.modify_num][name]["Status"] = (
+                                        self.ui.modify_i2c_chb.isChecked()
+                                    )
                             else:
                                 all[self.modify_num][name][key] = value
                     if "Name" in all[self.modify_num][name]:
                         new_name = all[self.modify_num][name]["Name"]
                         if new_name != name:
                             all[self.modify_num][new_name] = all[
-                                self.modify_num][name]
+                                self.modify_num
+                            ][name]
                             del all[self.modify_num][name]
                     break
             self.save_json()
@@ -1454,12 +1543,22 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsEnabled
         )
         if self.ui.system_logging_cb.currentIndex() == 0:
-            item.setText(
-                "System logging "
-                + f"{self.ui.system_logging_cb.currentText()}"
-                + f" at {self.ui.system_log_speed_le.text()} "
-                + "sec/sample"
-            )
+            if self.ui.system_log_speed_le.text().replace(
+                ".", ""
+            ).isdigit():
+                item.setText(
+                    "System logging "
+                    + f"{self.ui.system_logging_cb.currentText()}"
+                    + f" at {self.ui.system_log_speed_le.text()} "
+                    + "sec/sample"
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "Numbers only",
+                    "Please put numbers only for logging speed!",
+                )
+                return
         else:
             item.setText(
                 "System logging " + self.ui.system_logging_cb.currentText()
@@ -2057,7 +2156,7 @@ class Update_UI(QMainWindow, SystemPara):
                 if on_off == "Start":
                     index1 = words.index("at")
                     index2 = words.index("sec/sample")
-                    speed = " ".join(words[index1 + 1: index2])
+                    speed = " ".join(words[index1 + 1 : index2])  # noqa: E203
                     if not speed.replace(".", "").isnumeric():
                         self.show_msg(
                             "Check number",
@@ -2070,7 +2169,7 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
         elif step_line.startswith("UV logging"):
             uv_sel_name = " ".join(words[2:-1])
-            if uv_sel_name not in self.uv_list:
+            if uv_sel_name not in self.uv_list + self.suv_list:
                 self.show_msg(
                     "UV detector name not found", f"Check step {num}"
                 )
@@ -2102,7 +2201,7 @@ class Update_UI(QMainWindow, SystemPara):
             if action_word not in ["ON", "OFF"]:
                 self.show_msg("Missing on/off action", f"Check step {num}")
                 return False
-            if uv_sel_name not in self.uv_list:
+            if uv_sel_name not in self.uv_list + self.suv_list:
                 self.show_msg(
                     "UV detector name not found", f"Check step {num}"
                 )
@@ -2110,7 +2209,7 @@ class Update_UI(QMainWindow, SystemPara):
             return True
         elif step_line.startswith("Balance"):
             uv_sel_name = " ".join(words[1:])
-            if uv_sel_name not in self.uv_list:
+            if uv_sel_name not in self.uv_list + self.suv_list:
                 self.show_msg(
                     "UV detector name not found", f"Check step {num}"
                 )
@@ -2122,8 +2221,9 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
-            cfp_sel_name = " ".join(words[name_index + 1: flowrate_index])
-            flowrate = " ".join(words[flowrate_index + 1: -1])
+            cfp_sel_name = " ".join(
+                words[name_index + 1 : flowrate_index])  # noqa: E203
+            flowrate = " ".join(words[flowrate_index + 1 : -1])  # noqa: E203
             if cfp_sel_name not in self.cfp_list:
                 self.show_msg("CFP name not found", f"Check step {num}")
                 return False
@@ -2537,6 +2637,7 @@ class Update_UI(QMainWindow, SystemPara):
         initialize the UI for method devlopment
         """
         try:
+            self.ui.method_step_Lw.clear()
             self.ui.pump_list_combo.clear()
             self.ui.pump_list_combo.addItems(self.liquid_pump_list)
             self.ui.pump_list_combo_2.clear()
@@ -2546,11 +2647,11 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.vacuum_list_combo.clear()
             self.ui.vacuum_list_combo.addItems(self.degasser_list)
             self.ui.uv_cb.clear()
-            self.ui.uv_cb.addItems(self.uv_list)
+            self.ui.uv_cb.addItems(self.uv_list + self.suv_list)
             self.ui.uv_cb_2.clear()
-            self.ui.uv_cb_2.addItems(self.uv_list)
+            self.ui.uv_cb_2.addItems(self.uv_list + self.suv_list)
             self.ui.uv_cb_3.clear()
-            self.ui.uv_cb_3.addItems(self.uv_list)
+            self.ui.uv_cb_3.addItems(self.uv_list + self.suv_list)
             self.ui.cfp_cb.clear()
             self.ui.cfp_cb.addItems(self.cfp_list)
             self.ui.uv_action_cb.clear()

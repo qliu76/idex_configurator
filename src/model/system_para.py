@@ -30,6 +30,7 @@ class SystemPara:
         self.method_file_path = ""  # initializing method file path
         self.valve_pos = []
         self.zero_uv = []
+        self.zero_suv = []
         self.timer_list = []
         self.data_converted = False
         self.running_list_name = ""
@@ -44,7 +45,8 @@ class SystemPara:
             "liquid pump",
             "degasser",
             "PS200",
-            "UV",
+            "SIB UV",
+            "Stand-alone UV",
             "CFP",
             "Trigger",
             "SVM",
@@ -96,6 +98,7 @@ class SystemPara:
             self.degassers: dict = configure["hardware"]["degasser"]
             self.PS200s: dict = configure["hardware"]["PS200"]
             self.uvs: dict = configure["hardware"]["UV"]
+            self.suvs: dict = configure["hardware"]["Stand-alone UV"]
             self.cfps: dict = configure["hardware"]["CFP"]
             self.triggers: dict = configure["hardware"]["Trigger"]
             self.svms: dict = configure["hardware"]["SVM"]
@@ -109,6 +112,9 @@ class SystemPara:
             self.uv_list: list = list(self.uvs.keys())
             for uv in self.uvs.values():
                 self.zero_uv.append(uv["Status"])
+            self.suv_list: list = list(self.suvs.keys())
+            for suv in self.suvs.values():
+                self.zero_suv.append(suv["Status"])
             self.cfp_list: list = list(self.cfps.keys())
             self.trigger_list: list = list(self.triggers.keys())
             self.svm_list: list = list(self.svms.keys())
@@ -121,7 +127,8 @@ class SystemPara:
                 self.uvs,
                 self.cfps,
                 self.triggers,
-                self.svms
+                self.svms,
+                self.suvs,
             ]
             self.item_list: list = (
                 self.valve_list
@@ -132,12 +139,14 @@ class SystemPara:
                 + self.cfp_list
                 + self.trigger_list
                 + self.svm_list
+                + self.suv_list
             )
             self.signal_list = [
                 self.PS200_list,
                 self.uv_list,
                 self.degasser_list,
                 self.degasser_list,
+                self.suv_list,
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
@@ -158,6 +167,7 @@ class SystemPara:
         self.degassers = {}
         self.PS200s = {}
         self.uvs = {}
+        self.suvs = {}
         self.cfps = {}
         self.triggers = {}
         self.svms = {}
@@ -180,6 +190,7 @@ class SystemPara:
                 "degasser": self.degassers,
                 "PS200": self.PS200s,
                 "UV": self.uvs,
+                "Stand-alone UV": self.suvs,
                 "CFP": self.cfps,
                 "Trigger": self.triggers,
                 "SVM": self.svms,

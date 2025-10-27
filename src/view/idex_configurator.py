@@ -161,7 +161,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.btn_status_connected()
             self.set_items_pic()
             self.disconnect_sys()
+            self.ui.method_step_Lw.clear()
             self.ui.log_system_data_btn.setEnabled(False)
+            self.ui.statusBar.showMessage("System disconnected")
 
     def closeEvent(self, event) -> None:
         """
@@ -187,6 +189,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             )
 
         if close == QMessageBox.Yes:
+            self.disconnect_system(True)
             self.i2c_window.close()
             self.history_plot_window.close()
             if self.Conn_Flag:
@@ -227,6 +230,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.PS200_list),
                     len(self.uv_list),
                     len(self.degasser_list),
+                    len(self.suv_list),
                 )
 
                 self.ui.connect_btn.setDisabled(True)
@@ -242,7 +246,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.ui.live_plot_chb.setVisible(False)
                 self.btn_status_ready()
                 self.ui.log_system_data_btn.setEnabled(True)
-                if len(self.uv_list) != 0:
+                if len(self.uv_list + self.suv_list) != 0:
                     self.status2.show()
                     self.vline2.show()
                     self.ui.zero_uv_btn.setVisible(True)
@@ -253,9 +257,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         self.running_pumps[pump].get_pump_status)[2]
                     if status == 0:
                         self.pump_status.emit(
-                                i,
-                                f"At Home: 0\nvolume: {pump_volume} uL"
-                            )
+                            i, f"At Home: 0\nvolume: {pump_volume} uL"
+                        )
                         continue
                     pos = self.get_liquid_pump_position(
                         self.running_pumps[pump]
@@ -270,9 +273,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                                 f"At {pos}\nvolume: {pos_volume} uL",
                             )
                         else:
-                            self.pump_status.emit(i, "Home Pump")
+                            self.pump_status.emit(i, "Need Home Pump")
                     else:
-                        self.pump_status.emit(i, "ERROR")
+                        self.pump_status.emit(i, "ERROR! Cannot get position")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
@@ -306,6 +309,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
                 self.timer_list.append(self.uv_log_timer)
                 self.get_black_uv()
+                self.get_black_suv()
 
             else:
                 self.msg_box.emit(
@@ -368,12 +372,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
-                        self.running_pumps[pump].get_pump_status)
+                        self.running_pumps[pump].get_pump_status
+                    )
                     if status[2] == 0:
                         self.pump_status.emit(
-                                i,
-                                f"At Home: 0\nvolume: {pump_volume} uL",
-                            )
+                            i,
+                            f"At Home: 0\nvolume: {pump_volume} uL",
+                        )
                         continue
                     if status[0] == 0:
                         all_stopping -= 1
@@ -392,8 +397,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                             )
                             self.pump_status.emit(
                                 i,
-                                running_mode +
-                                f": At {pos}\nvolume: {pos_volume} uL",
+                                running_mode
+                                + f": At {pos}\nvolume: {pos_volume} uL",
                             )
                         else:
                             self.pump_status.emit(i, "Position Error")
@@ -413,6 +418,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[uv_name].set_status("UV is OFF")
                 else:
                     self.items[uv_name].set_status(f"{status} counts")
+            for i, suv in enumerate(self.suv_list):
+                status = self.queue_function(
+                    self.running_suvs[suv].uv_get, False
+                )[1]
+                suv_name = suv.split("-")[0]
+                if status == -1:
+                    self.items[suv_name].set_status("UV is disconnected")
+                elif not self.suv_status[i]:
+                    self.items[suv_name].set_status("UV is OFF")
+                else:
+                    self.items[suv_name].set_status(f"{status} counts")
         except Exception as e:
             log.error(e)
 
@@ -434,6 +450,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "UV (mAu)",
             "Vacuum level (mmHg)",
             "Vacuum (RPM)",
+            "SUV (mAu)"
         ]
         self.send_data = [[]]
         self.signal_name_list = []
@@ -442,6 +459,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.uv_data,
             self.vacuum_level_data,
             self.vacuum_rpm_data,
+            self.suv_data
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
@@ -582,7 +600,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
 
     def uv_high_logging(
-        self, uv_index: int, uv_detector: object, sig: str
+        self, uv_name: str, sig: str
     ) -> None:
         """
         start/stop uv high speed logging (every 0.1 second)
@@ -590,6 +608,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
         Args:
             sig (str): start or stop
         """
+        if uv_name in self.running_uvs:
+            uv_detector = self.running_uvs[uv_name]
+            uv_index = self.uv_list.index(uv_name)
+            self.is_stand_alone = False
+        else:
+            uv_detector = self.running_suvs[uv_name]
+            uv_index = self.suv_list.index(uv_name)
+            self.is_stand_alone = True
+
         if sig == "Start":
             if self.uv_logging:
                 QMessageBox.information(
@@ -599,23 +626,31 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
                 return
             log.info("start UV high frequency logging")
-            self.status2.setText("UV logging now...")
-            self.status2.setStyleSheet("border: 0; color: red;")
             self.data_list = [[], []]
             self.logging_uv = uv_detector
             self.uv_logging = True
-            if not self.uv_status[uv_index]:
-                self.set_uv_state(uv_detector, 1)
+            self.status2.setText("UV logging now...")
+            self.status2.setStyleSheet("border: 0; color: red;")
+            if not self.is_stand_alone:
+                if not self.uv_status[uv_index]:
+                    self.set_uv_state(uv_name, 1)
+            else:
+                if not self.suv_status[uv_index]:
+                    self.set_uv_state(uv_name, 1)
             self.start_uv_log()
             self.start_uv_log_sig.emit(True)
         else:
             log.info("stop UV high frequency logging")
+            self.uv_logging = False
+            self.start_uv_log()
             self.status2.setText("UV not Logging")
             self.status2.setStyleSheet("border: 0; color: green;")
-            self.start_uv_log_sig.emit(False)
-            self.start_uv_log()
-            self.uv_logging = False
-            self.set_uv_state(uv_detector, 0)
+            if self.is_stand_alone:
+                self.start_uv_log_sig.emit(False)
+                self.set_uv_state(uv_name, 0)
+            else:
+                self.start_uv_log_sig.emit(False)
+                self.set_uv_state(uv_name, 0)
             if not self.stop_run:
                 self.save_uv_log_data(uv_index)
             self.data_list.clear()
@@ -638,7 +673,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         """
         time_stamp = datetime.now()
-        uv_sig = self.queue_function(self.logging_uv.get_high_res_adc)
+        if self.is_stand_alone:
+            uv_sig = self.queue_function(self.logging_uv.uv_get, False)[1]
+        else:
+            uv_sig = self.queue_function(self.logging_uv.get_high_res_adc)
         self.data_list[0].append(time_stamp)
         self.data_list[1].append(uv_sig)
 
@@ -655,6 +693,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "Zero UV ADC",
         ]
         try:
+            if self.is_stand_alone:
+                black_uv = self.black_suv[uv_index]
+                zero_uv = self.zero_suv[uv_index]
+            else:
+                black_uv = self.black_uv[uv_index]
+                zero_uv = self.zero_uv[uv_index]
             with open(self.DATA_PATH, "a", newline="") as file:
                 writer = csv.writer(file, delimiter=",")
                 writer.writerow(field_names)
@@ -663,15 +707,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     time_data = round(
                         ((data_time) - first_time).total_seconds(), 2
                     )
-                    if self.data_list[1][index] < self.black_uv[uv_index] + 10:
-                        uv_raw_data = self.black_uv[uv_index] + 10
+                    if self.data_list[1][index] < black_uv + 10:
+                        uv_raw_data = black_uv + 10
                     else:
                         uv_raw_data = self.data_list[1][index]
                     uv_data = round(
                         1000
                         * math.log10(
-                            (self.zero_uv[uv_index] - self.black_uv[uv_index])
-                            / (uv_raw_data - self.black_uv[uv_index])
+                            (zero_uv - black_uv)
+                            / (uv_raw_data - black_uv)
                         ),
                         3,
                     )
@@ -680,8 +724,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         time_data,
                         uv_data,
                         uv_raw_data,
-                        self.black_uv[uv_index],
-                        self.zero_uv[uv_index],
+                        black_uv,
+                        zero_uv,
                     ]
                     writer.writerow(saved_data)
         except Exception as e:
@@ -760,6 +804,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.fieldname.append(f"{name} [mmHg]")
             for name in self.degasser_list:
                 self.fieldname.append(f"{name} [RPM]")
+            for name in self.suv_list:
+                self.fieldname.append(f"{name} [mAu]")
             while not self.data_converted:
                 time.sleep(0.01)
             self.data_converted = False
@@ -811,6 +857,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if raw_data == np.nan:
                 raw_data = ""
             data.append(raw_data)
+        for suv_sig in self.suv_data:
+            data.append(suv_sig[-1])
 
         for i, save_data in enumerate(data):
             to_save_data[self.fieldname[i]] = save_data

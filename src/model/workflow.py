@@ -143,16 +143,14 @@ class WorkFlow(Instrument):
                         )
                         self.vari[sample_num][method_number].append(
                             [on_off, freq])
-                    elif "UV" in text and "logging" in text:
+                    elif item.startswith("UV logging"):
                         on_off = text[-1]
                         uv_name = " ".join(text[2:-1])
-                        uv_detector = self.running_uvs[uv_name]
-                        uv_index = self.uv_list.index(uv_name)
                         self.func[sample_num][method_number].append(
                             self.uv_high_logging
                         )
                         self.vari[sample_num][method_number].append(
-                            [uv_index, uv_detector, on_off])
+                            [uv_name, on_off])
                     elif "Set" in text:
                         index = text.index("at")
                         vac_pump_sel_name = " ".join(text[1:index])
@@ -164,10 +162,9 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [vac_pump, vac_level]
                         )
-                    elif "Turn" in text:
+                    elif item.startswith("Turn"):
                         action = text[1]
                         uv_name = " ".join(text[2:])
-                        uv_detector = self.running_uvs[uv_name]
                         if action == "ON":
                             state = 1
                         else:
@@ -176,17 +173,15 @@ class WorkFlow(Instrument):
                             self.set_uv_state
                         )
                         self.vari[sample_num][method_number].append(
-                            [uv_detector, state]
+                            [uv_name, state]
                         )
-                    elif "Balance" in text:
+                    elif item.startswith("Balance"):
                         uv_name = " ".join(text[1:])
-                        uv_detector = self.running_uvs[uv_name]
-                        uv_index = self.uv_list.index(uv_name)
                         self.func[sample_num][method_number].append(
                             self.balance_uv
                         )
                         self.vari[sample_num][method_number].append(
-                            [uv_index, uv_detector]
+                            [uv_name]
                         )
                     elif "CFP" in text:
                         index = text.index("at")
