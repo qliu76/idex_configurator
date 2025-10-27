@@ -1045,15 +1045,11 @@ class Update_UI(QMainWindow, SystemPara):
                     i2c_address = int(i2c_address)
             else:
                 i2c_address = None
-            if self.ui.modify_com_cb.isChecked():
-                with_time_wait = True
-            else:
-                with_time_wait = False
             self.liquid_pumps[name] = {
                 "COM": com_port,
                 "Address": i2c_address,
                 "Name": name,
-                "Status": with_time_wait,
+                "Status": True,
                 "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
                 "Steps": int(steps),
