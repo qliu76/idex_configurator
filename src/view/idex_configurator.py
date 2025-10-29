@@ -80,17 +80,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
         )
         self.ui.log_system_data_btn.clicked.connect(self.start_log_system_data)
         self.start_system_logging.connect(self.log_system_data)
-        self.ui.zero_uv_btn.clicked.connect(self.zero_uv_ui)
+        self.ui.zero_uv_btn.clicked.connect(
+            lambda: self.balance_uv(self.ui.uv_cb_2.currentText())
+        )
         self.update_pv.connect(self.update_svm_status)
-
-    def zero_uv_ui(self) -> None:
-        """
-        zeor uv specified on balance uv dropdown list
-        """
-        uv_name = self.ui.uv_cb.currentText()
-        uv_detector = self.running_uvs[uv_name]
-        uv_index = self.uv_list.index(uv_name)
-        self.balance_uv(uv_index, uv_detector)
 
     def get_valve_pos(self) -> None:
         """
@@ -256,7 +249,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
-                        self.running_pumps[pump].get_pump_status)[2]
+                        self.running_pumps[pump].get_pump_status
+                    )[2]
                     if status == 0:
                         self.pump_status.emit(
                             i, f"At Home: 0\nvolume: {pump_volume} uL"
@@ -351,6 +345,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         )
             if self.valve_moved:
                 for i, valve in enumerate(self.valve_list):
+                    self.wait_for_pump_move(self.running_valves[valve])
                     pos = self.get_valve_position(self.running_valves[valve])
                     valve_name = valve.split("-")[0]
                     target = self.valve_pos[i]
@@ -452,7 +447,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "UV (mAu)",
             "Vacuum level (mmHg)",
             "Vacuum (RPM)",
-            "SUV (mAu)"
+            "SUV (mAu)",
         ]
         self.send_data = [[]]
         self.signal_name_list = []
@@ -461,7 +456,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.uv_data,
             self.vacuum_level_data,
             self.vacuum_rpm_data,
-            self.suv_data
+            self.suv_data,
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
@@ -601,9 +596,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     **{"font-size": "20px", "color": "red"},
                 )
 
-    def uv_high_logging(
-        self, uv_name: str, sig: str
-    ) -> None:
+    def uv_high_logging(self, uv_name: str, sig: str) -> None:
         """
         start/stop uv high speed logging (every 0.1 second)
 
@@ -682,10 +675,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
         for uv_name in self.logging_uv.keys():
             if self.is_stand_alone[uv_name]:
                 uv_sig = self.queue_function(
-                    self.logging_uv[uv_name].uv_get, False)[1]
+                    self.logging_uv[uv_name].uv_get, False
+                )[1]
             else:
                 uv_sig = self.queue_function(
-                    self.logging_uv[uv_name].get_high_res_adc)
+                    self.logging_uv[uv_name].get_high_res_adc
+                )
             self.data_list[uv_name][0].append(time_stamp)
             self.data_list[uv_name][1].append(uv_sig)
 
@@ -724,8 +719,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     uv_data = round(
                         1000
                         * math.log10(
-                            (zero_uv - black_uv)
-                            / (uv_raw_data - black_uv)
+                            (zero_uv - black_uv) / (uv_raw_data - black_uv)
                         ),
                         3,
                     )
