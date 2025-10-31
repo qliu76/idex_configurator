@@ -320,6 +320,8 @@ class Hardware(SystemHardware, SystemPara):
                     status = self.queue_function(pump.get_pump_status)[0]
                     failed = status == -1
                     success = status == 0
+                if self.stop_run:
+                    self.queue_function(pump.pump_stop)
                 if failed:
                     log.error("Could not Communicate with pump")
                     return 0

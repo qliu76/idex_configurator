@@ -632,6 +632,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             else:
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
+            time.sleep(3)
             self.start_uv_log()
             self.start_uv_log_sig.emit(True)
         else:

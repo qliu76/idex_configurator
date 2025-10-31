@@ -62,7 +62,7 @@ class Update_UI(QMainWindow, SystemPara):
     """
 
     savedata = qtc.Signal(bool)
-    sequence_generated = qtc.Signal(int, list, list, bool, bool, list)
+    sequence_generated = qtc.Signal(int, list, list, bool, bool, list, list)
     disconnect_sig = qtc.Signal(bool)
 
     def __init__(self) -> None:
@@ -1539,9 +1539,7 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsEnabled
         )
         if self.ui.system_logging_cb.currentIndex() == 0:
-            if self.ui.system_log_speed_le.text().replace(
-                ".", ""
-            ).isdigit():
+            if self.ui.system_log_speed_le.text().replace(".", "").isdigit():
                 item.setText(
                     "System logging "
                     + f"{self.ui.system_logging_cb.currentText()}"
@@ -2016,6 +2014,27 @@ class Update_UI(QMainWindow, SystemPara):
         for i in range(length):
             step = self.ui.sequence_step_lw.item(i).text()
             method_list.append(step)
+            try:
+                method_name = step.split(" ")[0]
+                if len(step) > 2:
+                    times = step.split(" ")[2]
+                    if method_name not in self.list_methods:
+                        QMessageBox.information(
+                            self,
+                            "Invalid method",
+                            "Method not found!",
+                        )
+                        return
+                    if not times.isnumeric():
+                        QMessageBox.information(
+                            self,
+                            "Invalid number",
+                            "run time needs to be a number!",
+                        )
+                        return
+            except Exception as e:
+                log.error(e)
+
         if new:
             self.chosen_sequence = ""
         if self.chosen_sequence != "":
@@ -2327,6 +2346,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         if self.ui.sequence_step_lw.currentItem():
             chosen_method = self.ui.sequence_step_lw.currentItem().text()
+            chosen_method = chosen_method.split(" ")[0]
             item = self.ui.avail_method_lw_4.findItems(
                 chosen_method, qtc.Qt.MatchExactly
             )[0]
@@ -2382,7 +2402,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.method_step_Lw_2.setCurrentRow(position[2])
             method = self.ui.avail_method_lw_4.currentItem().text()
             self.ui.statusBar.showMessage(
-                f"Running method: {method}: "
+                f"Running method: {method}-{position[6]} time: "
                 + f"(step{position[2] + 1}/{self.ui.method_step_Lw_2.count()})"
                 + f" for cycle {position[0] + 1}"
             )
@@ -2428,7 +2448,7 @@ class Update_UI(QMainWindow, SystemPara):
             if log_file:
                 self.filename_generate(name)
             self.sequence_generated.emit(
-                1, [["quick"]], [[seqlist]], False, True, selected_num
+                1, [["quick"]], [[seqlist]], False, True, selected_num, [1]
             )
         else:
             QMessageBox.information(
@@ -2468,11 +2488,11 @@ class Update_UI(QMainWindow, SystemPara):
                 else:
                     self.filename_generate(name)
                     self.sequence_generated.emit(
-                        1, [[method]], [[seqlist]], False, False, []
+                        1, [[method]], [[seqlist]], False, False, [], [1]
                     )
             else:
                 self.sequence_generated.emit(
-                    1, [[method]], [[seqlist]], False, False, []
+                    1, [[method]], [[seqlist]], False, False, [], [1]
                 )
 
         else:
@@ -2487,6 +2507,7 @@ class Update_UI(QMainWindow, SystemPara):
         try:
             runlist = []
             seqlist = []
+            method_run_times = []
             log.info("Start sequence run")
             self.log_file = False
             count_num = 0
@@ -2502,7 +2523,14 @@ class Update_UI(QMainWindow, SystemPara):
                 seqlist.append([])
                 cycle_num = int(self.ui.run_times.text())
                 for x in range((self.ui.sequence_step_lw.count())):
-                    method = self.ui.sequence_step_lw.item(x).text()
+                    method_name = (
+                        self.ui.sequence_step_lw.item(x).text().split(" ")
+                    )
+                    method = method_name[0]
+                    if len(method_name) > 3:
+                        method_run_times.append(int(method_name[2]))
+                    else:
+                        method_run_times.append(1)
                     runlist[count_num].append(method)
                     if method not in self.list_methods.keys():
                         QMessageBox.information(
@@ -2533,7 +2561,7 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 # self.filename_generate(self.running_list_name)
             self.sequence_generated.emit(
-                cycle_num, runlist, seqlist, True, False, []
+                cycle_num, runlist, seqlist, True, False, [], method_run_times
             )
         except Exception as e:
             log.error(e)
@@ -2577,7 +2605,16 @@ class Update_UI(QMainWindow, SystemPara):
         """
         for item in self.ui.avail_method_lw_4.selectedItems():
             highlighted_method = item.text()
-            self.ui.sequence_step_lw.addItem(highlighted_method)
+            method_item = QListWidgetItem()
+            method_item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            method_item.setText(f"{highlighted_method} - 1 times")
+            self.ui.sequence_step_lw.addItem(method_item)
         # self.ui.run_list_lw.addItem(highlighted_method)
 
     def delete_from_full_run(self, num) -> None:

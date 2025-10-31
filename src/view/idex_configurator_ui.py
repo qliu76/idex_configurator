@@ -2527,7 +2527,7 @@ class Ui_MainWindow(object):
         self.sequence_step_lw.setSizePolicy(sizePolicy1)
         self.sequence_step_lw.setMaximumSize(QSize(16777215, 2000))
         self.sequence_step_lw.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
-        self.sequence_step_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.sequence_step_lw.setEditTriggers(QAbstractItemView.DoubleClicked|QAbstractItemView.EditKeyPressed)
         self.sequence_step_lw.setDragEnabled(True)
         self.sequence_step_lw.setDragDropOverwriteMode(False)
         self.sequence_step_lw.setDragDropMode(QAbstractItemView.InternalMove)

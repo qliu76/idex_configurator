@@ -11,7 +11,6 @@ log = logging.getLogger(__name__)
 
 
 class WorkFlow(Instrument):
-
     sequence_num = qtc.Signal(list)
 
     def __init__(self) -> None:
@@ -19,7 +18,7 @@ class WorkFlow(Instrument):
         log.info("start workflow module")
         self.running = False
 
-    @qtc.Slot(int, list, list, bool, bool, list)
+    @qtc.Slot(int, list, list, bool, bool, list, list)
     def get_seq_list(
         self,
         cycle_num: int,
@@ -28,6 +27,7 @@ class WorkFlow(Instrument):
         is_full_run: bool,
         is_quick_run: bool,
         quick_run_pos: list,
+        method_times: list,
     ) -> None:
         """
         Get the workflow steps and convert to functions.
@@ -134,7 +134,7 @@ class WorkFlow(Instrument):
                         if on_off == "Start":
                             index1 = text.index("at")
                             index2 = text.index("sec/sample")
-                            speed = " ".join(text[index1+1:index2])
+                            speed = " ".join(text[index1 + 1: index2])
                             freq = float(speed)
                         else:
                             freq = 0
@@ -142,7 +142,8 @@ class WorkFlow(Instrument):
                             self.turn_logging
                         )
                         self.vari[sample_num][method_number].append(
-                            [on_off, freq])
+                            [on_off, freq]
+                        )
                     elif item.startswith("UV logging"):
                         on_off = text[-1]
                         uv_name = " ".join(text[2:-1])
@@ -150,7 +151,8 @@ class WorkFlow(Instrument):
                             self.uv_high_logging
                         )
                         self.vari[sample_num][method_number].append(
-                            [uv_name, on_off])
+                            [uv_name, on_off]
+                        )
                     elif "Set" in text:
                         index = text.index("at")
                         vac_pump_sel_name = " ".join(text[1:index])
@@ -180,9 +182,7 @@ class WorkFlow(Instrument):
                         self.func[sample_num][method_number].append(
                             self.balance_uv
                         )
-                        self.vari[sample_num][method_number].append(
-                            [uv_name]
-                        )
+                        self.vari[sample_num][method_number].append([uv_name])
                     elif "CFP" in text:
                         index = text.index("at")
                         cfp_name = " ".join(text[2:index])
@@ -226,6 +226,7 @@ class WorkFlow(Instrument):
             cycle_num,
             is_quick_run,
             quick_run_pos,
+            method_times,
         )
         self.threadpool.start(self.worker1)
 
@@ -236,6 +237,7 @@ class WorkFlow(Instrument):
         cycle_num: int,
         is_quick_run: bool,
         quick_run_pos: list,
+        method_times: list,
     ) -> None:
         """
         Run workflow according to get_seq_list function
@@ -267,32 +269,37 @@ class WorkFlow(Instrument):
                     self.run_status.emit(True)
                     self.delete_vline.emit(True)
                     log.info(f"Start method '{list1[sample_num][method_num]}'")
-                    if self.log_file and self.running_list_name != '':
+                    if self.log_file and self.running_list_name != "":
                         self.filename_generate(
                             f"{self.running_list_name}"
-                            + f"_{list1[sample_num][method_num]}")
+                            + f"_{list1[sample_num][method_num]}"
+                        )
                     if self.stop_run:
                         break
-                    for step in range(len(self.func[sample_num][method_num])):
-                        if self.stop_run:
-                            break
-                        if is_quick_run:
-                            pos = [quick_run_pos[step], len(quick_run_pos)]
-                        else:
-                            pos = []
-                        self.sequence_num.emit(
-                            [
-                                cycle,
-                                method_num,
-                                step,
-                                is_full_run,
-                                is_quick_run,
-                                pos,
-                            ]
-                        )
-                        self.func[sample_num][method_num][step](
-                            *self.vari[sample_num][method_num][step]
-                        )
+                    for num in range(method_times[method_num]):
+                        for step in range(
+                            len(self.func[sample_num][method_num])
+                        ):
+                            if self.stop_run:
+                                break
+                            if is_quick_run:
+                                pos = [quick_run_pos[step], len(quick_run_pos)]
+                            else:
+                                pos = []
+                            self.sequence_num.emit(
+                                [
+                                    cycle,
+                                    method_num,
+                                    step,
+                                    is_full_run,
+                                    is_quick_run,
+                                    pos,
+                                    num+1
+                                ]
+                            )
+                            self.func[sample_num][method_num][step](
+                                *self.vari[sample_num][method_num][step]
+                            )
                     self.delete_vline.emit(True)
                     time.sleep(1)
                 self.run_status.emit(False)
@@ -319,9 +326,11 @@ class WorkFlow(Instrument):
         time1 = time.time()
         start = 0
         while start < time_sec and not self.stop_run:
-            (time.sleep(time1 + start + 1 - time.time())
-             if time1 + start + 1 - time.time() > 0
-             else time.sleep(0))
+            (
+                time.sleep(time1 + start + 1 - time.time())
+                if time1 + start + 1 - time.time() > 0
+                else time.sleep(0)
+            )
             start += 1
 
     def full_dispense_pump(self, pump_num: int, running_pump: object) -> None:
