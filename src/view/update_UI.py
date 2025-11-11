@@ -775,10 +775,10 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//vacuum_pump.png",
             self.APP_DIR + "//src/view//sensor.png",
             self.APP_DIR + "//src/view//detector.png",
-            self.APP_DIR + "//src/view//detector.png",
+            self.APP_DIR + "//src/view//CC_pump.png",
             self.APP_DIR + "//src/view//trigger.png",
             self.APP_DIR + "//src/view//pv.png",
-            self.APP_DIR + "//src/view//detector.png",
+            self.APP_DIR + "//src/view//stand_alone.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -2430,7 +2430,10 @@ class Update_UI(QMainWindow, SystemPara):
         seqlist = []
         log.info("Start single method run ")
         name = "Quick_Test"
-        selected_index = self.ui.method_step_Lw.selectedIndexes()
+        unsorted_selected_index = self.ui.method_step_Lw.selectedIndexes()
+        selected_index = sorted(
+            unsorted_selected_index, key=lambda x: x.row()
+        )
         selected_num = [index.row() for index in selected_index]
         selected_item = [index.data() for index in selected_index]
         if len(selected_num) > 0:
