@@ -29,7 +29,7 @@ os.makedirs(log_PATH, exist_ok=True)
 
 try:
     from ctypes import windll
-    myappid = 'IDEX_HS.IDEX_Configurator.version2.5'
+    myappid = 'IDEX_HS.IDEX_Configurator.version2.9'
     windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 except ImportError:
     pass

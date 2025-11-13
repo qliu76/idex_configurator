@@ -75,7 +75,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
         self.setWindowFlag(qtc.Qt.WindowMaximizeButtonHint, True)
         self.setWindowIcon(QIcon(self.icon_file_path))
-        self.setWindowTitle("IDEX Configurator -V2.8")
+        self.setWindowTitle("IDEX Configurator -V2.9")
         self.ui.tabWidget.setTabVisible(1, False)
         self.ui.tabWidget.setTabVisible(2, False)
         self.ui.tabWidget.setTabVisible(3, False)
@@ -643,6 +643,12 @@ class Update_UI(QMainWindow, SystemPara):
                 self.config_file_path = os.path.join(
                     existing_folder, "config.json"
                 )
+                if not os.path.exists(self.config_file_path):
+                    self.show_msg(
+                        "No Existing System found!",
+                        "Start from a new system from scratch!")
+                    self.ui.tabWidget.setCurrentIndex(0)
+                    return
                 self.method_file_path = os.path.join(
                     existing_folder, "methods.json"
                 )

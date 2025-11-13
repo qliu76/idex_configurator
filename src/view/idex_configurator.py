@@ -144,9 +144,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for vac_pump in self.running_degassers.values():
                 self.stop_vacuum_pump(vac_pump)
             for cfp in self.running_cfps.values():
-                self.queue_function(cfp.pump_stop)
+                com_port_num = self.components_com[cfp]
+                self.queue_function(com_port_num, cfp.pump_stop)
             for svm_boards in self.running_svms.values():
-                self.queue_function(svm_boards.solenoid_open, 0)
+                com_port_num = self.components_com[svm_boards]
+                self.queue_function(com_port_num, svm_boards.solenoid_open, 0)
             self.threadpool.clear()
             for timer in self.timer_list:
                 timer.stop()
@@ -249,6 +251,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
+                        self.components_com[self.running_pumps[pump]],
                         self.running_pumps[pump].get_pump_status
                     )[2]
                     if status == 0:
@@ -345,7 +348,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         )
             if self.valve_moved:
                 for i, valve in enumerate(self.valve_list):
-                    self.wait_for_pump_move(self.running_valves[valve])
+                    self.wait_for_valve_move(self.running_valves[valve])
                     pos = self.get_valve_position(self.running_valves[valve])
                     valve_name = valve.split("-")[0]
                     target = self.valve_pos[i]
@@ -369,6 +372,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
+                        self.components_com[self.running_pumps[pump]],
                         self.running_pumps[pump].get_pump_status
                     )
                     if status[2] == 0:
@@ -406,6 +410,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
             for i, uv in enumerate(self.uv_list):
                 status = self.queue_function(
+                    self.components_com[self.running_uvs[uv]],
                     self.running_uvs[uv].get_high_res_adc
                 )
                 uv_name = uv.split("-")[0]
@@ -417,6 +422,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[uv_name].set_status(f"{status} counts")
             for i, suv in enumerate(self.suv_list):
                 status = self.queue_function(
+                    self.components_com[self.running_suvs[suv]],
                     self.running_suvs[suv].uv_get, False
                 )[1]
                 suv_name = suv.split("-")[0]
@@ -676,10 +682,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
         for uv_name in self.logging_uv.keys():
             if self.is_stand_alone[uv_name]:
                 uv_sig = self.queue_function(
+                    self.components_com[self.running_uvs[uv_name]],
                     self.logging_uv[uv_name].uv_get, False
                 )[1]
             else:
                 uv_sig = self.queue_function(
+                    self.components_com[self.running_uvs[uv_name]],
                     self.logging_uv[uv_name].get_high_res_adc
                 )
             self.data_list[uv_name][0].append(time_stamp)
