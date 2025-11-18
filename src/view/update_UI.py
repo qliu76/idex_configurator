@@ -2940,7 +2940,16 @@ class Update_UI(QMainWindow, SystemPara):
         """
         current_row = self.ui.method_step_Lw.currentRow()
         for item in self.copy_items:
-            self.ui.method_step_Lw.insertItem(current_row + 1, item.text())
+            insert_item = QListWidgetItem()
+            insert_item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            insert_item.setText(item.text())
+            self.ui.method_step_Lw.insertItem(current_row + 1, insert_item)
             current_row += 1
 
     def insert_lines_before(self) -> None:
@@ -2949,5 +2958,14 @@ class Update_UI(QMainWindow, SystemPara):
         """
         current_row = self.ui.method_step_Lw.currentRow()
         for item in self.copy_items:
-            self.ui.method_step_Lw.insertItem(current_row, item.text())
+            insert_item = QListWidgetItem()
+            insert_item.setFlags(
+                qtc.Qt.ItemIsSelectable
+                | qtc.Qt.ItemIsEditable
+                | qtc.Qt.ItemIsDragEnabled
+                | qtc.Qt.ItemIsUserCheckable
+                | qtc.Qt.ItemIsEnabled
+            )
+            insert_item.setText(item.text())
+            self.ui.method_step_Lw.insertItem(current_row, insert_item)
             current_row += 1
