@@ -51,6 +51,7 @@ class SystemPara:
             "Trigger",
             "SVM",
         ]
+        self.disable_zero_uv_button = True
 
     def create_file_path(self) -> None:
         """

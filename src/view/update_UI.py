@@ -2726,7 +2726,7 @@ class Update_UI(QMainWindow, SystemPara):
             else:
                 self.ui.frame_45.setVisible(True)
                 self.ui.line_2.setVisible(True)
-            if len(self.uv_list) == 0:
+            if len(self.uv_list + self.suv_list) == 0:
                 self.ui.frame_34.setVisible(False)
                 self.ui.line_4.setVisible(False)
             else:

@@ -224,24 +224,24 @@ class SystemHardware(SystemPara):
                     i2c = True
 
                 if i2c:
-                    suv_obj = idexuv(
+                    suv_obj = idexuv.IdexUV(
                         is_i2c=True,
                         serial_controller=serial_main_1,
                         device_address=self.suvs[suv]["Address"],
                     )
                 else:
-                    suv_obj = idexuv(
+                    suv_obj = idexuv.IdexUV(
                         is_i2c=False,
                         port=serial_main_1,
                     )
-                    self.serial_com.append(degasser_obj)
+                    self.serial_com.append(suv_obj)
                 self.running_suvs[self.suv_list[i]] = suv_obj
                 self.components_com[suv_obj] = (
                         self.com_ports_list.index(com_name)
                     )
                 self.suv_status.append(False)
                 suv_obj.set_led_state(0)
-                log.error("IDEX UV I2C Address not set")
+                # log.error("IDEX UV I2C Address not set")
             except Exception as e:
                 del self.suv_list[i]
                 log.error(e)

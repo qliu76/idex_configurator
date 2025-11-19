@@ -247,6 +247,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.status2.show()
                     self.vline2.show()
                     self.ui.zero_uv_btn.setVisible(True)
+                    self.ui.zero_uv_btn.setDisabled(True)
                 for i, pump in enumerate(self.liquid_pump_list):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
@@ -280,6 +281,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 for trigger in self.trigger_list:
                     self.items[trigger].set_status("Connected")
                 self.update_svm_status()
+                self.get_black_uv()
+                self.get_black_suv()
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
@@ -307,9 +310,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     timeout=self.start_uv_log, interval=100
                 )
                 self.timer_list.append(self.uv_log_timer)
-                self.get_black_uv()
-                self.get_black_suv()
-
             else:
                 self.msg_box.emit(
                     "Connect Failed",
@@ -432,6 +432,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[suv_name].set_status("UV is OFF")
                 else:
                     self.items[suv_name].set_status(f"{status} counts")
+            if self.disable_zero_uv_button:
+                self.ui.zero_uv_btn.setDisabled(True)
+            else:
+                self.ui.zero_uv_btn.setDisabled(False)
         except Exception as e:
             log.error(e)
 
@@ -682,7 +686,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         for uv_name in self.logging_uv.keys():
             if self.is_stand_alone[uv_name]:
                 uv_sig = self.queue_function(
-                    self.components_com[self.running_uvs[uv_name]],
+                    self.components_com[self.running_suvs[uv_name]],
                     self.logging_uv[uv_name].uv_get, False
                 )[1]
             else:
