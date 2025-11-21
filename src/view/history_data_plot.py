@@ -306,6 +306,18 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                         pass
 
                 if self.ui.peak_cal_chb.isChecked():
+                    Y_value_int = []
+                    X_value_int = []
+                    for i, time in enumerate(X_value):
+                        if time < self.plot_start:
+                            continue
+                        if not self.plot_stop:
+                            X_value_int.append(time)
+                            Y_value_int.append(Y_value[i])
+                        else:
+                            if time < self.plot_stop:
+                                X_value_int.append(time)
+                                Y_value_int.append(Y_value[i])
                     (
                         auc,
                         peak,
@@ -313,7 +325,8 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                         rBound,
                         smoothSignal,
                         smoothTime,
-                    ) = self.measurePeakSmooth(list(Y_value), list(X_value))
+                    ) = self.measurePeakSmooth(
+                        list(Y_value_int), list(X_value_int))
 
                     xvalue = [
                         smoothTime[lBound],

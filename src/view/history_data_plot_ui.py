@@ -230,7 +230,7 @@ class Ui_Form(object):
         sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.frame_57.sizePolicy().hasHeightForWidth())
         self.frame_57.setSizePolicy(sizePolicy4)
-        self.frame_57.setMaximumSize(QSize(16777215, 150))
+        self.frame_57.setMaximumSize(QSize(16777215, 140))
         self.frame_57.setContextMenuPolicy(Qt.PreventContextMenu)
         self.frame_57.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
         self.frame_57.setFrameShape(QFrame.StyledPanel)
@@ -258,6 +258,7 @@ class Ui_Form(object):
         sizePolicy5.setVerticalStretch(0)
         sizePolicy5.setHeightForWidth(self.frame_62.sizePolicy().hasHeightForWidth())
         self.frame_62.setSizePolicy(sizePolicy5)
+        self.frame_62.setMaximumSize(QSize(16777215, 110))
         self.frame_62.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
         self.frame_62.setFrameShape(QFrame.StyledPanel)
         self.frame_62.setFrameShadow(QFrame.Raised)
@@ -433,6 +434,7 @@ class Ui_Form(object):
 
         self.cal_frame = QFrame(self.sidebar)
         self.cal_frame.setObjectName(u"cal_frame")
+        self.cal_frame.setMaximumSize(QSize(16777215, 250))
         self.cal_frame.setFrameShape(QFrame.StyledPanel)
         self.cal_frame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_39 = QVBoxLayout(self.cal_frame)
@@ -441,6 +443,7 @@ class Ui_Form(object):
         self.verticalLayout_39.setContentsMargins(0, 4, 0, 0)
         self.frame_56 = QFrame(self.cal_frame)
         self.frame_56.setObjectName(u"frame_56")
+        self.frame_56.setMaximumSize(QSize(16777215, 25))
         self.frame_56.setFrameShape(QFrame.StyledPanel)
         self.frame_56.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_51 = QHBoxLayout(self.frame_56)
@@ -468,6 +471,7 @@ class Ui_Form(object):
         self.verticalLayout_57.setContentsMargins(0, 0, 0, 0)
         self.area_result_tw = QTableWidget(self.frame_49)
         self.area_result_tw.setObjectName(u"area_result_tw")
+        self.area_result_tw.setMaximumSize(QSize(16777215, 300))
 
         self.verticalLayout_57.addWidget(self.area_result_tw)
 

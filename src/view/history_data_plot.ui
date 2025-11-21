@@ -348,7 +348,7 @@ QListWidget:disabled{
          <property name="maximumSize">
           <size>
            <width>16777215</width>
-           <height>150</height>
+           <height>140</height>
           </size>
          </property>
          <property name="contextMenuPolicy">
@@ -405,6 +405,12 @@ QListWidget:disabled{
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>110</height>
+             </size>
             </property>
             <property name="styleSheet">
              <string notr="true">font: 10pt &quot;MS Shell Dlg 2&quot;;</string>
@@ -753,6 +759,12 @@ QListWidget:disabled{
        </item>
        <item>
         <widget class="QFrame" name="cal_frame">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>250</height>
+          </size>
+         </property>
          <property name="frameShape">
           <enum>QFrame::StyledPanel</enum>
          </property>
@@ -777,6 +789,12 @@ QListWidget:disabled{
           </property>
           <item>
            <widget class="QFrame" name="frame_56">
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>25</height>
+             </size>
+            </property>
             <property name="frameShape">
              <enum>QFrame::StyledPanel</enum>
             </property>
@@ -852,7 +870,14 @@ QListWidget:disabled{
               <number>0</number>
              </property>
              <item>
-              <widget class="QTableWidget" name="area_result_tw"/>
+              <widget class="QTableWidget" name="area_result_tw">
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>300</height>
+                </size>
+               </property>
+              </widget>
              </item>
             </layout>
            </widget>
