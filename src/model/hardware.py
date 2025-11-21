@@ -80,6 +80,8 @@ class Hardware(SystemHardware, SystemPara):
                         pdata = None
                     if pdata:
                         p_data = round(pdata, 2)
+                        if p_data > 250:
+                            self.stop_run = True
                     else:
                         p_data = np.nan
                 except Exception as e:
@@ -576,7 +578,8 @@ class Hardware(SystemHardware, SystemPara):
                          0: turn LED off
         """
         try:
-            if uv_name in self.running_uvs:
+            log.info(f"setting {uv_name} state to {state}")
+            if uv_name in self.uv_list:
                 uv = self.running_uvs[uv_name]
                 com_port_num = self.components_com[uv]
                 self.queue_function(com_port_num, uv.set_led_state, state)
@@ -662,6 +665,73 @@ class Hardware(SystemHardware, SystemPara):
                 uv = self.queue_function(com_port_num, suv.uv_get, False)
                 self.black_suv.append(uv[1])
                 log.info(f"stand alone black suv is {self.black_suv[-1]}")
+        except Exception as e:
+            log.error(e)
+
+    def set_uv_current(self, new_current: float, uv_name: str) -> None:
+        """
+        set UV current
+
+        Args:
+            uv_name (str): uv name
+        """
+        try:
+            if uv_name in self.running_uvs:
+                uv = self.running_uvs[uv_name]
+                com_port_num = self.components_com[uv]
+                uv_num = self.uv_list.index(uv_name)
+                self.queue_function(
+                    com_port_num, uv.set_led_current, new_current
+                )
+                log.info(
+                    f"set {self.uv_list[uv_num]} current at {new_current} mA")
+            else:
+                uv = self.running_suvs[uv_name]
+                com_port_num = self.components_com[uv]
+                uv_num = self.suv_list.index(uv_name)
+                self.queue_function(
+                    com_port_num, uv.set_led_current, new_current
+                )
+                log.info(
+                    f"set {self.suv_list[uv_num]} current at {new_current} mA")
+        except Exception as e:
+            log.error(e)
+
+    def get_uv_status(self, uv_name: str) -> list[float, float, float]:
+        """
+        get uv status
+
+        Args:
+            uv_name (str): uv name
+
+        Returns:
+            list: output, include[current, voltage, ADC]
+        """
+        try:
+            if uv_name in self.running_uvs:
+                uv = self.running_uvs[uv_name]
+                com_port_num = self.components_com[uv]
+                current = self.queue_function(
+                    com_port_num, uv.get_led_current
+                )
+                voltage = self.queue_function(
+                    com_port_num, uv.get_high_res_voltage
+                )
+                adc = self.queue_function(
+                    com_port_num, uv.get_high_res_adc
+                )
+
+            else:
+                uv = self.running_suvs[uv_name]
+                com_port_num = self.components_com[uv]
+                current = self.queue_function(
+                    com_port_num, uv.get_led_current
+                )
+                [voltage, adc, _] = self.queue_function(
+                    com_port_num, uv.uv_get, False
+                )
+            return current, voltage, adc
+
         except Exception as e:
             log.error(e)
 

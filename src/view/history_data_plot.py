@@ -1,4 +1,13 @@
-from PySide6.QtWidgets import QWidget, QFileDialog, QMessageBox
+from PySide6.QtGui import (
+    QClipboard,
+)
+from PySide6.QtWidgets import (
+    QWidget,
+    QFileDialog,
+    QHeaderView,
+    QMessageBox,
+    QTableWidgetItem,
+)
 import PySide6.QtCore as qtc
 import os
 import csv
@@ -9,6 +18,7 @@ from shared import Pyqtfig
 from model import SystemPara
 import fnmatch
 import pyqtgraph as pg
+import numpy as np
 
 
 class plot_history_data(SystemPara, QWidget, Ui_Form):
@@ -68,6 +78,34 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.ui.pb_refresh.clicked.connect(self.show_folder)
         self.ui.legend_cb.checkStateChanged.connect(self.show_legend)
         self.ui.sort_by_name_cb.checkStateChanged.connect(self.show_folder)
+        self.ui.inte_para_btn.clicked.connect(self.set_plot_width)
+        self.ui.show_para_chb.checkStateChanged.connect(self.show_integration)
+        self.ui.copy_btn.clicked.connect(
+            lambda: self.copy_to_clipboard(self.ui.area_result_tw)
+        )
+        self.ui.peak_cal_chb.toggled.connect(self.plot_history)
+
+        self.ui.frame_57.setHidden(True)
+        self.ui.frame_69.setHidden(False)
+        self.ui.cal_frame.setHidden(True)
+
+    def show_integration_menu(self) -> None:
+        self.ui.frame_69.setHidden(False)
+        self.ui.cal_frame.setHidden(True)
+
+    def hide_intergration_menu(self) -> None:
+        self.ui.frame_69.setHidden(True)
+        self.ui.cal_frame.setHidden(True)
+
+    def show_integration(self) -> None:
+        """
+        show/hide integration table
+
+        """
+        if self.ui.show_para_chb.isChecked():
+            self.ui.frame_57.setHidden(False)
+        else:
+            self.ui.frame_57.setHidden(True)
 
     def show_legend(self) -> None:
         """
@@ -199,6 +237,8 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         """
         plot history data
         """
+        self.data: list = []
+        self.data.clear()
         self.legend.clear()
         self.history_plot.canvas.clear()
         self.selected_item = []
@@ -230,6 +270,13 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                 X_value_choice = self.ui.cb_x_axis.currentIndex()
                 Y_value = []
                 X_value = []
+                if (
+                    "mAu" in self.ui.cb_y_axis.currentText()
+                    and "sec" in self.ui.cb_x_axis.currentText()
+                ):
+                    self.show_integration_menu()
+                else:
+                    self.hide_intergration_menu()
                 for row in data_reader:
                     if X_value_choice == 0:
                         value = datetime.fromisoformat(row[X_value_choice])
@@ -257,4 +304,139 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                         self.legend.addItem(line, file)
                     except Exception:
                         pass
+
+                if self.ui.peak_cal_chb.isChecked():
+                    (
+                        auc,
+                        peak,
+                        lBound,
+                        rBound,
+                        smoothSignal,
+                        smoothTime,
+                    ) = self.measurePeakSmooth(list(Y_value), list(X_value))
+
+                    xvalue = [
+                        smoothTime[lBound],
+                        smoothTime[rBound],
+                    ]
+                    yvalue = [
+                        smoothSignal[lBound],
+                        smoothSignal[rBound],
+                    ]
+                    count = rBound - lBound + 1
+                    x_baseline, y_baseline = self.set_baseline(
+                        xvalue, yvalue, count
+                    )
+
+                    self.history_plot.canvas.plot(
+                        x_baseline,
+                        y_baseline,
+                        name=file + "  baseline",
+                        pen=pg.mkPen(color=pg.intColor(i), width=1),
+                    )
+
+                    y_correct = list(
+                        np.array(smoothSignal[lBound: rBound + 1])
+                        - np.array(y_baseline)
+                    )
+                    area = round(np.trapz(y_correct, x_baseline), 2)
+
+                    self.data.append(
+                        [
+                            str(file),
+                            str(area),
+                            str(round(smoothSignal[peak], 2)),
+                            str(round(smoothTime[lBound], 2)),
+                            str(round(smoothTime[peak], 2)),
+                            str(round(smoothTime[rBound], 2)),
+                            str(
+                                round(
+                                    (smoothTime[rBound] - smoothTime[lBound]),
+                                    2,
+                                )
+                            ),
+                        ]
+                    )
+                    if len(self.data) > 0:
+                        column_name = [
+                            "FileName",
+                            "Area",
+                            "Peak Height",
+                            "left",
+                            "Peak",
+                            "Right",
+                            "Peak Width",
+                        ]
+                        self.set_table_data(
+                            self.ui.area_result_tw, self.data, column_name
+                        )
+                        self.ui.cal_frame.setHidden(False)
+                else:
+                    self.ui.cal_frame.setHidden(True)
         self.history_plot.p1.vb.autoRange(padding=0.05)
+
+    def set_table_data(
+        self, table_tw: QTableWidgetItem, table_data: list, table_header: list
+    ) -> None:
+        """
+        set data into a tablewidget
+
+        Args:
+            table_tw (QTableWidgetItem): tablewidget to show the data
+            table_data (list): the data to be shown
+            table_header (list): the column names
+        """
+        table_tw.setRowCount(len(table_data))
+        table_tw.setColumnCount(len(table_header))
+        table_tw.setHorizontalHeaderLabels(table_header)
+        header = table_tw.horizontalHeader()
+        for column in range(len(table_header)):
+            header.setSectionResizeMode(column, QHeaderView.ResizeToContents)
+
+        for row in range(len(table_data)):
+            for column in range(len(table_header)):
+                table_tw.setItem(
+                    row,
+                    column,
+                    QTableWidgetItem(table_data[row][column]),
+                )
+
+    def set_plot_width(self) -> None:
+        """
+        set the plot showing range
+        """
+        if self.ui.low_time_le.text():
+            self.plot_start = int(self.ui.low_time_le.text())
+        else:
+            self.plot_start = 0
+        if self.ui.high_time_le.text():
+            self.plot_stop = int(self.ui.high_time_le.text())
+        else:
+            self.plot_stop = None
+        self.spacing = float(self.ui.smooth_spacing_le.text())
+        self.grad_input = float(self.ui.slope_threshold_le.text())
+        self.curve_input = float(self.ui.curve_threshold_le.text())
+        self.plot_history()
+
+    def copy_to_clipboard(self, table_chosen: QTableWidgetItem) -> None:
+        """
+        copy the peak info to clipboard
+
+        Args:
+            table_chosen (QTableWidgetItem): table widget to copy data from
+        """
+        column_num = table_chosen.columnCount()
+        data_dict = []
+        column_header = []
+        for num in range(column_num):
+            column_header.append(table_chosen.horizontalHeaderItem(num).text())
+        for row in range(table_chosen.rowCount()):
+            row_data = []
+            for col_num, column in enumerate(column_header):
+                item = table_chosen.item(row, col_num)
+                row_data.append(item.text() if item is not None else "")
+            data_dict.append("\t".join(row_data))
+        clipboard = QClipboard()
+        clipboard.setText(
+            "\t".join(column_header) + "\n" + "\n".join(data_dict)
+        )

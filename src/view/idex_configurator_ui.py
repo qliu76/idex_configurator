@@ -2940,6 +2940,12 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_32.addWidget(self.zero_uv_btn)
 
+        self.setup_uv_btn = QPushButton(self.frame_25)
+        self.setup_uv_btn.setObjectName(u"setup_uv_btn")
+        self.setup_uv_btn.setMinimumSize(QSize(77, 50))
+
+        self.horizontalLayout_32.addWidget(self.setup_uv_btn)
+
 
         self.verticalLayout_2.addWidget(self.frame_25)
 
@@ -3201,11 +3207,14 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.auto_arrange_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Auto-arrange icons", None))
 #endif // QT_CONFIG(tooltip)
-        self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto Rearrange", None))
+        self.auto_arrange_btn.setText(QCoreApplication.translate("MainWindow", u"Auto\n"
+"Rearrange", None))
 #if QT_CONFIG(tooltip)
         self.log_system_data_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Start/Stop system data logging", None))
 #endif // QT_CONFIG(tooltip)
-        self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log System Data", None))
+        self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log\n"
+"System Data", None))
         self.zero_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Zero UV", None))
+        self.setup_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Setup UV", None))
     # retranslateUi
 

@@ -270,10 +270,11 @@ class WorkFlow(Instrument):
                     self.delete_vline.emit(True)
                     log.info(f"Start method '{list1[sample_num][method_num]}'")
                     if self.log_file and self.running_list_name != "":
-                        self.filename_generate(
+                        self.file_name = (
                             f"{self.running_list_name}"
                             + f"_{list1[sample_num][method_num]}"
                         )
+                        self.filename_generate(self.file_name)
                     if self.stop_run:
                         break
                     for num in range(method_times[method_num]):
@@ -294,7 +295,7 @@ class WorkFlow(Instrument):
                                     is_full_run,
                                     is_quick_run,
                                     pos,
-                                    num+1
+                                    num + 1,
                                 ]
                             )
                             self.func[sample_num][method_num][step](

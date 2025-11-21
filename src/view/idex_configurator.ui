@@ -6345,7 +6345,8 @@ Steps</string>
                 <number>3000</number>
                </property>
                <property name="text">
-                <string>Auto Rearrange</string>
+                <string>Auto
+Rearrange</string>
                </property>
               </widget>
              </item>
@@ -6370,7 +6371,8 @@ Steps</string>
                 <number>3000</number>
                </property>
                <property name="text">
-                <string>Log System Data</string>
+                <string>Log
+System Data</string>
                </property>
               </widget>
              </item>
@@ -6384,6 +6386,19 @@ Steps</string>
                </property>
                <property name="text">
                 <string>Zero UV</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="setup_uv_btn">
+               <property name="minimumSize">
+                <size>
+                 <width>77</width>
+                 <height>50</height>
+                </size>
+               </property>
+               <property name="text">
+                <string>Setup UV</string>
                </property>
               </widget>
              </item>

@@ -84,6 +84,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
             lambda: self.balance_uv(self.ui.uv_cb_2.currentText())
         )
         self.update_pv.connect(self.update_svm_status)
+        self.uvs_window.ui.uv_list_cb.currentIndexChanged.connect(
+            self.choose_uvs_led
+        )
+        self.uvs_window.ui.led_off_btn.clicked.connect(self.turn_off_uvs_led)
+        self.uvs_window.ui.led_on_btn.clicked.connect(self.turn_on_uvs_led)
+        self.uvs_window.ui.set_current_btn.clicked.connect(self.set_uvs_uv)
 
     def get_valve_pos(self) -> None:
         """
@@ -139,6 +145,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             try:
                 self.live_plot_window.close()
                 self.i2c_window.close()
+                self.uvs_window.close()
             except Exception:
                 pass
             for vac_pump in self.running_degassers.values():
@@ -193,6 +200,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.live_plot_window.close()
                     self.i2c_window.close()
                     self.history_plot_window.close()
+                    self.uvs_window.close()
                 except Exception:
                     pass
                 for vac_pump in self.running_degassers.values():
@@ -248,12 +256,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.vline2.show()
                     self.ui.zero_uv_btn.setVisible(True)
                     self.ui.zero_uv_btn.setDisabled(True)
+                    self.ui.setup_uv_btn.setVisible(True)
+                    self.ui.setup_uv_btn.setDisabled(False)
                 for i, pump in enumerate(self.liquid_pump_list):
                     pump_step = self.liquid_pumps[pump]["Steps"]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status
+                        self.running_pumps[pump].get_pump_status,
                     )[2]
                     if status == 0:
                         self.pump_status.emit(
@@ -283,6 +293,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.update_svm_status()
                 self.get_black_uv()
                 self.get_black_suv()
+                self.update_led_set_window()
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
@@ -310,6 +321,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     timeout=self.start_uv_log, interval=100
                 )
                 self.timer_list.append(self.uv_log_timer)
+                self.uv_status_timer = qtc.QTimer(
+                    timeout=self.update_uvs_status, interval=1000
+                )
+                self.timer_list.append(self.uv_status_timer)
+
             else:
                 self.msg_box.emit(
                     "Connect Failed",
@@ -317,6 +333,27 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
         except Exception as e:
             self.popup_info.emit("Error", e)
+
+    def open_uv_setup_window(self) -> None:
+        """
+        open the setup UV window
+        """
+        self.uv_status_timer.start()
+        self.uvs_window.show()
+
+    def update_led_set_window(self) -> None:
+        """
+        update LED setting window
+        """
+        try:
+            self.uvs_window.uv_name_list = self.uv_list + self.suv_list
+            self.uvs_window.ui.uv_list_cb.clear()
+            self.uvs_window.ui.uv_list_cb.addItems(
+                self.uvs_window.uv_name_list)
+            if len(self.uvs_window.uv_name_list) > 0:
+                self.uvs_window.ui.uv_list_cb.setCurrentIndex(0)
+        except Exception as e:
+            log.error(e)
 
     def icon_update_status(self) -> None:
         """
@@ -373,7 +410,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status
+                        self.running_pumps[pump].get_pump_status,
                     )
                     if status[2] == 0:
                         self.pump_status.emit(
@@ -411,7 +448,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for i, uv in enumerate(self.uv_list):
                 status = self.queue_function(
                     self.components_com[self.running_uvs[uv]],
-                    self.running_uvs[uv].get_high_res_adc
+                    self.running_uvs[uv].get_high_res_adc,
                 )
                 uv_name = uv.split("-")[0]
                 if status == -1:
@@ -423,7 +460,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for i, suv in enumerate(self.suv_list):
                 status = self.queue_function(
                     self.components_com[self.running_suvs[suv]],
-                    self.running_suvs[suv].uv_get, False
+                    self.running_suvs[suv].uv_get,
+                    False,
                 )[1]
                 suv_name = suv.split("-")[0]
                 if status == -1:
@@ -436,6 +474,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.zero_uv_btn.setDisabled(True)
             else:
                 self.ui.zero_uv_btn.setDisabled(False)
+            if not self.uvs_window.isVisible():
+                self.uv_status_timer.stop()
+            if not self.live_plot_window.isVisible():
+                self.plot_timer.stop()
         except Exception as e:
             log.error(e)
 
@@ -642,7 +684,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             else:
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
-            time.sleep(3)
+            time.sleep(1.5)
             self.start_uv_log()
             self.start_uv_log_sig.emit(True)
         else:
@@ -687,12 +729,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if self.is_stand_alone[uv_name]:
                 uv_sig = self.queue_function(
                     self.components_com[self.running_suvs[uv_name]],
-                    self.logging_uv[uv_name].uv_get, False
+                    self.logging_uv[uv_name].uv_get,
+                    False,
                 )[1]
             else:
                 uv_sig = self.queue_function(
                     self.components_com[self.running_uvs[uv_name]],
-                    self.logging_uv[uv_name].get_high_res_adc
+                    self.logging_uv[uv_name].get_high_res_adc,
                 )
             self.data_list[uv_name][0].append(time_stamp)
             self.data_list[uv_name][1].append(uv_sig)
@@ -713,9 +756,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if self.is_stand_alone[uv_name]:
                 black_uv = self.black_suv[uv_index]
                 zero_uv = self.zero_suv[uv_index]
+                self.filename_generate(self.file_name + "_SUV")
             else:
                 black_uv = self.black_uv[uv_index]
                 zero_uv = self.zero_uv[uv_index]
+                self.filename_generate(self.file_name + "_UV")
+
             log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
             with open(self.DATA_PATH, "a", newline="") as file:
                 writer = csv.writer(file, delimiter=",")
@@ -972,3 +1018,89 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.y2_chb_list[i].stateChanged.connect(
                     self.set_live_plot_config
                 )
+
+    def choose_uvs_led(self) -> None:
+        """
+        set self.chosen_uv
+        """
+        if len(self.uvs_window.uv_name_list) == 0:
+            return
+        self.chosen_uv_name = self.uvs_window.uv_name_list[
+            self.uvs_window.ui.uv_list_cb.currentIndex()
+        ]
+
+        if self.chosen_uv_name in self.uv_list:
+            index = self.uv_list.index(self.chosen_uv_name)
+            if self.uv_status[index]:
+                self.uvs_window.ui.led_off_btn.setDisabled(False)
+                self.uvs_window.ui.led_on_btn.setDisabled(True)
+            else:
+                self.uvs_window.ui.led_off_btn.setDisabled(True)
+                self.uvs_window.ui.led_on_btn.setDisabled(False)
+        else:
+            index = self.suv_list.index(self.chosen_uv_name)
+            if self.suv_status[index]:
+                self.uvs_window.ui.led_off_btn.setDisabled(False)
+                self.uvs_window.ui.led_on_btn.setDisabled(True)
+            else:
+                self.uvs_window.ui.led_off_btn.setDisabled(True)
+                self.uvs_window.ui.led_on_btn.setDisabled(False)
+
+    def turn_off_uvs_led(self) -> None:
+        """
+        turn off led
+        """
+        self.set_uv_state(self.chosen_uv_name, 0)
+        self.uvs_window.ui.led_off_btn.setDisabled(True)
+        self.uvs_window.ui.led_on_btn.setDisabled(False)
+
+    def turn_on_uvs_led(self) -> None:
+        """
+        turn on Led
+        """
+        self.set_uv_state(self.chosen_uv_name, 1)
+        self.uvs_window.ui.led_off_btn.setDisabled(False)
+        self.uvs_window.ui.led_on_btn.setDisabled(True)
+
+    def set_uvs_uv(self) -> None:
+        """
+        set uv current
+        """
+        try:
+            float(self.uvs_window.ui.current_le.text())
+        except ValueError:
+            QMessageBox.information(
+                self,
+                "Float number only",
+                "Please input float number",
+            )
+            return
+        new_current = float(self.uvs_window.ui.current_le.text())
+        self.turn_off_uvs_led()
+        self.set_uv_current(new_current, self.chosen_uv_name)
+        self.turn_on_uvs_led()
+
+    def update_uvs_status(self) -> None:
+        """
+        update data list
+
+        Args:
+            data (list): _description_
+        """
+        if self.chosen_uv_name in self.uv_list:
+            index = self.uv_list.index(self.chosen_uv_name)
+            led_on_off = self.uv_status[index]
+        else:
+            index = self.suv_list.index(self.chosen_uv_name)
+            led_on_off = self.suv_status[index]
+        if not led_on_off:
+            self.uvs_window.ui.current_lbl.setText("Turn on LED")
+            self.uvs_window.ui.voltage_lbl.setText("Turn on LED")
+            self.uvs_window.ui.adc_lbl.setText("Turn on LED")
+            return
+        data = self.get_uv_status(self.chosen_uv_name)
+        if len(data) != 3:
+            return
+        self.uvs_window.ui.current_lbl.setText(str(data[0]))
+        self.uvs_window.ui.voltage_lbl.setText(str(data[1]))
+        self.uvs_window.ui.adc_lbl.setText(str(data[2]))

@@ -1,10 +1,13 @@
 import json
 import logging
 import os
+
 # import shutil
 import sys
 import csv
 import time
+import numpy as np
+from math import factorial
 
 # from datetime import datetime
 import PySide6.QtCore as qtc
@@ -52,6 +55,12 @@ class SystemPara:
             "SVM",
         ]
         self.disable_zero_uv_button = True
+        self.file_name = ""
+        self.grad_input = 0.01
+        self.curve_input = 0.1
+        self.spacing = 0.1
+        self.plot_stop = False
+        self.plot_start = 0
 
     def create_file_path(self) -> None:
         """
@@ -71,7 +80,8 @@ class SystemPara:
             #         src_file = os.path.join(old_config_path, file)
             #         shutil.copy(src_file, dst_file)
             self.icon_file_path = os.path.join(
-                self.APP_DIR, "src//view//icon.ico")
+                self.APP_DIR, "src//view//icon.ico"
+            )
         else:
             self.APP_DIR = os.path.dirname(
                 os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -79,7 +89,8 @@ class SystemPara:
             self.system_config_path = os.path.join(self.APP_DIR, "src//config")
             os.makedirs(self.system_config_path, exist_ok=True)
             self.icon_file_path = os.path.join(
-                self.APP_DIR, "src//view//icon.ico")
+                self.APP_DIR, "src//view//icon.ico"
+            )
         self.RESULT_PATH = self.system_config_path
 
     def read_json(self) -> None:
@@ -296,3 +307,266 @@ class SystemPara:
             else:
                 if int(filename_list[1]) > self.folder_filelist[filelist]:
                     self.folder_filelist[filelist] = int(filename_list[1])
+
+    def set_baseline(self, xvalue: list, yvalue: list, num_count: int) -> list:
+        """
+        based on xvalue and y value, generate a baseline data set
+
+        Args:
+            xvalue (list): [xvalue start point, xvalue end point]
+            yvalue (list): [yvalue start point, yvalue end point]
+            num_count (int): data point number to generate
+        Returns:
+            list: generated x baseline list and y baseline list
+        """
+        x_incr = (xvalue[1] - xvalue[0]) / num_count
+        y_incr = (yvalue[1] - yvalue[0]) / num_count
+        x_baseline = np.array([])
+        y_baseline = np.array([])
+        for i in range(num_count):
+            x_baseline = np.append(x_baseline, xvalue[0] + i * x_incr)
+            y_baseline = np.append(
+                y_baseline,
+                yvalue[0] + i * y_incr,
+            )
+        return (x_baseline, y_baseline)
+
+    def calculate_peak(self, file_path: str) -> float:
+        """
+        calculate the peak area
+
+        Args:
+            file_path (str): data file location
+
+        Returns:
+            float: return calculated area
+        """
+        time: list = []
+        Y_value: list = []
+        df: list = []
+        with open(file_path, newline="") as csvfile:
+            df_total = csv.reader(csvfile)
+            titles: list = next(df_total)
+            for index, name in enumerate(titles):
+                df.append([])
+                if "time" in name.lower():
+                    timename = index
+                if (
+                    "mau" in name.lower()
+                    or "absorbance" in name.lower()
+                    or "adsorption" in name.lower()
+                ):
+                    adsorption_name = index
+                if "volume" in name.lower():
+                    volume_name = index
+            for row in df_total:
+                if not row:
+                    continue
+                if float(row[timename]) < self.plot_start:
+                    continue
+                for col, value in enumerate(row):
+                    if not self.plot_stop:
+                        df[col].append(float(value) if col != 0 else value)
+                    else:
+                        if row[timename] < self.plot_stop:
+                            df[col].append(float(value) if col != 0 else value)
+
+            time = df[timename]
+            Y_value = df[adsorption_name]
+            if "Sample volume [uL]" in titles:
+                sample_volume = df[volume_name][1]
+            else:
+                sample_volume = 0
+        (
+            auc,
+            peak,
+            lBound,
+            rBound,
+            smoothSignal,
+            smoothTime,
+        ) = self.measurePeakSmooth(list(Y_value), list(time))
+
+        xvalue = [
+            smoothTime[lBound],
+            smoothTime[rBound],
+        ]
+        yvale = [
+            smoothSignal[lBound],
+            smoothSignal[rBound],
+        ]
+        count = rBound - lBound + 1
+        x_baseline, y_baseline = self.set_baseline(xvalue, yvale, count)
+        y_correct = list(
+            np.array(smoothSignal[lBound: rBound + 1]) - np.array(y_baseline)
+        )
+        area = round(np.trapz(y_correct, x_baseline), 2)
+
+        return (
+            sample_volume,
+            area,
+            round(smoothSignal[peak], 2),
+            round(smoothTime[peak], 2),
+            round((smoothTime[rBound] - smoothTime[lBound]), 2),
+        )
+
+    def measurePeakSmooth(self, signal_l, time_l) -> float:
+        """
+        Adapted original PI AreaOfLargestPeak to account for Midex data
+        Args:
+            signal_l (list): data to be find peak
+            time_l (list): time data
+
+        Returns:
+            float
+            area under calculation, peak time, left bound time,
+            right bound time, smoothed signal list, smoothed time list
+        """
+        signal = np.array(signal_l)
+        time = np.array(time_l)
+
+        x = np.arange(
+            round(time[0], 4), round(time[len(time) - 1], 4), self.spacing
+        )
+        filtered = self.savitzky_golay(signal, window_size=5, order=3)
+        # filtered = savgol_filter(signal, 5, 3)
+
+        smoothed = np.interp(x, time, filtered)
+        # smoothed = np.interp(x, time, signal)
+
+        grad = self.savitzky_golay(
+            smoothed, window_size=13, order=2, deriv=1
+        )  # gradient/first derivative
+        curv = self.savitzky_golay(smoothed, window_size=13, order=2, deriv=2)
+        peaks = []
+        lBounds = []
+        rBounds = []
+        aucs = []
+        peak_h = []
+        # Find all peaks
+        idx = 0
+        while idx < np.size(smoothed):
+            while idx < np.size(smoothed) and grad[idx] <= 0:
+                idx += 1
+
+            while idx < np.size(smoothed) and grad[idx] > 0:
+                idx += 1
+
+            if idx < np.size(smoothed) - 1:
+                peaks.append(idx)
+
+        # Set thresholds
+        th_grad = self.grad_input * np.max(grad)
+        th_curv = -self.curve_input * np.min(curv)
+
+        # th_grad = 0.03 * np.max(grad)
+        # th_curv = -0.001 * np.min(curv)
+
+        # Measure all peaks
+        for peak in peaks:
+            peak_h.append(smoothed[peak])
+            # Find left bound
+            idx = peak - 5
+            while idx > 0 and grad[idx] > th_grad and curv[idx] < th_curv * 10:
+                idx -= 1
+            while idx > 0 and grad[idx] > th_grad and curv[idx] > -th_curv:
+                idx -= 1
+            lBound = np.max([idx, 0])
+
+            # Find right bound
+            idx = peak + 5
+            while (
+                idx < np.size(smoothed) - 1
+                and grad[idx] < -th_grad
+                and curv[idx] < th_curv * 10
+            ):
+                idx += 1
+            while (
+                idx < np.size(smoothed) - 1
+                and grad[idx] < -th_grad
+                and curv[idx] > -th_curv
+            ):
+                idx += 1
+            rBound = np.min([idx, np.size(smoothed) - 1])
+
+            # Get bound values
+            val_left = smoothed[lBound]
+            val_right = smoothed[rBound - 1]
+
+            aucs.append(
+                np.sum(smoothed[lBound:rBound])
+                - val_left * (peak - lBound)
+                - val_right * (rBound - peak)
+            )
+            lBounds.append(lBound)
+            rBounds.append(rBound)
+        # Select highest peak
+        try:
+            idx = np.argmax(peak_h)
+            auc = aucs[idx]
+            peak = peaks[idx]
+            lBound = lBounds[idx]
+            rBound = rBounds[idx]
+        except ValueError:
+            # no peaks found
+            auc, peak, lBound = 0, 0, 0
+            rBound = np.size(smoothed) - 1
+        return auc, peak, lBound, rBound, smoothed, x
+
+    def savitzky_golay(
+        self, y, window_size, order, deriv=0, rate=1
+    ) -> None | np.ndarray:
+        """
+        Apply the Savitzky-Golay filter to data.
+
+        Parameters:
+        y : array_like
+            The input data to be smoothed.
+        window_size : int
+            The length of the filter window (i.e., the number of coefficients).
+            window_size must be a positive odd integer.
+        order : int
+            The order of the polynomial used in the filtering.
+            Must be less than window_size - 1.
+        deriv : int, optional
+            The order of the derivative to compute (default is 0,
+            which means only smoothing).
+        rate : int, optional
+            The spacing of the derivative (default is 1).
+
+        Returns:
+        ys : ndarray
+            The filtered data.
+        """
+        try:
+            window_size = np.abs(np.int32(window_size))
+            order = np.abs(np.int32(order))
+            if window_size % 2 != 1 or window_size < 1:
+                raise TypeError(
+                    "window_size size must be a positive odd number"
+                )
+            if window_size < order + 2:
+                raise TypeError(
+                    "window_size is too small for the polynomial order"
+                )
+        except Exception as e:
+            log.error(f"Error: {e}")
+            return None
+
+        half_window = (window_size - 1) // 2
+        # Precompute the coefficients
+        b = np.asmatrix(
+            [
+                [k**i for i in range(order + 1)]
+                for k in range(-half_window, half_window + 1)
+            ]
+        )
+        m = np.linalg.pinv(b).A[deriv] * rate**deriv * factorial(deriv)
+
+        # Pad the signal at the extremes with values taken
+        #  from the signal itself
+        firstvals = y[0] - np.abs(y[1: half_window + 1][::-1] - y[0])
+        lastvals = y[-1] + np.abs(y[-half_window - 1: -1][::-1] - y[-1])
+        y = np.concatenate((firstvals, y, lastvals))
+
+        ys = np.convolve(m[::-1], y, mode="valid")
+        return ys

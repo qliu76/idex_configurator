@@ -25,6 +25,7 @@ from model import SystemPara
 from .idex_configurator_ui import Ui_MainWindow
 from .i2c_search import search_i2c
 from .live_plot import plot_data_live
+from .led_config import led_config
 from shared import idex_item, VLine
 from .history_data_plot import plot_history_data
 from .import_list import import_method_w
@@ -75,7 +76,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
         self.setWindowFlag(qtc.Qt.WindowMaximizeButtonHint, True)
         self.setWindowIcon(QIcon(self.icon_file_path))
-        self.setWindowTitle("IDEX Configurator -V2.9")
+        self.setWindowTitle("IDEX Configurator -V2.10")
         self.ui.tabWidget.setTabVisible(1, False)
         self.ui.tabWidget.setTabVisible(2, False)
         self.ui.tabWidget.setTabVisible(3, False)
@@ -166,6 +167,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.delete_from_full_run
         )
         self.ui.find_i2c_btn.clicked.connect(self.open_i2c_window)
+        self.ui.setup_uv_btn.clicked.connect(self.open_uv_setup_window)
 
         self.ui.pump_combo.addItems(list(pump_action.keys()))
         self.ui.system_logging_cb.addItems(list(loggings.keys()))
@@ -207,6 +209,8 @@ class Update_UI(QMainWindow, SystemPara):
 
         self.ui.statusBar.showMessage("Choose what to do")
         self.i2c_window = search_i2c()
+        self.uvs_window = led_config([])
+
         self.y1_chb_list = []
         self.y2_chb_list = []
         self.ui.system_logging_cb.currentIndexChanged.connect(
@@ -236,6 +240,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.status2.setVisible(False)
         self.vline2.setVisible(False)
         self.ui.zero_uv_btn.setVisible(False)
+        self.ui.setup_uv_btn.setVisible(False)
 
         self.copy_items = []
 
@@ -2435,7 +2440,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.log_file = False
         seqlist = []
         log.info("Start single method run ")
-        name = "Quick_Test"
+        self.file_name = "Quick_Test"
         unsorted_selected_index = self.ui.method_step_Lw.selectedIndexes()
         selected_index = sorted(
             unsorted_selected_index, key=lambda x: x.row()
@@ -2455,10 +2460,12 @@ class Update_UI(QMainWindow, SystemPara):
                     self.ui.method_step_Lw.setCurrentItem(step)
                     return
             if log_file:
-                self.filename_generate(name)
+                self.filename_generate(self.file_name)
             self.sequence_generated.emit(
                 1, [["quick"]], [[seqlist]], False, True, selected_num, [1]
             )
+            self.ui.avail_seq_lw.selectionModel().clear()
+            self.ui.avail_seq_lw.selectionModel().clear()
         else:
             QMessageBox.information(
                 self, "No line is chosen", "Please choose line to run!"
@@ -2486,8 +2493,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.ui.method_step_Lw_2.setCurrentRow(x)
                     return
             if log_file:
-                name = self.ui.lineEdit.text()
-                if not name:
+                self.file_name = self.ui.lineEdit.text()
+                if not self.file_name:
                     QMessageBox.information(
                         self,
                         "No File name",
@@ -2495,7 +2502,7 @@ class Update_UI(QMainWindow, SystemPara):
                     )
                     log_file = False
                 else:
-                    self.filename_generate(name)
+                    self.filename_generate(self.file_name)
                     self.sequence_generated.emit(
                         1, [[method]], [[seqlist]], False, False, [], [1]
                     )
@@ -2503,6 +2510,8 @@ class Update_UI(QMainWindow, SystemPara):
                 self.sequence_generated.emit(
                     1, [[method]], [[seqlist]], False, False, [], [1]
                 )
+            self.ui.avail_seq_lw.selectionModel().clear()
+            self.ui.avail_seq_lw.selectionModel().clear()
 
         else:
             QMessageBox.information(
@@ -2794,14 +2803,17 @@ class Update_UI(QMainWindow, SystemPara):
             if char == " ":
                 self.show_msg("Name Error", "NO SPACE ALLOWED!  USE _ instead")
                 eval(line_edit).setText(name[:-1])
+                return
             elif char == "-":
                 self.show_msg("Name Error", "NO - ALLOWED!  USE _ instead")
                 eval(line_edit).setText(name[:-1])
+                return
             elif char in invalid_char:
                 self.show_msg(
                     "Name Error", f"NO {invalid_char} ALLOWED!  USE _ instead"
                 )
                 eval(line_edit).setText(name[:-1])
+                return
 
     def clear_sequence(self) -> None:
         """
