@@ -500,7 +500,7 @@ QListWidget:disabled{
                       <string notr="true">font: 10pt &quot;MS Shell Dlg 2&quot;;</string>
                      </property>
                      <property name="text">
-                      <string>smooth spacing (0.1):</string>
+                      <string>smooth spacing:</string>
                      </property>
                     </widget>
                    </item>
@@ -556,7 +556,7 @@ QListWidget:disabled{
                       <string notr="true">font: 10pt &quot;MS Shell Dlg 2&quot;;</string>
                      </property>
                      <property name="text">
-                      <string>slope threshold (0.03):</string>
+                      <string>slope threshold:</string>
                      </property>
                     </widget>
                    </item>
@@ -569,7 +569,7 @@ QListWidget:disabled{
                       </sizepolicy>
                      </property>
                      <property name="text">
-                      <string>0.03</string>
+                      <string>0.01</string>
                      </property>
                     </widget>
                    </item>
@@ -612,7 +612,7 @@ QListWidget:disabled{
                       <string notr="true">font: 10pt &quot;MS Shell Dlg 2&quot;;</string>
                      </property>
                      <property name="text">
-                      <string>curve threshold (0.001):</string>
+                      <string>curve threshold:</string>
                      </property>
                     </widget>
                    </item>
@@ -625,7 +625,7 @@ QListWidget:disabled{
                       </sizepolicy>
                      </property>
                      <property name="text">
-                      <string>0.001</string>
+                      <string>0.1</string>
                      </property>
                     </widget>
                    </item>
