@@ -18,8 +18,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
     QFrame, QHBoxLayout, QHeaderView, QLabel,
     QLineEdit, QListWidget, QListWidgetItem, QPushButton,
-    QSizePolicy, QSpacerItem, QSplitter, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget)
+    QRadioButton, QSizePolicy, QSpacerItem, QSplitter,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 class Ui_Form(object):
     def setupUi(self, Form):
@@ -115,13 +115,17 @@ class Ui_Form(object):
         self.sidebar.setFrameShape(QFrame.StyledPanel)
         self.sidebar.setFrameShadow(QFrame.Plain)
         self.verticalLayout = QVBoxLayout(self.sidebar)
+        self.verticalLayout.setSpacing(4)
         self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(-1, 0, -1, 0)
         self.frame_2 = QFrame(self.sidebar)
         self.frame_2.setObjectName(u"frame_2")
+        self.frame_2.setMaximumSize(QSize(16777215, 45))
         self.frame_2.setFrameShape(QFrame.StyledPanel)
         self.frame_2.setFrameShadow(QFrame.Raised)
         self.horizontalLayout = QHBoxLayout(self.frame_2)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.horizontalLayout.setContentsMargins(-1, 0, -1, 0)
         self.open_folder_btn = QPushButton(self.frame_2)
         self.open_folder_btn.setObjectName(u"open_folder_btn")
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -129,8 +133,8 @@ class Ui_Form(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.open_folder_btn.sizePolicy().hasHeightForWidth())
         self.open_folder_btn.setSizePolicy(sizePolicy)
-        self.open_folder_btn.setMinimumSize(QSize(77, 50))
-        self.open_folder_btn.setMaximumSize(QSize(200, 50))
+        self.open_folder_btn.setMinimumSize(QSize(77, 40))
+        self.open_folder_btn.setMaximumSize(QSize(200, 40))
         self.open_folder_btn.setBaseSize(QSize(100, 0))
 
         self.horizontalLayout.addWidget(self.open_folder_btn)
@@ -201,8 +205,17 @@ class Ui_Form(object):
 
         self.verticalLayout.addWidget(self.listWidget)
 
-        self.frame_69 = QFrame(self.sidebar)
+        self.frame_9 = QFrame(self.sidebar)
+        self.frame_9.setObjectName(u"frame_9")
+        self.frame_9.setFrameShape(QFrame.StyledPanel)
+        self.frame_9.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_3 = QVBoxLayout(self.frame_9)
+        self.verticalLayout_3.setSpacing(4)
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.frame_69 = QFrame(self.frame_9)
         self.frame_69.setObjectName(u"frame_69")
+        self.frame_69.setMaximumSize(QSize(16777215, 30))
         self.frame_69.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
         self.frame_69.setFrameShape(QFrame.StyledPanel)
         self.frame_69.setFrameShadow(QFrame.Raised)
@@ -221,216 +234,36 @@ class Ui_Form(object):
         self.horizontalLayout_55.addWidget(self.show_para_chb)
 
 
-        self.verticalLayout.addWidget(self.frame_69)
-
-        self.frame_57 = QFrame(self.sidebar)
-        self.frame_57.setObjectName(u"frame_57")
-        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.MinimumExpanding)
-        sizePolicy4.setHorizontalStretch(0)
-        sizePolicy4.setVerticalStretch(0)
-        sizePolicy4.setHeightForWidth(self.frame_57.sizePolicy().hasHeightForWidth())
-        self.frame_57.setSizePolicy(sizePolicy4)
-        self.frame_57.setMaximumSize(QSize(16777215, 140))
-        self.frame_57.setContextMenuPolicy(Qt.PreventContextMenu)
-        self.frame_57.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-        self.frame_57.setFrameShape(QFrame.StyledPanel)
-        self.frame_57.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_58 = QVBoxLayout(self.frame_57)
-        self.verticalLayout_58.setSpacing(0)
-        self.verticalLayout_58.setObjectName(u"verticalLayout_58")
-        self.verticalLayout_58.setContentsMargins(0, 0, 0, 0)
-        self.label_16 = QLabel(self.frame_57)
-        self.label_16.setObjectName(u"label_16")
-        font1 = QFont()
-        font1.setFamilies([u"MS Shell Dlg 2"])
-        font1.setPointSize(10)
-        font1.setBold(False)
-        font1.setItalic(False)
-        self.label_16.setFont(font1)
-        self.label_16.setStyleSheet(u"font: 75 10pt \"MS Shell Dlg 2\";")
-
-        self.verticalLayout_58.addWidget(self.label_16)
-
-        self.frame_62 = QFrame(self.frame_57)
-        self.frame_62.setObjectName(u"frame_62")
-        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        sizePolicy5.setHorizontalStretch(0)
-        sizePolicy5.setVerticalStretch(0)
-        sizePolicy5.setHeightForWidth(self.frame_62.sizePolicy().hasHeightForWidth())
-        self.frame_62.setSizePolicy(sizePolicy5)
-        self.frame_62.setMaximumSize(QSize(16777215, 110))
-        self.frame_62.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-        self.frame_62.setFrameShape(QFrame.StyledPanel)
-        self.frame_62.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_52 = QHBoxLayout(self.frame_62)
-        self.horizontalLayout_52.setSpacing(0)
-        self.horizontalLayout_52.setObjectName(u"horizontalLayout_52")
-        self.horizontalLayout_52.setContentsMargins(0, 0, 0, 0)
-        self.frame_66 = QFrame(self.frame_62)
-        self.frame_66.setObjectName(u"frame_66")
-        sizePolicy5.setHeightForWidth(self.frame_66.sizePolicy().hasHeightForWidth())
-        self.frame_66.setSizePolicy(sizePolicy5)
-        self.frame_66.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-        self.frame_66.setFrameShape(QFrame.StyledPanel)
-        self.frame_66.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_59 = QVBoxLayout(self.frame_66)
-        self.verticalLayout_59.setSpacing(10)
-        self.verticalLayout_59.setObjectName(u"verticalLayout_59")
-        self.verticalLayout_59.setContentsMargins(0, 0, 0, 0)
-        self.frame_51 = QFrame(self.frame_66)
-        self.frame_51.setObjectName(u"frame_51")
-        self.frame_51.setFrameShape(QFrame.StyledPanel)
-        self.frame_51.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_18 = QHBoxLayout(self.frame_51)
-        self.horizontalLayout_18.setSpacing(4)
-        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
-        self.horizontalLayout_18.setContentsMargins(0, 0, 0, 0)
-        self.label_10 = QLabel(self.frame_51)
-        self.label_10.setObjectName(u"label_10")
-        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy6.setHorizontalStretch(0)
-        sizePolicy6.setVerticalStretch(0)
-        sizePolicy6.setHeightForWidth(self.label_10.sizePolicy().hasHeightForWidth())
-        self.label_10.setSizePolicy(sizePolicy6)
-        self.label_10.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_18.addWidget(self.label_10)
-
-        self.smooth_spacing_le = QLineEdit(self.frame_51)
-        self.smooth_spacing_le.setObjectName(u"smooth_spacing_le")
-        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        sizePolicy7.setHorizontalStretch(0)
-        sizePolicy7.setVerticalStretch(0)
-        sizePolicy7.setHeightForWidth(self.smooth_spacing_le.sizePolicy().hasHeightForWidth())
-        self.smooth_spacing_le.setSizePolicy(sizePolicy7)
-
-        self.horizontalLayout_18.addWidget(self.smooth_spacing_le)
+        self.verticalLayout_3.addWidget(self.frame_69)
 
 
-        self.verticalLayout_59.addWidget(self.frame_51)
+        self.verticalLayout.addWidget(self.frame_9)
 
-        self.frame_53 = QFrame(self.frame_66)
-        self.frame_53.setObjectName(u"frame_53")
-        self.frame_53.setFrameShape(QFrame.StyledPanel)
-        self.frame_53.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_49 = QHBoxLayout(self.frame_53)
-        self.horizontalLayout_49.setSpacing(4)
-        self.horizontalLayout_49.setObjectName(u"horizontalLayout_49")
-        self.horizontalLayout_49.setContentsMargins(0, 0, 0, 0)
-        self.label_14 = QLabel(self.frame_53)
-        self.label_14.setObjectName(u"label_14")
-        sizePolicy5.setHeightForWidth(self.label_14.sizePolicy().hasHeightForWidth())
-        self.label_14.setSizePolicy(sizePolicy5)
-        self.label_14.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.frame_12 = QFrame(self.sidebar)
+        self.frame_12.setObjectName(u"frame_12")
+        self.frame_12.setFrameShape(QFrame.StyledPanel)
+        self.frame_12.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_6 = QVBoxLayout(self.frame_12)
+        self.verticalLayout_6.setObjectName(u"verticalLayout_6")
+        self.verticalLayout_6.setContentsMargins(0, 0, 0, 0)
+        self.idex_rb = QRadioButton(self.frame_12)
+        self.idex_rb.setObjectName(u"idex_rb")
+        self.idex_rb.setChecked(True)
 
-        self.horizontalLayout_49.addWidget(self.label_14)
+        self.verticalLayout_6.addWidget(self.idex_rb)
 
-        self.slope_threshold_le = QLineEdit(self.frame_53)
-        self.slope_threshold_le.setObjectName(u"slope_threshold_le")
-        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy8.setHorizontalStretch(0)
-        sizePolicy8.setVerticalStretch(0)
-        sizePolicy8.setHeightForWidth(self.slope_threshold_le.sizePolicy().hasHeightForWidth())
-        self.slope_threshold_le.setSizePolicy(sizePolicy8)
+        self.scipy_rb = QRadioButton(self.frame_12)
+        self.scipy_rb.setObjectName(u"scipy_rb")
 
-        self.horizontalLayout_49.addWidget(self.slope_threshold_le)
+        self.verticalLayout_6.addWidget(self.scipy_rb)
+
+        self.manual_rb = QRadioButton(self.frame_12)
+        self.manual_rb.setObjectName(u"manual_rb")
+
+        self.verticalLayout_6.addWidget(self.manual_rb)
 
 
-        self.verticalLayout_59.addWidget(self.frame_53)
-
-        self.frame_54 = QFrame(self.frame_66)
-        self.frame_54.setObjectName(u"frame_54")
-        self.frame_54.setFrameShape(QFrame.StyledPanel)
-        self.frame_54.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_50 = QHBoxLayout(self.frame_54)
-        self.horizontalLayout_50.setSpacing(4)
-        self.horizontalLayout_50.setObjectName(u"horizontalLayout_50")
-        self.horizontalLayout_50.setContentsMargins(0, 0, 0, 0)
-        self.label_15 = QLabel(self.frame_54)
-        self.label_15.setObjectName(u"label_15")
-        sizePolicy5.setHeightForWidth(self.label_15.sizePolicy().hasHeightForWidth())
-        self.label_15.setSizePolicy(sizePolicy5)
-        self.label_15.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_50.addWidget(self.label_15)
-
-        self.curve_threshold_le = QLineEdit(self.frame_54)
-        self.curve_threshold_le.setObjectName(u"curve_threshold_le")
-        sizePolicy8.setHeightForWidth(self.curve_threshold_le.sizePolicy().hasHeightForWidth())
-        self.curve_threshold_le.setSizePolicy(sizePolicy8)
-
-        self.horizontalLayout_50.addWidget(self.curve_threshold_le)
-
-
-        self.verticalLayout_59.addWidget(self.frame_54)
-
-        self.frame_68 = QFrame(self.frame_66)
-        self.frame_68.setObjectName(u"frame_68")
-        self.frame_68.setFrameShape(QFrame.StyledPanel)
-        self.frame_68.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_54 = QHBoxLayout(self.frame_68)
-        self.horizontalLayout_54.setObjectName(u"horizontalLayout_54")
-        self.horizontalLayout_54.setContentsMargins(0, 0, 0, 0)
-        self.label_17 = QLabel(self.frame_68)
-        self.label_17.setObjectName(u"label_17")
-        self.label_17.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_54.addWidget(self.label_17)
-
-        self.low_time_le = QLineEdit(self.frame_68)
-        self.low_time_le.setObjectName(u"low_time_le")
-        sizePolicy8.setHeightForWidth(self.low_time_le.sizePolicy().hasHeightForWidth())
-        self.low_time_le.setSizePolicy(sizePolicy8)
-
-        self.horizontalLayout_54.addWidget(self.low_time_le)
-
-        self.label_19 = QLabel(self.frame_68)
-        self.label_19.setObjectName(u"label_19")
-        self.label_19.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_54.addWidget(self.label_19)
-
-        self.high_time_le = QLineEdit(self.frame_68)
-        self.high_time_le.setObjectName(u"high_time_le")
-        sizePolicy8.setHeightForWidth(self.high_time_le.sizePolicy().hasHeightForWidth())
-        self.high_time_le.setSizePolicy(sizePolicy8)
-
-        self.horizontalLayout_54.addWidget(self.high_time_le)
-
-
-        self.verticalLayout_59.addWidget(self.frame_68)
-
-
-        self.horizontalLayout_52.addWidget(self.frame_66)
-
-        self.frame_67 = QFrame(self.frame_62)
-        self.frame_67.setObjectName(u"frame_67")
-        self.frame_67.setMinimumSize(QSize(100, 0))
-        self.frame_67.setFrameShape(QFrame.NoFrame)
-        self.frame_67.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_53 = QHBoxLayout(self.frame_67)
-        self.horizontalLayout_53.setObjectName(u"horizontalLayout_53")
-        self.inte_para_btn = QPushButton(self.frame_67)
-        self.inte_para_btn.setObjectName(u"inte_para_btn")
-        self.inte_para_btn.setMinimumSize(QSize(77, 40))
-        font2 = QFont()
-        font2.setFamilies([u"MS Shell Dlg 2"])
-        font2.setPointSize(12)
-        font2.setBold(False)
-        font2.setItalic(False)
-        self.inte_para_btn.setFont(font2)
-        self.inte_para_btn.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
-
-        self.horizontalLayout_53.addWidget(self.inte_para_btn)
-
-
-        self.horizontalLayout_52.addWidget(self.frame_67)
-
-
-        self.verticalLayout_58.addWidget(self.frame_62)
-
-
-        self.verticalLayout.addWidget(self.frame_57)
+        self.verticalLayout.addWidget(self.frame_12)
 
         self.cal_frame = QFrame(self.sidebar)
         self.cal_frame.setObjectName(u"cal_frame")
@@ -441,6 +274,13 @@ class Ui_Form(object):
         self.verticalLayout_39.setSpacing(0)
         self.verticalLayout_39.setObjectName(u"verticalLayout_39")
         self.verticalLayout_39.setContentsMargins(0, 4, 0, 0)
+        self.line_2 = QFrame(self.cal_frame)
+        self.line_2.setObjectName(u"line_2")
+        self.line_2.setFrameShape(QFrame.Shape.HLine)
+        self.line_2.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_39.addWidget(self.line_2)
+
         self.frame_56 = QFrame(self.cal_frame)
         self.frame_56.setObjectName(u"frame_56")
         self.frame_56.setMaximumSize(QSize(16777215, 25))
@@ -488,16 +328,18 @@ class Ui_Form(object):
         self.frame_8.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_2 = QHBoxLayout(self.frame_8)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
-        self.horizontalLayout_2.setContentsMargins(-1, 0, -1, 0)
-        self.frame = QFrame(self.frame_8)
+        self.splitter_2 = QSplitter(self.frame_8)
+        self.splitter_2.setObjectName(u"splitter_2")
+        self.splitter_2.setOrientation(Qt.Horizontal)
+        self.frame = QFrame(self.splitter_2)
         self.frame.setObjectName(u"frame")
-        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
-        sizePolicy9.setHorizontalStretch(0)
-        sizePolicy9.setVerticalStretch(0)
-        sizePolicy9.setHeightForWidth(self.frame.sizePolicy().hasHeightForWidth())
-        self.frame.setSizePolicy(sizePolicy9)
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.frame.sizePolicy().hasHeightForWidth())
+        self.frame.setSizePolicy(sizePolicy4)
         self.frame.setMinimumSize(QSize(150, 0))
-        self.frame.setMaximumSize(QSize(150, 16777215))
+        self.frame.setMaximumSize(QSize(500, 16777215))
         self.frame.setFrameShape(QFrame.StyledPanel)
         self.frame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_8 = QVBoxLayout(self.frame)
@@ -507,22 +349,279 @@ class Ui_Form(object):
         self.frame_7 = QFrame(self.frame)
         self.frame_7.setObjectName(u"frame_7")
         self.frame_7.setMinimumSize(QSize(0, 50))
-        self.frame_7.setMaximumSize(QSize(16777215, 50))
+        self.frame_7.setMaximumSize(QSize(16777215, 150))
         self.frame_7.setFrameShape(QFrame.StyledPanel)
         self.frame_7.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_3 = QHBoxLayout(self.frame_7)
-        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.verticalLayout_5 = QVBoxLayout(self.frame_7)
+        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
+        self.verticalLayout_5.setContentsMargins(4, -1, 4, -1)
         self.legend_cb = QCheckBox(self.frame_7)
         self.legend_cb.setObjectName(u"legend_cb")
-        font3 = QFont()
-        font3.setPointSize(12)
-        self.legend_cb.setFont(font3)
+        font1 = QFont()
+        font1.setPointSize(12)
+        self.legend_cb.setFont(font1)
         self.legend_cb.setChecked(True)
 
-        self.horizontalLayout_3.addWidget(self.legend_cb)
+        self.verticalLayout_5.addWidget(self.legend_cb)
+
+        self.show_raw_cb = QCheckBox(self.frame_7)
+        self.show_raw_cb.setObjectName(u"show_raw_cb")
+        self.show_raw_cb.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+        self.show_raw_cb.setChecked(True)
+
+        self.verticalLayout_5.addWidget(self.show_raw_cb)
+
+        self.show_sm_cb = QCheckBox(self.frame_7)
+        self.show_sm_cb.setObjectName(u"show_sm_cb")
+        font2 = QFont()
+        font2.setFamilies([u"MS Shell Dlg 2"])
+        font2.setPointSize(12)
+        font2.setBold(False)
+        font2.setItalic(False)
+        self.show_sm_cb.setFont(font2)
+        self.show_sm_cb.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_5.addWidget(self.show_sm_cb)
 
 
         self.verticalLayout_8.addWidget(self.frame_7)
+
+        self.frame_57 = QFrame(self.frame)
+        self.frame_57.setObjectName(u"frame_57")
+        sizePolicy5 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.MinimumExpanding)
+        sizePolicy5.setHorizontalStretch(0)
+        sizePolicy5.setVerticalStretch(0)
+        sizePolicy5.setHeightForWidth(self.frame_57.sizePolicy().hasHeightForWidth())
+        self.frame_57.setSizePolicy(sizePolicy5)
+        self.frame_57.setMaximumSize(QSize(16777215, 300))
+        self.frame_57.setContextMenuPolicy(Qt.PreventContextMenu)
+        self.frame_57.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.frame_57.setFrameShape(QFrame.StyledPanel)
+        self.frame_57.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_58 = QVBoxLayout(self.frame_57)
+        self.verticalLayout_58.setSpacing(0)
+        self.verticalLayout_58.setObjectName(u"verticalLayout_58")
+        self.verticalLayout_58.setContentsMargins(0, 0, 0, 0)
+        self.line = QFrame(self.frame_57)
+        self.line.setObjectName(u"line")
+        self.line.setFrameShape(QFrame.Shape.HLine)
+        self.line.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout_58.addWidget(self.line)
+
+        self.label_16 = QLabel(self.frame_57)
+        self.label_16.setObjectName(u"label_16")
+        self.label_16.setMaximumSize(QSize(16777215, 20))
+        font3 = QFont()
+        font3.setFamilies([u"MS Shell Dlg 2"])
+        font3.setPointSize(10)
+        font3.setBold(False)
+        font3.setItalic(False)
+        self.label_16.setFont(font3)
+        self.label_16.setStyleSheet(u"font: 75 10pt \"MS Shell Dlg 2\";")
+
+        self.verticalLayout_58.addWidget(self.label_16)
+
+        self.frame_62 = QFrame(self.frame_57)
+        self.frame_62.setObjectName(u"frame_62")
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.frame_62.sizePolicy().hasHeightForWidth())
+        self.frame_62.setSizePolicy(sizePolicy6)
+        self.frame_62.setMinimumSize(QSize(0, 110))
+        self.frame_62.setMaximumSize(QSize(16777215, 150))
+        self.frame_62.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.frame_62.setFrameShape(QFrame.StyledPanel)
+        self.frame_62.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_2 = QVBoxLayout(self.frame_62)
+        self.verticalLayout_2.setSpacing(0)
+        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.frame_66 = QFrame(self.frame_62)
+        self.frame_66.setObjectName(u"frame_66")
+        sizePolicy6.setHeightForWidth(self.frame_66.sizePolicy().hasHeightForWidth())
+        self.frame_66.setSizePolicy(sizePolicy6)
+        self.frame_66.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+        self.frame_66.setFrameShape(QFrame.StyledPanel)
+        self.frame_66.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_59 = QVBoxLayout(self.frame_66)
+        self.verticalLayout_59.setSpacing(4)
+        self.verticalLayout_59.setObjectName(u"verticalLayout_59")
+        self.verticalLayout_59.setContentsMargins(0, 0, 0, 0)
+        self.frame_51 = QFrame(self.frame_66)
+        self.frame_51.setObjectName(u"frame_51")
+        self.frame_51.setFrameShape(QFrame.StyledPanel)
+        self.frame_51.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_18 = QHBoxLayout(self.frame_51)
+        self.horizontalLayout_18.setSpacing(4)
+        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
+        self.horizontalLayout_18.setContentsMargins(0, 0, 0, 0)
+        self.label_10 = QLabel(self.frame_51)
+        self.label_10.setObjectName(u"label_10")
+        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        sizePolicy7.setHorizontalStretch(0)
+        sizePolicy7.setVerticalStretch(0)
+        sizePolicy7.setHeightForWidth(self.label_10.sizePolicy().hasHeightForWidth())
+        self.label_10.setSizePolicy(sizePolicy7)
+        self.label_10.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_18.addWidget(self.label_10)
+
+        self.smooth_spacing_le = QLineEdit(self.frame_51)
+        self.smooth_spacing_le.setObjectName(u"smooth_spacing_le")
+        sizePolicy8 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy8.setHorizontalStretch(0)
+        sizePolicy8.setVerticalStretch(0)
+        sizePolicy8.setHeightForWidth(self.smooth_spacing_le.sizePolicy().hasHeightForWidth())
+        self.smooth_spacing_le.setSizePolicy(sizePolicy8)
+        self.smooth_spacing_le.setMaximumSize(QSize(16777215, 30))
+
+        self.horizontalLayout_18.addWidget(self.smooth_spacing_le)
+
+
+        self.verticalLayout_59.addWidget(self.frame_51)
+
+        self.frame_10 = QFrame(self.frame_66)
+        self.frame_10.setObjectName(u"frame_10")
+        self.frame_10.setFrameShape(QFrame.StyledPanel)
+        self.frame_10.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_3 = QHBoxLayout(self.frame_10)
+        self.horizontalLayout_3.setSpacing(4)
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.label_14 = QLabel(self.frame_10)
+        self.label_14.setObjectName(u"label_14")
+        sizePolicy6.setHeightForWidth(self.label_14.sizePolicy().hasHeightForWidth())
+        self.label_14.setSizePolicy(sizePolicy6)
+        self.label_14.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_3.addWidget(self.label_14)
+
+        self.slope_threshold_le = QLineEdit(self.frame_10)
+        self.slope_threshold_le.setObjectName(u"slope_threshold_le")
+        sizePolicy4.setHeightForWidth(self.slope_threshold_le.sizePolicy().hasHeightForWidth())
+        self.slope_threshold_le.setSizePolicy(sizePolicy4)
+        self.slope_threshold_le.setMaximumSize(QSize(16777215, 30))
+
+        self.horizontalLayout_3.addWidget(self.slope_threshold_le)
+
+
+        self.verticalLayout_59.addWidget(self.frame_10)
+
+        self.frame_11 = QFrame(self.frame_66)
+        self.frame_11.setObjectName(u"frame_11")
+        self.frame_11.setFrameShape(QFrame.StyledPanel)
+        self.frame_11.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_8 = QHBoxLayout(self.frame_11)
+        self.horizontalLayout_8.setSpacing(4)
+        self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
+        self.horizontalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.label_15 = QLabel(self.frame_11)
+        self.label_15.setObjectName(u"label_15")
+        sizePolicy6.setHeightForWidth(self.label_15.sizePolicy().hasHeightForWidth())
+        self.label_15.setSizePolicy(sizePolicy6)
+        self.label_15.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_8.addWidget(self.label_15)
+
+        self.curve_threshold_le = QLineEdit(self.frame_11)
+        self.curve_threshold_le.setObjectName(u"curve_threshold_le")
+        sizePolicy4.setHeightForWidth(self.curve_threshold_le.sizePolicy().hasHeightForWidth())
+        self.curve_threshold_le.setSizePolicy(sizePolicy4)
+        self.curve_threshold_le.setMaximumSize(QSize(16777215, 30))
+
+        self.horizontalLayout_8.addWidget(self.curve_threshold_le)
+
+
+        self.verticalLayout_59.addWidget(self.frame_11)
+
+        self.frame_53 = QFrame(self.frame_66)
+        self.frame_53.setObjectName(u"frame_53")
+        self.frame_53.setFrameShape(QFrame.StyledPanel)
+        self.frame_53.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_49 = QHBoxLayout(self.frame_53)
+        self.horizontalLayout_49.setSpacing(4)
+        self.horizontalLayout_49.setObjectName(u"horizontalLayout_49")
+        self.horizontalLayout_49.setContentsMargins(0, 0, 0, 0)
+        self.label = QLabel(self.frame_53)
+        self.label.setObjectName(u"label")
+
+        self.horizontalLayout_49.addWidget(self.label)
+
+        self.sg_win_size_le = QLineEdit(self.frame_53)
+        self.sg_win_size_le.setObjectName(u"sg_win_size_le")
+        self.sg_win_size_le.setInputMethodHints(Qt.ImhDigitsOnly)
+
+        self.horizontalLayout_49.addWidget(self.sg_win_size_le)
+
+
+        self.verticalLayout_59.addWidget(self.frame_53)
+
+        self.frame_68 = QFrame(self.frame_66)
+        self.frame_68.setObjectName(u"frame_68")
+        self.frame_68.setFrameShape(QFrame.StyledPanel)
+        self.frame_68.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_54 = QHBoxLayout(self.frame_68)
+        self.horizontalLayout_54.setObjectName(u"horizontalLayout_54")
+        self.horizontalLayout_54.setContentsMargins(0, 0, 0, 0)
+        self.label_17 = QLabel(self.frame_68)
+        self.label_17.setObjectName(u"label_17")
+        self.label_17.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_54.addWidget(self.label_17)
+
+        self.low_time_le = QLineEdit(self.frame_68)
+        self.low_time_le.setObjectName(u"low_time_le")
+        sizePolicy4.setHeightForWidth(self.low_time_le.sizePolicy().hasHeightForWidth())
+        self.low_time_le.setSizePolicy(sizePolicy4)
+
+        self.horizontalLayout_54.addWidget(self.low_time_le)
+
+        self.label_19 = QLabel(self.frame_68)
+        self.label_19.setObjectName(u"label_19")
+        self.label_19.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_54.addWidget(self.label_19)
+
+        self.high_time_le = QLineEdit(self.frame_68)
+        self.high_time_le.setObjectName(u"high_time_le")
+        sizePolicy4.setHeightForWidth(self.high_time_le.sizePolicy().hasHeightForWidth())
+        self.high_time_le.setSizePolicy(sizePolicy4)
+
+        self.horizontalLayout_54.addWidget(self.high_time_le)
+
+
+        self.verticalLayout_59.addWidget(self.frame_68)
+
+
+        self.verticalLayout_2.addWidget(self.frame_66)
+
+
+        self.verticalLayout_58.addWidget(self.frame_62)
+
+        self.frame_67 = QFrame(self.frame_57)
+        self.frame_67.setObjectName(u"frame_67")
+        self.frame_67.setMinimumSize(QSize(100, 0))
+        self.frame_67.setFrameShape(QFrame.NoFrame)
+        self.frame_67.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_53 = QHBoxLayout(self.frame_67)
+        self.horizontalLayout_53.setObjectName(u"horizontalLayout_53")
+        self.horizontalLayout_53.setContentsMargins(0, 0, 0, 0)
+        self.inte_para_btn = QPushButton(self.frame_67)
+        self.inte_para_btn.setObjectName(u"inte_para_btn")
+        self.inte_para_btn.setMinimumSize(QSize(77, 20))
+        self.inte_para_btn.setMaximumSize(QSize(16777215, 40))
+        self.inte_para_btn.setFont(font2)
+        self.inte_para_btn.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_53.addWidget(self.inte_para_btn)
+
+
+        self.verticalLayout_58.addWidget(self.frame_67)
+
+
+        self.verticalLayout_8.addWidget(self.frame_57)
 
         self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
@@ -530,11 +629,11 @@ class Ui_Form(object):
 
         self.cb_y_axis = QComboBox(self.frame)
         self.cb_y_axis.setObjectName(u"cb_y_axis")
-        sizePolicy10 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        sizePolicy10.setHorizontalStretch(0)
-        sizePolicy10.setVerticalStretch(0)
-        sizePolicy10.setHeightForWidth(self.cb_y_axis.sizePolicy().hasHeightForWidth())
-        self.cb_y_axis.setSizePolicy(sizePolicy10)
+        sizePolicy9 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy9.setHorizontalStretch(0)
+        sizePolicy9.setVerticalStretch(0)
+        sizePolicy9.setHeightForWidth(self.cb_y_axis.sizePolicy().hasHeightForWidth())
+        self.cb_y_axis.setSizePolicy(sizePolicy9)
 
         self.verticalLayout_8.addWidget(self.cb_y_axis)
 
@@ -542,10 +641,8 @@ class Ui_Form(object):
 
         self.verticalLayout_8.addItem(self.verticalSpacer_2)
 
-
-        self.horizontalLayout_2.addWidget(self.frame)
-
-        self.frame_5 = QFrame(self.frame_8)
+        self.splitter_2.addWidget(self.frame)
+        self.frame_5 = QFrame(self.splitter_2)
         self.frame_5.setObjectName(u"frame_5")
         self.frame_5.setFrameShape(QFrame.StyledPanel)
         self.frame_5.setFrameShadow(QFrame.Raised)
@@ -604,8 +701,9 @@ class Ui_Form(object):
 
         self.horizontalLayout_5.addWidget(self.frame_3)
 
+        self.splitter_2.addWidget(self.frame_5)
 
-        self.horizontalLayout_2.addWidget(self.frame_5)
+        self.horizontalLayout_2.addWidget(self.splitter_2)
 
         self.splitter.addWidget(self.frame_8)
 
@@ -626,22 +724,30 @@ class Ui_Form(object):
         self.sort_by_name_cb.setText(QCoreApplication.translate("Form", u"sort by Name", None))
         self.pb_refresh.setText(QCoreApplication.translate("Form", u"Refresh", None))
         self.peak_cal_chb.setText(QCoreApplication.translate("Form", u"Peak Integration", None))
-        self.show_para_chb.setText(QCoreApplication.translate("Form", u"show peak parameter", None))
-        self.label_16.setText(QCoreApplication.translate("Form", u"Integration parameters:", None))
-        self.label_10.setText(QCoreApplication.translate("Form", u"smooth spacing:", None))
-        self.smooth_spacing_le.setText(QCoreApplication.translate("Form", u"0.1", None))
-        self.label_14.setText(QCoreApplication.translate("Form", u"slope threshold:", None))
-        self.slope_threshold_le.setText(QCoreApplication.translate("Form", u"0.01", None))
-        self.label_15.setText(QCoreApplication.translate("Form", u"curve threshold:", None))
-        self.curve_threshold_le.setText(QCoreApplication.translate("Form", u"0.1", None))
-        self.label_17.setText(QCoreApplication.translate("Form", u"finding peak range:", None))
-        self.low_time_le.setText(QCoreApplication.translate("Form", u"0", None))
-        self.label_19.setText(QCoreApplication.translate("Form", u"to", None))
-        self.inte_para_btn.setText(QCoreApplication.translate("Form", u"Set", None))
+        self.show_para_chb.setText(QCoreApplication.translate("Form", u"show integration parameter", None))
+        self.idex_rb.setText(QCoreApplication.translate("Form", u"IDEX integration", None))
+        self.scipy_rb.setText(QCoreApplication.translate("Form", u"SciPy", None))
+        self.manual_rb.setText(QCoreApplication.translate("Form", u"Manual", None))
 #if QT_CONFIG(tooltip)
         self.copy_btn.setToolTip(QCoreApplication.translate("Form", u"copy table to clipboard", None))
 #endif // QT_CONFIG(tooltip)
         self.copy_btn.setText(QCoreApplication.translate("Form", u"Copy to Clipboard", None))
         self.legend_cb.setText(QCoreApplication.translate("Form", u"Show Legend", None))
+        self.show_raw_cb.setText(QCoreApplication.translate("Form", u"Show raw curve", None))
+        self.show_sm_cb.setText(QCoreApplication.translate("Form", u"Show smoothed\n"
+"curve", None))
+        self.label_16.setText(QCoreApplication.translate("Form", u"Integration parameters:", None))
+        self.label_10.setText(QCoreApplication.translate("Form", u"spacing:", None))
+        self.smooth_spacing_le.setText(QCoreApplication.translate("Form", u"0.1", None))
+        self.label_14.setText(QCoreApplication.translate("Form", u"slope:", None))
+        self.slope_threshold_le.setText(QCoreApplication.translate("Form", u"0.001", None))
+        self.label_15.setText(QCoreApplication.translate("Form", u"curve:", None))
+        self.curve_threshold_le.setText(QCoreApplication.translate("Form", u"0.1", None))
+        self.label.setText(QCoreApplication.translate("Form", u"SG_window size", None))
+        self.sg_win_size_le.setText(QCoreApplication.translate("Form", u"21", None))
+        self.label_17.setText(QCoreApplication.translate("Form", u"finding peak range:", None))
+        self.low_time_le.setText(QCoreApplication.translate("Form", u"0", None))
+        self.label_19.setText(QCoreApplication.translate("Form", u"to", None))
+        self.inte_para_btn.setText(QCoreApplication.translate("Form", u"Set", None))
     # retranslateUi
 

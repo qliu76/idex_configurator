@@ -61,6 +61,7 @@ class SystemPara:
         self.spacing = 0.1
         self.plot_stop = False
         self.plot_start = 0
+        self.win_size = 21
 
     def create_file_path(self) -> None:
         """
@@ -409,7 +410,40 @@ class SystemPara:
             round((smoothTime[rBound] - smoothTime[lBound]), 2),
         )
 
-    def measurePeakSmooth(self, signal_l, time_l) -> float:
+    def smooth_data(self, time_1, signal_1) -> list:
+        """
+        smooth data points
+        Args:
+            signal_l (list): data to be find peak
+            time_l (list): time data
+
+        Returns:
+            float
+            area under calculation, peak time, left bound time,
+            right bound time, smoothed signal list, smoothed time list
+        """
+        signal_a = np.array(signal_1)
+        time = np.array(time_1)
+
+        x = np.arange(
+            round(time[0], 2), round(time[len(time) - 1], 2), self.spacing
+        )
+        filtered = self.savitzky_golay(
+            signal_a, window_size=self.win_size, order=3
+        )
+
+        smoothed = np.interp(x, time, filtered)
+
+        grad = self.savitzky_golay(
+            smoothed, window_size=5, order=2, deriv=1
+        )  # gradient/first derivative
+        curv = self.savitzky_golay(
+            smoothed, window_size=5, order=2, deriv=2
+        )
+
+        return x, smoothed, grad, curv
+
+    def measurePeakSmooth(self, x, smoothed, grad, curv) -> float:
         """
         Adapted original PI AreaOfLargestPeak to account for Midex data
         Args:
@@ -421,22 +455,6 @@ class SystemPara:
             area under calculation, peak time, left bound time,
             right bound time, smoothed signal list, smoothed time list
         """
-        signal = np.array(signal_l)
-        time = np.array(time_l)
-
-        x = np.arange(
-            round(time[0], 4), round(time[len(time) - 1], 4), self.spacing
-        )
-        filtered = self.savitzky_golay(signal, window_size=5, order=3)
-        # filtered = savgol_filter(signal, 5, 3)
-
-        smoothed = np.interp(x, time, filtered)
-        # smoothed = np.interp(x, time, signal)
-
-        grad = self.savitzky_golay(
-            smoothed, window_size=13, order=2, deriv=1
-        )  # gradient/first derivative
-        curv = self.savitzky_golay(smoothed, window_size=13, order=2, deriv=2)
         peaks = []
         lBounds = []
         rBounds = []
@@ -457,6 +475,8 @@ class SystemPara:
         # Set thresholds
         th_grad = self.grad_input * np.max(grad)
         th_curv = -self.curve_input * np.min(curv)
+        # print(th_grad)
+        # print(th_curv)
 
         # th_grad = 0.03 * np.max(grad)
         # th_curv = -0.001 * np.min(curv)
@@ -470,6 +490,8 @@ class SystemPara:
                 idx -= 1
             while idx > 0 and grad[idx] > th_grad and curv[idx] > -th_curv:
                 idx -= 1
+            while idx > 0 and smoothed[idx + 1] < smoothed[idx]:
+                idx += 1
             lBound = np.max([idx, 0])
 
             # Find right bound
@@ -486,6 +508,11 @@ class SystemPara:
                 and curv[idx] > -th_curv
             ):
                 idx += 1
+            while (
+                idx < np.size(smoothed) - 1
+                and smoothed[idx - 1] < smoothed[idx]
+            ):
+                idx -= 1
             rBound = np.min([idx, np.size(smoothed) - 1])
 
             # Get bound values

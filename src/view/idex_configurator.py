@@ -90,6 +90,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.uvs_window.ui.led_off_btn.clicked.connect(self.turn_off_uvs_led)
         self.uvs_window.ui.led_on_btn.clicked.connect(self.turn_on_uvs_led)
         self.uvs_window.ui.set_current_btn.clicked.connect(self.set_uvs_uv)
+        self.uv_status_change.connect(self.choose_uvs_led)
 
     def get_valve_pos(self) -> None:
         """
@@ -294,6 +295,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.get_black_uv()
                 self.get_black_suv()
                 self.update_led_set_window()
+                self.update_method()
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
@@ -340,6 +342,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         self.uv_status_timer.start()
         self.uvs_window.show()
+        self.choose_uvs_led()
 
     def update_led_set_window(self) -> None:
         """

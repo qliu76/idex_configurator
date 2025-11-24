@@ -7,6 +7,25 @@ from PySide6.QtWidgets import QFrame
 log = logging.getLogger(__name__)
 
 
+class widget_plot(pg.PlotWidget):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.view_box = self.getPlotItem().getViewBox()
+        self.view_box.enableAutoRange()
+        self.set_autorange = True
+
+    def mouseDoubleClickEvent(self, event):
+        self.view_box.enableAutoRange()
+        self.set_autorange = True
+        event.accept()
+
+    def wheelEvent(self, event):
+        self.view_box.disableAutoRange()
+        self.set_autorange = False
+        super().wheelEvent(event)
+        event.accept()
+
+
 class Pyqtfig:
     def __init__(
         self,
@@ -56,7 +75,7 @@ class Pyqtfig:
 
         styles = {"font-size": "20px"}
         tick_font = QFont("Times", 10, QFont.Bold)
-        self.canvas = pg.PlotWidget()
+        self.canvas = widget_plot()
         grid = pg.GridItem()
         grid.setPen(color="grey")
         self.canvas.addItem(grid)
@@ -247,20 +266,26 @@ class Plot_fig:
                     self.rt_plot_fig.y1_lines[
                         self.rt_plot_fig.y1_list[i]
                     ].setData(time, y1_data)
-            self.rt_plot_fig.p1.vb.autoRange(
-                padding=0.2,
-                items=self.rt_plot_fig.y1_lines.values()
-            )
+            if self.rt_plot_fig.canvas.set_autorange:
+                self.rt_plot_fig.p1.vb.autoRange(
+                    padding=0.2,
+                    items=self.rt_plot_fig.y1_lines.values()
+                )
+            else:
+                self.rt_plot_fig.p1.vb.disableAutoRange()
         if len(y2_data_list) > 0:
             if len(y2_data_list[0] > 0):
                 for i, y2_data in enumerate(y2_data_list):
                     self.rt_plot_fig.y2_lines[
                         self.rt_plot_fig.y2_list[i]
                     ].setData(time, y2_data)
-            self.rt_plot_fig.vb2.autoRange(
-                padding=0.2,
-                items=self.rt_plot_fig.y2_lines.values()
-            )
+            if self.rt_plot_fig.canvas.set_autorange:
+                self.rt_plot_fig.vb2.autoRange(
+                    padding=0.2,
+                    items=self.rt_plot_fig.y2_lines.values()
+                )
+            else:
+                self.rt_plot_fig.vb2.disableAutoRange()
         if self.plot_vline:
             vline1 = self.rt_plot_fig.p1.addLine(
                 x=time[-1], pen={"color": "#6080b3"}

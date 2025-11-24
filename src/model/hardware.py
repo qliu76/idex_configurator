@@ -48,6 +48,7 @@ class Hardware(SystemHardware, SystemPara):
     start_uv_log_sig = qtc.Signal(bool)
     start_system_logging = qtc.Signal(bool)
     update_pv = qtc.Signal(bool)
+    uv_status_change = qtc.Signal()
 
     def __init__(self) -> None:
         super(Hardware, self).__init__()
@@ -604,6 +605,7 @@ class Hardware(SystemHardware, SystemPara):
                 self.disable_zero_uv_button = True
             else:
                 self.disable_zero_uv_button = False
+            self.uv_status_change.emit()
         except Exception as e:
             log.error(e)
 
@@ -619,9 +621,16 @@ class Hardware(SystemHardware, SystemPara):
                 uv = self.running_uvs[uv_name]
                 com_port_num = self.components_com[uv]
                 uv_num = self.uv_list.index(uv_name)
-                uv_level = self.queue_function(
-                    com_port_num, uv.get_high_res_adc
-                )
+                if not self.uv_status[uv_num]:
+                    self.set_uv_state(uv_name, 1)
+                sum = 0
+                for _ in range(5):
+                    uv_level = self.queue_function(
+                        com_port_num, uv.get_high_res_adc
+                    )
+                    sum += uv_level
+                    time.sleep(0.2)
+                uv_level = round(sum/5)
                 self.zero_uv[uv_num] = uv_level
                 self.uvs[self.uv_list[uv_num]]["Status"] = uv_level
                 log.info(f"balanced {self.uv_list[uv_num]}")
@@ -629,9 +638,16 @@ class Hardware(SystemHardware, SystemPara):
                 uv = self.running_suvs[uv_name]
                 com_port_num = self.components_com[uv]
                 uv_num = self.suv_list.index(uv_name)
-                suv_level = self.queue_function(
-                    com_port_num, uv.uv_get, False
-                )[1]
+                if not self.suv_status[uv_num]:
+                    self.set_uv_state(uv_name, 1)
+                sum = 0
+                for _ in range(5):
+                    suv_level = self.queue_function(
+                        com_port_num, uv.uv_get, False
+                    )[1]
+                    sum += suv_level
+                    time.sleep(0.2)
+                suv_level = round(sum/5)
                 self.zero_suv[uv_num] = suv_level
                 self.suvs[self.suv_list[uv_num]]["Status"] = suv_level
                 log.info(f"stand alone balanced {self.suv_list[uv_num]}")

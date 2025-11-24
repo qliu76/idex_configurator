@@ -4779,6 +4779,9 @@ Selected</string>
                  <property name="defaultDropAction">
                   <enum>Qt::IgnoreAction</enum>
                  </property>
+                 <property name="sortingEnabled">
+                  <bool>true</bool>
+                 </property>
                 </widget>
                </item>
                <item>

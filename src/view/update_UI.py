@@ -2479,6 +2479,7 @@ class Update_UI(QMainWindow, SystemPara):
         seqlist = []
         log.info("Start single method run ")
         if self.ui.method_step_Lw_2.count() > 0:
+            method_index = self.ui.avail_method_lw_4.currentIndex()
             method = self.ui.avail_method_lw_4.currentItem().text()
             log_file = False
             for x in range(self.ui.method_step_Lw_2.count()):
@@ -2512,6 +2513,7 @@ class Update_UI(QMainWindow, SystemPara):
                 )
             self.ui.avail_seq_lw.selectionModel().clear()
             self.ui.avail_seq_lw.selectionModel().clear()
+            self.ui.avail_method_lw_4.setCurrentIndex(method_index)
 
         else:
             QMessageBox.information(

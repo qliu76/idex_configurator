@@ -2257,6 +2257,7 @@ class Ui_MainWindow(object):
         self.add_to_method_lw.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.add_to_method_lw.setProperty(u"showDropIndicator", False)
         self.add_to_method_lw.setDefaultDropAction(Qt.IgnoreAction)
+        self.add_to_method_lw.setSortingEnabled(True)
 
         self.verticalLayout_27.addWidget(self.add_to_method_lw)
 
