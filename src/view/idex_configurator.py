@@ -91,6 +91,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.uvs_window.ui.led_on_btn.clicked.connect(self.turn_on_uvs_led)
         self.uvs_window.ui.set_current_btn.clicked.connect(self.set_uvs_uv)
         self.uv_status_change.connect(self.choose_uvs_led)
+        self.ui.setup_uv_btn.clicked.connect(self.open_uv_setup_window)
 
     def get_valve_pos(self) -> None:
         """

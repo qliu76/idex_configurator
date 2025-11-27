@@ -788,6 +788,13 @@ background-color: rgb(170, 255, 255);</string>
                      <item>
                       <widget class="QLineEdit" name="ps200_name_le"/>
                      </item>
+                     <item>
+                      <widget class="QCheckBox" name="is_ads1115_cb">
+                       <property name="text">
+                        <string>is ADS1115</string>
+                       </property>
+                      </widget>
+                     </item>
                     </layout>
                    </widget>
                   </item>

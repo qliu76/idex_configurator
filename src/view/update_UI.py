@@ -167,7 +167,6 @@ class Update_UI(QMainWindow, SystemPara):
             self.delete_from_full_run
         )
         self.ui.find_i2c_btn.clicked.connect(self.open_i2c_window)
-        self.ui.setup_uv_btn.clicked.connect(self.open_uv_setup_window)
 
         self.ui.pump_combo.addItems(list(pump_action.keys()))
         self.ui.system_logging_cb.addItems(list(loggings.keys()))
@@ -196,6 +195,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.del_seq_btn.clicked.connect(self.delete_sequence)
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
         self.ui.com_refresh_btn.clicked.connect(self.scan_com_port)
+
+        self.ui.modify_i2c_chb.stateChanged.connect(self.show_extra_paras)
 
         self.ui.method_step_Lw.setContextMenuPolicy(qtc.Qt.CustomContextMenu)
         self.ui.method_step_Lw.customContextMenuRequested.connect(
@@ -405,6 +406,53 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.modify_extra3_fr.setVisible(bool5)
         self.ui.check_i2c_fr.setVisible(bool6)
 
+    def show_extra_paras(self) -> None:
+        """
+        whether to show extra parameters frame in modify item
+        based on the state of modify_i2c_chb
+        """
+        item = self.ui.items_list.currentItem().text()
+        if item in self.PS200_list:
+            if self.ui.modify_i2c_chb.isChecked():
+                self.ui.modify_extra1_fr.setVisible(True)
+                self.ui.modify_extra2_fr.setVisible(True)
+                self.ui.modify_extra3_fr.setVisible(True)
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                    True,
+                ]
+                self.ui.extra_name1_lbl.setText("Channel")
+                self.ui.extra_name2_lbl.setText("Slope")
+                self.ui.extra_name3_lbl.setText("Intercept")
+                if "Channel" in self.PS200s[item]:
+                    self.ui.extra1_le.setText(
+                        str(self.PS200s[item]["Channel"])
+                    )
+                    self.ui.extra2_le.setText(str(self.PS200s[item]["Slope"]))
+                    self.ui.extra3_le.setText(
+                        str(self.PS200s[item]["Intercept"])
+                    )
+                else:
+                    self.ui.extra1_le.setText("0")
+                    self.ui.extra2_le.setText("1.0")
+                    self.ui.extra3_le.setText("0.0")
+            else:
+                self.ui.modify_extra1_fr.setVisible(False)
+                self.ui.modify_extra2_fr.setVisible(False)
+                self.ui.modify_extra3_fr.setVisible(False)
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                    True,
+                ]
+
     def show_modify_item(self) -> None:
         """
         Find item from items_list and show the modification options
@@ -503,20 +551,48 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.PS200_list:
             if item_name == item:
                 self.modify_num = 4
-                self.modify_item_bool = [
-                    True,
-                    True,
-                    False,
-                    False,
-                    False,
-                    False,
-                ]
+                if self.PS200s[item]["Status"]:
+                    self.modify_item_bool = [
+                        True,
+                        True,
+                        True,
+                        True,
+                        True,
+                        True,
+                    ]
+                    is_ps200 = False
+                else:
+                    self.modify_item_bool = [
+                        True,
+                        True,
+                        False,
+                        False,
+                        False,
+                        True,
+                    ]
+                    is_ps200 = True
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.PS200s[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.PS200s[item]["COM"])
                 self.ui.modify_i2c_le.setText(
                     str(self.PS200s[item]["Address"])
                 )
+                self.ui.modify_i2c_chb.setText("ADS1115")
+                self.ui.modify_i2c_chb.setChecked(False)
+                if not is_ps200:
+                    self.ui.extra_name1_lbl.setText("Channel")
+                    self.ui.extra1_le.setText(
+                        str(self.PS200s[item]["Channel"])
+                    )
+                    self.ui.extra_name2_lbl.setText("Slope")
+                    self.ui.extra2_le.setText(str(self.PS200s[item]["Slope"]))
+                    self.ui.extra_name3_lbl.setText("Intercept")
+                    self.ui.extra3_le.setText(
+                        str(self.PS200s[item]["Intercept"])
+                    )
+                    self.ui.check_i2c_fr.setVisible(True)
+                    self.ui.modify_i2c_chb.setText("ADS1115")
+                    self.ui.modify_i2c_chb.setChecked(True)
                 return
         for item in self.uv_list:
             if item_name == item:
@@ -651,7 +727,8 @@ class Update_UI(QMainWindow, SystemPara):
                 if not os.path.exists(self.config_file_path):
                     self.show_msg(
                         "No Existing System found!",
-                        "Start from a new system from scratch!")
+                        "Start from a new system from scratch!",
+                    )
                     self.ui.tabWidget.setCurrentIndex(0)
                     return
                 self.method_file_path = os.path.join(
@@ -1149,14 +1226,25 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please input a number",
                 )
                 return
-
-            self.PS200s[name] = {
-                "COM": com_port,
-                "Address": int(i2c_address),
-                "Name": name,
-                "Status": None,
-                "Position": [10 + row * 220, 10 + column * 220],
-            }
+            if self.ui.is_ads1115_cb.isChecked():
+                self.PS200s[name] = {
+                    "COM": com_port,
+                    "Address": int(i2c_address),
+                    "Name": name,
+                    "Status": True,
+                    "Position": [10 + row * 220, 10 + column * 220],
+                    "Channel": 0,
+                    "Slope": 1.0,
+                    "Intercept": 0.0,
+                }
+            else:
+                self.PS200s[name] = {
+                    "COM": com_port,
+                    "Address": int(i2c_address),
+                    "Name": name,
+                    "Status": False,
+                    "Position": [10 + row * 220, 10 + column * 220],
+                }
             self.added_item = True
         except Exception as e:
             log.error(e)
@@ -1416,12 +1504,29 @@ class Update_UI(QMainWindow, SystemPara):
                 if item_name == name:
                     for index, (key, value) in enumerate(paras.items()):
                         if variable[index]:
-                            if index in [2, 3, 4, 5]:
-                                all[self.modify_num][name][key] = int(value)
+                            if index in [2, 3]:
+                                all[self.modify_num][name][key] = int(
+                                    float(value)
+                                )
+                            elif index in [4, 5]:
+                                all[self.modify_num][name][key] = float(value)
                                 if index == 5:
                                     all[self.modify_num][name]["Status"] = (
                                         self.ui.modify_i2c_chb.isChecked()
                                     )
+                            elif index == 6 and name in self.PS200_list:
+                                all[self.modify_num][name]["Status"] = (
+                                    self.ui.modify_i2c_chb.isChecked()
+                                )
+                                if not self.ui.modify_i2c_chb.isChecked():
+                                    if "Channel" in all[self.modify_num][name]:
+                                        del all[self.modify_num][name][
+                                            "Channel"
+                                        ]
+                                        del all[self.modify_num][name]["Slope"]
+                                        del all[self.modify_num][name][
+                                            "Intercept"
+                                        ]
                             else:
                                 all[self.modify_num][name][key] = value
                     if "Name" in all[self.modify_num][name]:
@@ -2442,9 +2547,7 @@ class Update_UI(QMainWindow, SystemPara):
         log.info("Start single method run ")
         self.file_name = "Quick_Test"
         unsorted_selected_index = self.ui.method_step_Lw.selectedIndexes()
-        selected_index = sorted(
-            unsorted_selected_index, key=lambda x: x.row()
-        )
+        selected_index = sorted(unsorted_selected_index, key=lambda x: x.row())
         selected_num = [index.row() for index in selected_index]
         selected_item = [index.data() for index in selected_index]
         if len(selected_num) > 0:

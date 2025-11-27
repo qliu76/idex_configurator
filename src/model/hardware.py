@@ -69,20 +69,32 @@ class Hardware(SystemHardware, SystemPara):
 
         data: list = [[], [], [], [], []]
         if len(self.PS200_list) > 0:
-            for ps200_name in self.PS200_list:
+            for i, ps200_name in enumerate(self.PS200_list):
                 ps200_obj = self.running_ps200s[ps200_name]
                 ps200_com_num = self.components_com[ps200_obj]
                 try:
                     if ps200_obj:
-                        pdata = self.queue_function(
-                            ps200_com_num, ps200_obj.get_pressure
-                        )
+                        if self.ps200_type[i] == "PS200":
+                            pdata = self.queue_function(
+                                ps200_com_num, ps200_obj.get_pressure
+                            )
+                        else:
+                            pdata = self.queue_function(
+                                ps200_com_num,
+                                ps200_obj.get_adc,
+                                int(self.ps200_type[i]),
+                            )
+                            pdata = (
+                                pdata * self.cali_param_ps200s[i][0]
+                                + self.cali_param_ps200s[i][1]
+                            )
                     else:
                         pdata = None
                     if pdata:
                         p_data = round(pdata, 2)
-                        if p_data > 250:
-                            self.stop_run = True
+                        if self.ps200_type[i] == "PS200":
+                            if p_data > 250:
+                                self.stop_run = True
                     else:
                         p_data = np.nan
                 except Exception as e:
@@ -630,7 +642,7 @@ class Hardware(SystemHardware, SystemPara):
                     )
                     sum += uv_level
                     time.sleep(0.2)
-                uv_level = round(sum/5)
+                uv_level = round(sum / 5)
                 self.zero_uv[uv_num] = uv_level
                 self.uvs[self.uv_list[uv_num]]["Status"] = uv_level
                 log.info(f"balanced {self.uv_list[uv_num]}")
@@ -647,7 +659,7 @@ class Hardware(SystemHardware, SystemPara):
                     )[1]
                     sum += suv_level
                     time.sleep(0.2)
-                suv_level = round(sum/5)
+                suv_level = round(sum / 5)
                 self.zero_suv[uv_num] = suv_level
                 self.suvs[self.suv_list[uv_num]]["Status"] = suv_level
                 log.info(f"stand alone balanced {self.suv_list[uv_num]}")
@@ -700,7 +712,8 @@ class Hardware(SystemHardware, SystemPara):
                     com_port_num, uv.set_led_current, new_current
                 )
                 log.info(
-                    f"set {self.uv_list[uv_num]} current at {new_current} mA")
+                    f"set {self.uv_list[uv_num]} current at {new_current} mA"
+                )
             else:
                 uv = self.running_suvs[uv_name]
                 com_port_num = self.components_com[uv]
@@ -709,7 +722,8 @@ class Hardware(SystemHardware, SystemPara):
                     com_port_num, uv.set_led_current, new_current
                 )
                 log.info(
-                    f"set {self.suv_list[uv_num]} current at {new_current} mA")
+                    f"set {self.suv_list[uv_num]} current at {new_current} mA"
+                )
         except Exception as e:
             log.error(e)
 
@@ -727,22 +741,16 @@ class Hardware(SystemHardware, SystemPara):
             if uv_name in self.running_uvs:
                 uv = self.running_uvs[uv_name]
                 com_port_num = self.components_com[uv]
-                current = self.queue_function(
-                    com_port_num, uv.get_led_current
-                )
+                current = self.queue_function(com_port_num, uv.get_led_current)
                 voltage = self.queue_function(
                     com_port_num, uv.get_high_res_voltage
                 )
-                adc = self.queue_function(
-                    com_port_num, uv.get_high_res_adc
-                )
+                adc = self.queue_function(com_port_num, uv.get_high_res_adc)
 
             else:
                 uv = self.running_suvs[uv_name]
                 com_port_num = self.components_com[uv]
-                current = self.queue_function(
-                    com_port_num, uv.get_led_current
-                )
+                current = self.queue_function(com_port_num, uv.get_led_current)
                 [voltage, adc, _] = self.queue_function(
                     com_port_num, uv.uv_get, False
                 )

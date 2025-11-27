@@ -444,6 +444,11 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_49.addWidget(self.ps200_name_le)
 
+        self.is_ads1115_cb = QCheckBox(self.ps200_fr)
+        self.is_ads1115_cb.setObjectName(u"is_ads1115_cb")
+
+        self.horizontalLayout_49.addWidget(self.is_ads1115_cb)
+
 
         self.verticalLayout.addWidget(self.ps200_fr)
 
@@ -3021,6 +3026,7 @@ class Ui_MainWindow(object):
         self.label_9.setText(QCoreApplication.translate("MainWindow", u"Volume(uL):", None))
         self.label_14.setText(QCoreApplication.translate("MainWindow", u"Degasser name:", None))
         self.label_29.setText(QCoreApplication.translate("MainWindow", u"PS200 name:", None))
+        self.is_ads1115_cb.setText(QCoreApplication.translate("MainWindow", u"is ADS1115", None))
         self.label_15.setText(QCoreApplication.translate("MainWindow", u"UV detector  name:", None))
         self.label_48.setText(QCoreApplication.translate("MainWindow", u"Stand alone UV Detector Name:", None))
         self.label_35.setText(QCoreApplication.translate("MainWindow", u"Continuous Flow Pump (CFP) name:", None))

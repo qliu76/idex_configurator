@@ -74,8 +74,8 @@ class SystemHardware(SystemPara):
                     self.serial_com.append(valve_obj)
                 valve_obj.valve_home()
                 self.running_valves[self.valve_list[i]] = valve_obj
-                self.components_com[valve_obj] = (
-                    self.com_ports_list.index(com_name)
+                self.components_com[valve_obj] = self.com_ports_list.index(
+                    com_name
                 )
 
             except Exception as e:
@@ -108,8 +108,8 @@ class SystemHardware(SystemPara):
                     pump_obj = htrs.PumpHTRS(port=serial_main_1)
                     self.serial_com.append(pump_obj)
                 self.running_pumps[self.liquid_pump_list[i]] = pump_obj
-                self.components_com[pump_obj] = (
-                    self.com_ports_list.index(com_name)
+                self.components_com[pump_obj] = self.com_ports_list.index(
+                    com_name
                 )
 
             except Exception as e:
@@ -145,14 +145,16 @@ class SystemHardware(SystemPara):
                     self.serial_com.append(degasser_obj)
                 degasser_obj.pump_start()
                 self.running_degassers[self.degasser_list[i]] = degasser_obj
-                self.components_com[degasser_obj] = (
-                    self.com_ports_list.index(com_name)
+                self.components_com[degasser_obj] = self.com_ports_list.index(
+                    com_name
                 )
             except Exception as e:
                 log.error(e)
                 del self.degasser_list[i]
 
         self.running_ps200s = {}
+        self.ps200_type = []
+        self.cali_param_ps200s = []
         for i, pressure_sensor in enumerate(self.PS200s):
             try:
                 com_name = self.PS200s[pressure_sensor]["COM"]
@@ -163,15 +165,40 @@ class SystemHardware(SystemPara):
                     serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
                     i2c = True
                 if i2c:
-                    pressure_obj = i2cadapter.PS200(
-                        serial_main=serial_main_1,
-                        device_address=self.PS200s[pressure_sensor]["Address"],
-                        pressure_unit="psi",
-                    )
-                    self.running_ps200s[self.PS200_list[i]] = pressure_obj
-                    self.components_com[pressure_obj] = (
-                        self.com_ports_list.index(com_name)
-                    )
+                    if self.PS200s[pressure_sensor]["Status"]:
+                        pressure_obj = i2cadapter.ADS1115(
+                            serial_main=serial_main_1,
+                            device_address=self.PS200s[pressure_sensor][
+                                "Address"
+                            ],
+                        )
+                        self.ps200_type.append(
+                            self.PS200s[pressure_sensor]["Channel"]
+                        )
+                        self.cali_param_ps200s.append(
+                            [
+                                self.PS200s[pressure_sensor]["Slope"],
+                                self.PS200s[pressure_sensor]["Intercept"],
+                            ]
+                        )
+                        self.running_ps200s[self.PS200_list[i]] = pressure_obj
+                        self.components_com[pressure_obj] = (
+                            self.com_ports_list.index(com_name)
+                        )
+                    else:
+                        pressure_obj = i2cadapter.PS200(
+                            serial_main=serial_main_1,
+                            device_address=self.PS200s[pressure_sensor][
+                                "Address"
+                            ],
+                            pressure_unit="psi",
+                        )
+                        self.ps200_type.append("PS200")
+                        self.running_ps200s[self.PS200_list[i]] = pressure_obj
+                        self.components_com[pressure_obj] = (
+                            self.com_ports_list.index(com_name)
+                        )
+                        self.cali_param_ps200s.append([])
                 else:
                     del self.PS200_list[i]
                     log.error("PS200 I2C Address not set")
@@ -199,8 +226,8 @@ class SystemHardware(SystemPara):
                         # ]["Address"],
                     )
                     self.running_uvs[self.uv_list[i]] = uv_obj
-                    self.components_com[uv_obj] = (
-                        self.com_ports_list.index(com_name)
+                    self.components_com[uv_obj] = self.com_ports_list.index(
+                        com_name
                     )
                     self.uv_status.append(False)
                     uv_obj.set_led_state(0)
@@ -236,9 +263,9 @@ class SystemHardware(SystemPara):
                     )
                     self.serial_com.append(suv_obj)
                 self.running_suvs[self.suv_list[i]] = suv_obj
-                self.components_com[suv_obj] = (
-                        self.com_ports_list.index(com_name)
-                    )
+                self.components_com[suv_obj] = self.com_ports_list.index(
+                    com_name
+                )
                 self.suv_status.append(False)
                 suv_obj.set_led_state(0)
                 # log.error("IDEX UV I2C Address not set")
@@ -264,8 +291,8 @@ class SystemHardware(SystemPara):
                         is_i2c=True,
                     )
                     self.running_cfps[self.cfp_list[i]] = cfp_obj
-                    self.components_com[cfp_obj] = (
-                        self.com_ports_list.index(com_name)
+                    self.components_com[cfp_obj] = self.com_ports_list.index(
+                        com_name
                     )
                 else:
                     del self.cfp_list[i]
@@ -286,9 +313,9 @@ class SystemHardware(SystemPara):
                     trigger_obj = relay.RelayControlSeries(port=com_name)
                     self.serial_com.append(trigger_obj)
                 self.running_triggers[self.trigger_list[i]] = trigger_obj
-                self.components_com[trigger_obj] = (
-                        self.com_ports_list.index(com_name)
-                    )
+                self.components_com[trigger_obj] = self.com_ports_list.index(
+                    com_name
+                )
             except Exception as e:
                 log.error(e)
                 del self.trigger_list[i]
@@ -321,9 +348,9 @@ class SystemHardware(SystemPara):
                 svm_obj.solenoid_open(0)
                 self.svms[svm_board]["Status"] = [0 for _ in range(10)]
                 self.running_svms[self.svm_list[i]] = svm_obj
-                self.components_com[svm_obj] = (
-                        self.com_ports_list.index(com_name)
-                    )
+                self.components_com[svm_obj] = self.com_ports_list.index(
+                    com_name
+                )
             except Exception as e:
                 log.error(e)
                 del self.svm_list[i]
