@@ -56,12 +56,12 @@ class SystemPara:
         ]
         self.disable_zero_uv_button = True
         self.file_name = ""
-        self.grad_input = 0.01
-        self.curve_input = 0.1
-        self.spacing = 0.1
+        self.grad = [0.01]
+        self.curv = [1]
+        self.spacing = [0.1]
         self.plot_stop = False
         self.plot_start = 0
-        self.win_size = 21
+        self.win_size = [11]
 
     def create_file_path(self) -> None:
         """
@@ -410,7 +410,7 @@ class SystemPara:
             round((smoothTime[rBound] - smoothTime[lBound]), 2),
         )
 
-    def smooth_data(self, time_1, signal_1) -> list:
+    def smooth_data(self, time_1, signal_1, index) -> list:
         """
         smooth data points
         Args:
@@ -426,10 +426,12 @@ class SystemPara:
         time = np.array(time_1)
 
         x = np.arange(
-            round(time[0], 2), round(time[len(time) - 1], 2), self.spacing
+            round(time[0], 2),
+            round(time[len(time) - 1], 2),
+            self.spacing[index],
         )
         filtered = self.savitzky_golay(
-            signal_a, window_size=self.win_size, order=3
+            signal_a, window_size=self.win_size[index], order=3
         )
 
         smoothed = np.interp(x, time, filtered)
@@ -437,13 +439,11 @@ class SystemPara:
         grad = self.savitzky_golay(
             smoothed, window_size=5, order=2, deriv=1
         )  # gradient/first derivative
-        curv = self.savitzky_golay(
-            smoothed, window_size=5, order=2, deriv=2
-        )
+        curv = self.savitzky_golay(smoothed, window_size=5, order=2, deriv=2)
 
         return x, smoothed, grad, curv
 
-    def measurePeakSmooth(self, x, smoothed, grad, curv) -> float:
+    def measurePeakSmooth(self, i, x, smoothed, grad, curv) -> float:
         """
         Adapted original PI AreaOfLargestPeak to account for Midex data
         Args:
@@ -473,8 +473,8 @@ class SystemPara:
                 peaks.append(idx)
 
         # Set thresholds
-        th_grad = self.grad_input * np.max(grad)
-        th_curv = -self.curve_input * np.min(curv)
+        th_grad = self.grad[i] * np.max(grad)
+        th_curv = -self.curv[i] * np.min(curv)
         # print(th_grad)
         # print(th_curv)
 

@@ -221,7 +221,7 @@ class Hardware(SystemHardware, SystemPara):
                 return
             if bool:
                 action = "Aspirating"
-                self.queue_function(
+                data = self.queue_function(
                     com_port_num,
                     liquid_pump.pump_aspirate,
                     int(flow * 1000),
@@ -229,13 +229,20 @@ class Hardware(SystemHardware, SystemPara):
                 )
             else:
                 action = "Dispensing"
-                self.queue_function(
+                data = self.queue_function(
                     com_port_num,
                     liquid_pump.pump_dispense,
                     int(flow * 1000),
                     int(volume * 1000),
                 )
             self.pump_moving = True
+            if data != 1:
+                log.error(f"{pump_name} command failed")
+                self.msg_box.emit(
+                    "Pump Error", "Pump command failed. Please check pump."
+                )
+                self.stop_run = True
+                return
             if not self.liquid_pumps[pump_name]["Status"]:
                 return
             # self.pump_moving = False
@@ -253,11 +260,14 @@ class Hardware(SystemHardware, SystemPara):
                         pump_num,
                         f"{action}: At {pos}\nvolume: {pos_volume} uL",
                     )
+                    time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
+                    return 1
                 else:
                     self.pump_status.emit(pump_num, "Home Pump")
+                    return 1
             else:
                 self.pump_status.emit(pump_num, "ERROR")
-            time.sleep(self.liquid_pumps[pump_name]["Post-wait(sec)"])
+                return 0
         except Exception as e:
             log.error(e)
 
@@ -275,6 +285,9 @@ class Hardware(SystemHardware, SystemPara):
                 com_port_num = self.components_com[liquid_pump]
                 self.queue_function(com_port_num, liquid_pump.pump_stop)
                 self.pump_status.emit(pump_num, "Pump Stopped")
+                return 1
+            else:
+                return 0
         except Exception as e:
             log.error(e)
 
@@ -315,27 +328,26 @@ class Hardware(SystemHardware, SystemPara):
             if liquid_pump:
                 com_port_num = self.components_com[liquid_pump]
                 self.pump_status.emit(pump_num, "Homing Pump")
-                flowrate = (
-                    self.liquid_pumps[self.liquid_pump_list[pump_num]][
-                        "Volume"
-                    ]
-                    * 1000
-                )
+                pump_total_volume = self.liquid_pumps[
+                    self.liquid_pump_list[pump_num]
+                ]["Volume"]
+                flowrate = int(pump_total_volume * 1000)
                 self.queue_function(
-                    com_port_num, liquid_pump.pump_home, flowrate
+                    com_port_num, liquid_pump.pump_home, flowrate,
                 )
                 self.wait_for_pump_move(liquid_pump)
                 status = self.queue_function(
                     com_port_num,
-                    self.running_pumps[liquid_pump].get_pump_status,
+                    liquid_pump.get_pump_status,
                 )
                 if status[2] == 0:
-                    pump_volume = self.liquid_pumps[liquid_pump]["Volume"]
                     self.pump_status.emit(
-                        pump_num, f"Pump Homed!  At pos {pump_volume}"
+                        pump_num, f"Pump Homed!  At pos {pump_total_volume}"
                     )
+                    return 1
                 else:
                     self.pump_status.emit(pump_num, "Error!  Pump not Homed")
+                    return 0
         except Exception as e:
             log.error(e)
 
@@ -386,11 +398,13 @@ class Hardware(SystemHardware, SystemPara):
                 com_port_num = self.components_com[vac_pump]
                 if vac_level == 0:
                     self.queue_function(com_port_num, vac_pump.pump_stop)
+                    return 1
                 else:
                     self.queue_function(
                         com_port_num, vac_pump.set_setpoint, vac_level
                     )
                     self.queue_function(com_port_num, vac_pump.pump_start)
+                    return 1
         except Exception as e:
             log.error(e)
 
@@ -406,6 +420,7 @@ class Hardware(SystemHardware, SystemPara):
             if vac_pump:
                 com_port_num = self.components_com[vac_pump]
                 self.queue_function(com_port_num, vac_pump.pump_stop)
+                return 1
         except Exception as e:
             log.error(e)
 
@@ -478,21 +493,36 @@ class Hardware(SystemHardware, SystemPara):
                         break
                 self.valve_pos[num] = position
                 if mode == "default":
-                    self.queue_function(
+                    data = self.queue_function(
                         com_port_num, valve.valve_position, position
                     )
+                    if data == 1:
+                        self.valve_moved = True
+                        return 1
+                    else:
+                        return 0
                 elif mode == "CW":
-                    self.queue_function(
+                    data = self.queue_function(
                         com_port_num, valve.valve_position_cw, position
                     )
+                    if data == 1:
+                        self.valve_moved = True
+                        return 1
+                    else:
+                        return 0
                 elif mode == "CCW":
-                    self.queue_function(
+                    data = self.queue_function(
                         com_port_num, valve.valve_position_ccw, position
                     )
+                    if data == 1:
+                        self.valve_moved = True
+                        return 1
+                    else:
+                        return 0
                 else:
                     raise ValueError(f"Invalid mode: {mode}")
+                    return 0
                 # self.queue_function(valve.valve_position, position)
-                self.valve_moved = True
         except Exception as e:
             log.error(e)
 
@@ -528,6 +558,9 @@ class Hardware(SystemHardware, SystemPara):
             if valve:
                 com_port_num = self.components_com[valve]
                 self.queue_function(com_port_num, valve.valve_home)
+                return 1
+            else:
+                return 0
         except Exception as e:
             log.error(e)
 
@@ -618,8 +651,10 @@ class Hardware(SystemHardware, SystemPara):
             else:
                 self.disable_zero_uv_button = False
             self.uv_status_change.emit()
+            return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def balance_uv(self, uv_name: str) -> None:
         """
@@ -664,8 +699,10 @@ class Hardware(SystemHardware, SystemPara):
                 self.suvs[self.suv_list[uv_num]]["Status"] = suv_level
                 log.info(f"stand alone balanced {self.suv_list[uv_num]}")
             self.save_json()
+            return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def get_black_uv(self) -> None:
         """
@@ -679,8 +716,10 @@ class Hardware(SystemHardware, SystemPara):
                     self.queue_function(com_port_num, uv.get_high_res_adc)
                 )
                 log.info(f"black uv is {self.black_uv[-1]}")
+                return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def get_black_suv(self) -> None:
         """
@@ -693,8 +732,10 @@ class Hardware(SystemHardware, SystemPara):
                 uv = self.queue_function(com_port_num, suv.uv_get, False)
                 self.black_suv.append(uv[1])
                 log.info(f"stand alone black suv is {self.black_suv[-1]}")
+                return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def set_uv_current(self, new_current: float, uv_name: str) -> None:
         """
@@ -724,8 +765,10 @@ class Hardware(SystemHardware, SystemPara):
                 log.info(
                     f"set {self.suv_list[uv_num]} current at {new_current} mA"
                 )
+            return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def get_uv_status(self, uv_name: str) -> list[float, float, float]:
         """
@@ -780,6 +823,9 @@ class Hardware(SystemHardware, SystemPara):
                 else:
                     self.queue_function(com_port_num, cfp.pump_stop)
                     self.cfp_status.emit(cfp_num, "Pump Stopped")
+                return 1
+            else:
+                return 0
         except Exception as e:
             log.error(e)
 
@@ -800,8 +846,10 @@ class Hardware(SystemHardware, SystemPara):
                 time.sleep(1)
             if action != "ON":
                 trigger.relay_off()
+            return 1
         except Exception as e:
             log.error(e)
+            return 0
 
     def svm_operation(self, svm_name: str, action: str, cha: int) -> None:
         """
@@ -830,5 +878,7 @@ class Hardware(SystemHardware, SystemPara):
                     self.svms[svm_name]["Status"][cha - 1] = 0
             self.update_pv.emit(True)
             self.save_json()
+            return 1
         except Exception as e:
             log.error(e)
+            return 0

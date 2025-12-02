@@ -49,7 +49,7 @@ class SystemHardware(SystemPara):
                 self.com_control[com] = self.com_ports[com]["COM_port"]
         avail_com = list(self.com_control.keys())
         self.running_valves = {}
-        for i, valve in enumerate(self.valves):
+        for i, valve in enumerate(self.valve_list):
             try:
                 com_name = self.valves[valve]["COM"]
                 if com_name in avail_com:
@@ -83,7 +83,7 @@ class SystemHardware(SystemPara):
                 log.error(e)
 
         self.running_pumps = {}
-        for i, pump in enumerate(self.liquid_pumps):
+        for i, pump in enumerate(self.liquid_pump_list):
             try:
                 com_name = self.liquid_pumps[pump]["COM"]
                 if com_name in avail_com:
@@ -117,7 +117,8 @@ class SystemHardware(SystemPara):
                 log.error(e)
 
         self.running_degassers = {}
-        for i, vacuum_pump in enumerate(self.degassers):
+
+        for i, vacuum_pump in enumerate(self.degasser_list):
             try:
                 com_name = self.degassers[vacuum_pump]["COM"]
                 if com_name in avail_com:
@@ -136,7 +137,9 @@ class SystemHardware(SystemPara):
                     degasser_obj = idexdegasser.IdexDegasser(
                         is_i2c=True,
                         serial_controller=serial_main_1,
-                        device_address=self.degassers[vacuum_pump]["Address"],
+                        device_address=int(
+                            self.degassers[vacuum_pump]["Address"]
+                        ),
                     )
                 else:
                     degasser_obj = idexdegasser.IdexDegasser(
@@ -155,7 +158,7 @@ class SystemHardware(SystemPara):
         self.running_ps200s = {}
         self.ps200_type = []
         self.cali_param_ps200s = []
-        for i, pressure_sensor in enumerate(self.PS200s):
+        for i, pressure_sensor in enumerate(self.PS200_list):
             try:
                 com_name = self.PS200s[pressure_sensor]["COM"]
                 if com_name in avail_com:
@@ -208,7 +211,7 @@ class SystemHardware(SystemPara):
 
         self.running_uvs = {}
         self.uv_status = []
-        for i, uv_detector in enumerate(self.uvs):
+        for i, uv_detector in enumerate(self.uv_list):
             try:
                 com_name = self.uvs[uv_detector]["COM"]
                 if com_name in avail_com:
@@ -240,7 +243,7 @@ class SystemHardware(SystemPara):
 
         self.running_suvs = {}
         self.suv_status = []
-        for i, suv in enumerate(self.suvs):
+        for i, suv in enumerate(self.suv_list):
             try:
                 com_name = self.suvs[suv]["COM"]
                 if com_name in avail_com:
@@ -274,7 +277,7 @@ class SystemHardware(SystemPara):
                 log.error(e)
 
         self.running_cfps = {}
-        for i, cfp in enumerate(self.cfps):
+        for i, cfp in enumerate(self.cfp_list):
             try:
                 com_name = self.cfps[cfp]["COM"]
                 if com_name in avail_com:
@@ -302,7 +305,7 @@ class SystemHardware(SystemPara):
                 del self.cfp_list[i]
 
         self.running_triggers = {}
-        for i, trigger in enumerate(self.triggers):
+        for i, trigger in enumerate(self.trigger_list):
             try:
                 com_name = self.triggers[trigger]["COM"]
                 if com_name in avail_com:
@@ -321,7 +324,7 @@ class SystemHardware(SystemPara):
                 del self.trigger_list[i]
 
         self.running_svms = {}
-        for i, svm_board in enumerate(self.svms):
+        for i, svm_board in enumerate(self.svm_list):
             try:
                 com_name = self.svms[svm_board]["COM"]
                 if com_name in avail_com:

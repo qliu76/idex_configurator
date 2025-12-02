@@ -195,16 +195,19 @@ class IdexConfigurator(Update_UI, WorkFlow):
             )
 
         if close == QMessageBox.Yes:
+            try:
+                self.i2c_window.close()
+                self.history_plot_window.close()
+            except Exception:
+                pass
             if self.Conn_Flag:
-                self.disconnect_system(True)
-                self.stop_run = True
                 try:
                     self.live_plot_window.close()
-                    self.i2c_window.close()
-                    self.history_plot_window.close()
                     self.uvs_window.close()
                 except Exception:
                     pass
+                self.disconnect_system(True)
+                self.stop_run = True
                 for vac_pump in self.running_degassers.values():
                     self.stop_vacuum_pump(vac_pump)
             for timer in self.timer_list:
@@ -353,7 +356,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.uvs_window.uv_name_list = self.uv_list + self.suv_list
             self.uvs_window.ui.uv_list_cb.clear()
             self.uvs_window.ui.uv_list_cb.addItems(
-                self.uvs_window.uv_name_list)
+                self.uvs_window.uv_name_list
+            )
             if len(self.uvs_window.uv_name_list) > 0:
                 self.uvs_window.ui.uv_list_cb.setCurrentIndex(0)
         except Exception as e:
@@ -406,6 +410,25 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         )
                         if pos1 != target:
                             self.items[valve_name].set_status("Position Error")
+                            self.stop_run = True
+                            home_valve_q = QMessageBox.question(
+                                self,
+                                "Valve Movement Error. Run stopped!",
+                                "Home the sampling valve?",
+                                QMessageBox.Yes | QMessageBox.No,
+                            )
+                            if home_valve_q == QMessageBox.Yes:
+                                log.info(f"Home {valve}")
+                                result = self.home_valve(
+                                    self.running_valves[valve]
+                                )
+                                if result == 1:
+                                    self.log_and_show(f"{valve} homed.")
+                                else:
+                                    self.log_and_show(
+                                        f"{valve} homing failed. "
+                                        "Please power cycle the device."
+                                    )
                 self.valve_moved = False
             if self.pump_moving:
                 all_stopping = len(self.liquid_pump_list)
@@ -693,7 +716,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.start_uv_log_sig.emit(True)
         else:
             log.info(f"stop {uv_name} high frequency logging")
-            self.start_uv_log()
+            if not self.stop_run:
+                self.start_uv_log()
             if self.is_stand_alone[uv_name]:
                 self.start_uv_log_sig.emit(False)
                 self.set_uv_state(uv_name, 0)
@@ -728,6 +752,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
         to start UV log
 
         """
+        if self.stop_run:
+            for uv_name in self.logging_uv.keys():
+                self.uv_high_logging(uv_name, "End")
+            return
         time_stamp = datetime.now()
         for uv_name in self.logging_uv.keys():
             if self.is_stand_alone[uv_name]:
