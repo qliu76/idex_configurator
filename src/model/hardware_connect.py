@@ -2,7 +2,10 @@
 
 import logging
 
-from ihslibrary import htrs, i2cadapter, idexdegasser, dpp, svm, idexuv
+from ihslibrary.idex import IdexDegasser, IdexSVM, IdexUV
+from ihslibrary.usbi2c import PS200, ADS1115, AdapterBase, SIB
+from ihslibrary.cc import DPP
+from ihslibrary.rheolink import RheoPump, RheoValve
 from ihslibrary.thirdparty import relay
 
 from .system_para import SystemPara
@@ -39,10 +42,10 @@ class SystemHardware(SystemPara):
         # initialize dictionary to store COM port objects
         for com in self.com_ports_list:
             if self.com_ports[com]["Is_I2C"] is True:
-                com_obj = i2cadapter.I2CAdapter(
+                com_obj = AdapterBase(
                     port=self.com_ports[com]["COM_port"]
                 )
-                com_obj._ser.close()
+                com_obj.close()
                 self.com_control[com] = com_obj
                 self.i2c_com.append(com_obj)
             else:
@@ -59,18 +62,18 @@ class SystemHardware(SystemPara):
                     address = self.valves[valve]["Address"]
                     if address:
                         i2c = True
-                        serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                        serial_main_1 = AdapterBase(port=com_name)
                     else:
                         i2c = False
                         serial_main_1 = com_name
                 if i2c:
-                    valve_obj = htrs.ValveHTRS(
-                        serial_main=serial_main_1,
+                    valve_obj = RheoValve(
+                        serial_controller=serial_main_1,
                         device_address=self.valves[valve]["Address"],
                         is_i2c=True,
                     )
                 else:
-                    valve_obj = htrs.ValveHTRS(port=serial_main_1)
+                    valve_obj = RheoValve(port=serial_main_1)
                     self.serial_com.append(valve_obj)
                 valve_obj.valve_home()
                 self.running_valves[self.valve_list[i]] = valve_obj
@@ -94,18 +97,18 @@ class SystemHardware(SystemPara):
                     address = self.liquid_pumps[pump]["Address"]
                     if address:
                         i2c = True
-                        serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                        serial_main_1 = AdapterBase(port=com_name)
                     else:
                         i2c = False
                         serial_main_1 = com_name
                 if i2c:
-                    pump_obj = htrs.PumpHTRS(
-                        serial_main=serial_main_1,
+                    pump_obj = RheoPump(
+                        serial_controller=serial_main_1,
                         device_address=self.liquid_pumps[pump]["Address"],
                         is_i2c=True,
                     )
                 else:
-                    pump_obj = htrs.PumpHTRS(port=serial_main_1)
+                    pump_obj = RheoPump(port=serial_main_1)
                     self.serial_com.append(pump_obj)
                 self.running_pumps[self.liquid_pump_list[i]] = pump_obj
                 self.components_com[pump_obj] = self.com_ports_list.index(
@@ -129,12 +132,12 @@ class SystemHardware(SystemPara):
                     address = self.degassers[vacuum_pump]["Address"]
                     if address:
                         i2c = True
-                        serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                        serial_main_1 = AdapterBase(port=com_name)
                     else:
                         i2c = False
                         serial_main_1 = com_name
                 if i2c:
-                    degasser_obj = idexdegasser.IdexDegasser(
+                    degasser_obj = IdexDegasser(
                         is_i2c=True,
                         serial_controller=serial_main_1,
                         device_address=int(
@@ -142,7 +145,7 @@ class SystemHardware(SystemPara):
                         ),
                     )
                 else:
-                    degasser_obj = idexdegasser.IdexDegasser(
+                    degasser_obj = IdexDegasser(
                         port=serial_main_1
                     )
                     self.serial_com.append(degasser_obj)
@@ -165,11 +168,11 @@ class SystemHardware(SystemPara):
                     serial_main_1 = self.com_control[com_name]
                     i2c = self.com_ports[com_name]["Is_I2C"]
                 else:
-                    serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                    serial_main_1 = AdapterBase(port=com_name)
                     i2c = True
                 if i2c:
                     if self.PS200s[pressure_sensor]["Status"]:
-                        pressure_obj = i2cadapter.ADS1115(
+                        pressure_obj = ADS1115(
                             serial_main=serial_main_1,
                             device_address=self.PS200s[pressure_sensor][
                                 "Address"
@@ -189,8 +192,8 @@ class SystemHardware(SystemPara):
                             self.com_ports_list.index(com_name)
                         )
                     else:
-                        pressure_obj = i2cadapter.PS200(
-                            serial_main=serial_main_1,
+                        pressure_obj = PS200(
+                            serial_controller=serial_main_1,
                             device_address=self.PS200s[pressure_sensor][
                                 "Address"
                             ],
@@ -218,12 +221,12 @@ class SystemHardware(SystemPara):
                     serial_main_1 = self.com_control[com_name]
                     i2c = self.com_ports[com_name]["Is_I2C"]
                 else:
-                    serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                    serial_main_1 = AdapterBase(port=com_name)
                     i2c = True
 
                 if i2c:
-                    uv_obj = i2cadapter.SIB(
-                        serial_main=serial_main_1,
+                    uv_obj = SIB(
+                        serial_controller=serial_main_1,
                         # device_address=self.uvs[
                         #     uv_detector
                         # ]["Address"],
@@ -250,17 +253,17 @@ class SystemHardware(SystemPara):
                     serial_main_1 = self.com_control[com_name]
                     i2c = self.com_ports[com_name]["Is_I2C"]
                 else:
-                    serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                    serial_main_1 = AdapterBase(port=com_name)
                     i2c = True
 
                 if i2c:
-                    suv_obj = idexuv.IdexUV(
+                    suv_obj = IdexUV(
                         is_i2c=True,
                         serial_controller=serial_main_1,
                         device_address=self.suvs[suv]["Address"],
                     )
                 else:
-                    suv_obj = idexuv.IdexUV(
+                    suv_obj = IdexUV(
                         is_i2c=False,
                         port=serial_main_1,
                     )
@@ -284,11 +287,11 @@ class SystemHardware(SystemPara):
                     serial_main_1 = self.com_control[com_name]
                     i2c = self.com_ports[com_name]["Is_I2C"]
                 else:
-                    serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                    serial_main_1 = AdapterBase(port=com_name)
                     i2c = True
 
                 if i2c:
-                    cfp_obj = dpp.DPP(
+                    cfp_obj = DPP(
                         serial_main=serial_main_1,
                         device_address=self.cfps[cfp]["Address"],
                         is_i2c=True,
@@ -334,19 +337,19 @@ class SystemHardware(SystemPara):
                     address = self.svms[svm_board]["Address"]
                     if address:
                         i2c = True
-                        serial_main_1 = i2cadapter.I2CAdapter(port=com_name)
+                        serial_main_1 = AdapterBase(port=com_name)
                     else:
                         i2c = False
                         serial_main_1 = com_name
 
                 if i2c:
-                    svm_obj = svm.SVMBoard(
+                    svm_obj = IdexSVM(
                         is_i2c=True,
-                        serial_main=serial_main_1,
+                        serial_controller=serial_main_1,
                         device_address=self.svms[svm_board]["Address"],
                     )
                 else:
-                    svm_obj = svm.SVMBoard(port=serial_main_1)
+                    svm_obj = IdexSVM(port=serial_main_1)
                     self.serial_com.append(svm_obj)
                 svm_obj.solenoid_open(0)
                 self.svms[svm_board]["Status"] = [0 for _ in range(10)]

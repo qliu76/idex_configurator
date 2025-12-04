@@ -396,8 +396,8 @@ class Update_UI(QMainWindow, SystemPara):
             bool2 (bool): whether to show modify_i2c_fr
             bool3 (bool): whether to show modify_extra1_fr
             bool4 (bool): whether to show modify_extra2_fr
-            bool5 (bool): whether to show check_i2c_fr
-            bool6 (bool): whether to show modify_extra3_fr
+            bool5 (bool): whether to show modify_extra3_fr
+            bool6 (bool): whether to show check_i2c_fr
         """
         self.ui.modify_com_fr.setVisible(bool1)
         self.ui.modify_i2c_fr.setVisible(bool2)
@@ -487,7 +487,7 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.valve_list:
             if item_name == item:
                 self.modify_num = 1
-                self.modify_item_bool = [True, True, True, False, False, False]
+                self.modify_item_bool = [True, True, True, False, False, True]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.valves[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.valves[item]["COM"])
@@ -496,11 +496,18 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 self.ui.extra_name1_lbl.setText("Total_pos")
                 self.ui.extra1_le.setText(str(self.valves[item]["Total_pos"]))
+                self.ui.modify_i2c_chb.setText("Wait for valve move")
+                if "Wait for valve move" not in self.valves[item].keys():
+                    self.valves[item]["Wait for valve move"] = True
+                if self.valves[item]["Wait for valve move"]:
+                    self.ui.modify_i2c_chb.setChecked(True)
+                else:
+                    self.ui.modify_i2c_chb.setChecked(False)
                 return
         for item in self.liquid_pump_list:
             if item_name == item:
                 self.modify_num = 2
-                self.modify_item_bool = [True, True, True, True, True, False]
+                self.modify_item_bool = [True, True, True, True, True, True]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.liquid_pumps[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(
@@ -521,7 +528,6 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.extra3_le.setText(
                     str(self.liquid_pumps[item]["Post-wait(sec)"])
                 )
-                self.ui.check_i2c_fr.setVisible(True)
                 self.ui.modify_i2c_chb.setText("With pump wait time")
                 if self.liquid_pumps[item]["Status"]:
                     self.ui.modify_i2c_chb.setChecked(True)
@@ -1067,6 +1073,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Total_pos": int(total_pos),
                 "Status": 1,
                 "Position": [10 + row * 220, 10 + column * 220],
+                "Wait for valve move": True,
             }
             self.added_item = True
         except Exception as e:
@@ -1511,9 +1518,9 @@ class Update_UI(QMainWindow, SystemPara):
                             elif index in [4, 5]:
                                 all[self.modify_num][name][key] = float(value)
                                 if index == 5:
-                                    all[self.modify_num][name]["Status"] = (
-                                        self.ui.modify_i2c_chb.isChecked()
-                                    )
+                                    all[self.modify_num][name][
+                                        "Status"
+                                    ] = self.ui.modify_i2c_chb.isChecked()
                             elif index == 6 and name in self.PS200_list:
                                 all[self.modify_num][name]["Status"] = (
                                     self.ui.modify_i2c_chb.isChecked()
@@ -1527,6 +1534,10 @@ class Update_UI(QMainWindow, SystemPara):
                                         del all[self.modify_num][name][
                                             "Intercept"
                                         ]
+                            elif index == 6 and name in self.valve_list:
+                                all[self.modify_num][name][
+                                    "Wait for valve move"
+                                ] = self.ui.modify_i2c_chb.isChecked()
                             else:
                                 all[self.modify_num][name][key] = value
                     if "Name" in all[self.modify_num][name]:
@@ -1993,6 +2004,7 @@ class Update_UI(QMainWindow, SystemPara):
                     if char in invalid_char:
                         name_ok = False
                         name_default = name_default.replace(char, "_")
+                        break
                 if not name_ok:
                     self.show_msg(
                         "Name Error",
@@ -2352,8 +2364,7 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
-            cfp_sel_name = " ".join(
-                words[name_index + 1 : flowrate_index])  # noqa: E203
+            cfp_sel_name = " ".join(words[name_index + 1: flowrate_index])
             flowrate = " ".join(words[flowrate_index + 1 : -1])  # noqa: E203
             if cfp_sel_name not in self.cfp_list:
                 self.show_msg("CFP name not found", f"Check step {num}")

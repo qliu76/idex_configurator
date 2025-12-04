@@ -333,7 +333,9 @@ class Hardware(SystemHardware, SystemPara):
                 ]["Volume"]
                 flowrate = int(pump_total_volume * 1000)
                 self.queue_function(
-                    com_port_num, liquid_pump.pump_home, flowrate,
+                    com_port_num,
+                    liquid_pump.pump_home,
+                    flowrate,
                 )
                 self.wait_for_pump_move(liquid_pump)
                 status = self.queue_function(
@@ -342,11 +344,11 @@ class Hardware(SystemHardware, SystemPara):
                 )
                 if status[2] == 0:
                     self.pump_status.emit(
-                        pump_num, f"Pump Homed!  At pos {pump_total_volume}"
+                        pump_num, f"Pump Homed!\nAt pos {pump_total_volume}"
                     )
                     return 1
                 else:
-                    self.pump_status.emit(pump_num, "Error!  Pump not Homed")
+                    self.pump_status.emit(pump_num, "Error!\nPump not Homed")
                     return 0
         except Exception as e:
             log.error(e)
@@ -492,9 +494,20 @@ class Hardware(SystemHardware, SystemPara):
                         self.save_json()
                         break
                 self.valve_pos[num] = position
+                if (
+                    "Wait for valve move"
+                    not in self.valves[self.valve_list[num]].keys()
+                ):
+                    self.valves[self.valve_list[num]][
+                        "Wait for valve move"
+                    ] = True
+                    self.save_json()
+                to_wait = self.valves[self.valve_list[num]][
+                    "Wait for valve move"
+                ]
                 if mode == "default":
                     data = self.queue_function(
-                        com_port_num, valve.valve_position, position
+                        com_port_num, valve.valve_position, position, to_wait
                     )
                     if data == 1:
                         self.valve_moved = True
@@ -503,7 +516,10 @@ class Hardware(SystemHardware, SystemPara):
                         return 0
                 elif mode == "CW":
                     data = self.queue_function(
-                        com_port_num, valve.valve_position_cw, position
+                        com_port_num,
+                        valve.valve_position_cw,
+                        position,
+                        to_wait,
                     )
                     if data == 1:
                         self.valve_moved = True
@@ -512,7 +528,10 @@ class Hardware(SystemHardware, SystemPara):
                         return 0
                 elif mode == "CCW":
                     data = self.queue_function(
-                        com_port_num, valve.valve_position_ccw, position
+                        com_port_num,
+                        valve.valve_position_ccw,
+                        position,
+                        to_wait,
                     )
                     if data == 1:
                         self.valve_moved = True
@@ -580,7 +599,7 @@ class Hardware(SystemHardware, SystemPara):
                 com_port_num = self.components_com[valve]
                 return self.queue_function(
                     com_port_num, valve.get_valve_status
-                )
+                )[0]
             else:
                 return -1
         except Exception as e:

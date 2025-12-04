@@ -290,7 +290,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             self.pump_status.emit(i, "Need Home Pump")
                     else:
-                        self.pump_status.emit(i, "ERROR! Cannot get position")
+                        self.pump_status.emit(i, "ERROR!\nCannot get position")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
@@ -379,17 +379,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.running_degassers[vac_pump]
                 )
                 if status == 0:
-                    self.items[vac_pump_name].set_status("Vacuum Pump is OFF")
+                    self.items[vac_pump_name].set_status("Vacuum Pump\nis OFF")
                 elif status is None:
                     self.items[vac_pump_name].set_status(
-                        "Vacuum Pump is disconnected"
+                        "Vacuum Pump\nis disconnected"
                     )
                 else:
                     if len(self.vacuum_level_data[i]) > 0:
                         vac = self.vacuum_level_data[i][-1]
                         rpm = self.vacuum_rpm_data[i][-1]
                         self.items[vac_pump_name].set_status(
-                            f"{vac} mmHg at {rpm} RPM"
+                            f"{vac} mmHg\nat {rpm} RPM"
                         )
             if self.valve_moved:
                 for i, valve in enumerate(self.valve_list):

@@ -23,7 +23,7 @@ class Ui_Form(object):
     def setupUi(self, Form):
         if not Form.objectName():
             Form.setObjectName(u"Form")
-        Form.resize(387, 546)
+        Form.resize(387, 554)
         Form.setStyleSheet(u"QPushButton{\n"
 "	font: 75 10pt \"Arial\";\n"
 "	border: 1px solid #8f8f91;\n"
@@ -115,21 +115,26 @@ class Ui_Form(object):
         self.frame_2.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_2 = QHBoxLayout(self.frame_2)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.horizontalLayout_2.setContentsMargins(-1, 4, -1, 4)
         self.label = QLabel(self.frame_2)
         self.label.setObjectName(u"label")
+        self.label.setMaximumSize(QSize(16777215, 50))
+        self.label.setSizeIncrement(QSize(0, 0))
         self.label.setStyleSheet(u"font: 75 12pt \"MS Shell Dlg 2\";")
 
         self.horizontalLayout_2.addWidget(self.label)
 
         self.com_cb = QComboBox(self.frame_2)
         self.com_cb.setObjectName(u"com_cb")
+        self.com_cb.setMaximumSize(QSize(16777215, 35))
         self.com_cb.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
 
         self.horizontalLayout_2.addWidget(self.com_cb)
 
         self.refresh_btn = QPushButton(self.frame_2)
         self.refresh_btn.setObjectName(u"refresh_btn")
-        self.refresh_btn.setMinimumSize(QSize(22, 60))
+        self.refresh_btn.setMinimumSize(QSize(22, 50))
+        self.refresh_btn.setMaximumSize(QSize(16777215, 50))
         font = QFont()
         font.setFamilies([u"Arial"])
         font.setPointSize(10)
@@ -156,6 +161,7 @@ class Ui_Form(object):
         self.frame_3.setFrameShadow(QFrame.Raised)
         self.verticalLayout_2 = QVBoxLayout(self.frame_3)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.verticalLayout_2.setContentsMargins(-1, 4, -1, 4)
         self.label_2 = QLabel(self.frame_3)
         self.label_2.setObjectName(u"label_2")
         self.label_2.setStyleSheet(u"font: 11pt \"MS Shell Dlg 2\";")
@@ -178,7 +184,7 @@ class Ui_Form(object):
         self.frame_4.setFrameShadow(QFrame.Raised)
         self.verticalLayout_3 = QVBoxLayout(self.frame_4)
         self.verticalLayout_3.setObjectName(u"verticalLayout_3")
-        self.verticalLayout_3.setContentsMargins(0, -1, 0, -1)
+        self.verticalLayout_3.setContentsMargins(0, -1, 0, 0)
         self.label_4 = QLabel(self.frame_4)
         self.label_4.setObjectName(u"label_4")
         self.label_4.setStyleSheet(u"font: 75 14pt \"MS Shell Dlg 2\";")
@@ -222,6 +228,11 @@ class Ui_Form(object):
 
         self.verticalLayout_4.addWidget(self.cc_rb)
 
+        self.suv_rb = QRadioButton(self.frame_6)
+        self.suv_rb.setObjectName(u"suv_rb")
+
+        self.verticalLayout_4.addWidget(self.suv_rb)
+
 
         self.verticalLayout_3.addWidget(self.frame_6)
 
@@ -231,6 +242,7 @@ class Ui_Form(object):
         self.frame_5.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_3 = QHBoxLayout(self.frame_5)
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_3.setContentsMargins(-1, 0, -1, -1)
         self.label_5 = QLabel(self.frame_5)
         self.label_5.setObjectName(u"label_5")
         self.label_5.setStyleSheet(u"font: 10pt \"MS Shell Dlg 2\";")
@@ -291,6 +303,7 @@ class Ui_Form(object):
         self.ps200_rb.setText(QCoreApplication.translate("Form", u"PS200", None))
         self.uv_rb.setText(QCoreApplication.translate("Form", u"uv", None))
         self.cc_rb.setText(QCoreApplication.translate("Form", u"CC board", None))
+        self.suv_rb.setText(QCoreApplication.translate("Form", u"Stand Along UV", None))
         self.label_5.setText(QCoreApplication.translate("Form", u"Change address", None))
         self.label_6.setText(QCoreApplication.translate("Form", u"to", None))
         self.change_btn.setText(QCoreApplication.translate("Form", u"Change", None))

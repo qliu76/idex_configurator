@@ -8,9 +8,12 @@ import sys
 import logging
 
 from .i2c_search_ui import Ui_Form
-from ihslibrary import htrs, i2cadapter, idexdegasser, dpp
+from ihslibrary.rheolink import RheoPump, RheoValve
+from ihslibrary.usbi2c import PS200, AdapterBase, SIB
+from ihslibrary.cc import DPP
+from ihslibrary.idex import IdexDegasser, IdexUV
 
-logging.getLogger("IHSLogger").setLevel(logging.FATAL)
+logging.getLogger("ihslibrary").setLevel(logging.FATAL)
 
 
 class search_i2c(QWidget, Ui_Form):
@@ -32,13 +35,15 @@ class search_i2c(QWidget, Ui_Form):
                           self.ui.degasser_rb,
                           self.ui.ps200_rb,
                           self.ui.uv_rb,
-                          self.ui.cc_rb]
-        self.protocol = [htrs.PumpHTRS,
-                         htrs.ValveHTRS,
-                         idexdegasser.IdexDegasser,
-                         i2cadapter.PS200,
-                         i2cadapter.SIB,
-                         dpp.DPP]
+                          self.ui.cc_rb,
+                          self.ui.suv_rb]
+        self.protocol = [RheoPump,
+                         RheoValve,
+                         IdexDegasser,
+                         PS200,
+                         SIB,
+                         DPP,
+                         IdexUV]
 
     def get_com_port(self) -> None:
         """
@@ -58,7 +63,7 @@ class search_i2c(QWidget, Ui_Form):
         Args:
             port (str): com port
         """
-        self.master_control = i2cadapter.I2CAdapter(port=port)
+        self.master_control = AdapterBase(port=port)
         self.address_list = []
 
     def search_i2c(self) -> None:
@@ -68,22 +73,22 @@ class search_i2c(QWidget, Ui_Form):
         self.ui.search_btn.setVisible(False)
         comport = self.ui.com_cb.currentText()
         self.connect_port(comport)
-        self.master_control._ser.close()
+        self.master_control.close()
 
         for address in range(7, 100):
             try:
                 if address < 80:
-                    valve = htrs.ValveHTRS(
+                    valve = RheoValve(
                         is_i2c=True,
                         device_address=address,
-                        serial_main=self.master_control,
+                        serial_controller=self.master_control,
                         timeout=0.5,
                     )
                     response = valve.get_valve_firmware()
                 else:
-                    ps200 = i2cadapter.PS200(
+                    ps200 = PS200(
                         device_address=address,
-                        serial_main=self.master_control,
+                        serial_controller=self.master_control,
                         timeout=0.5,
                     )
                     response = ps200.get_serial_number()
@@ -97,7 +102,7 @@ class search_i2c(QWidget, Ui_Form):
         addres_text = self.ui.label_3.text().replace(",", "").split(" ")
         self.ui.address_cb.clear()
         self.ui.address_cb.addItems(addres_text)
-        self.master_control._ser.close()
+        self.master_control.close()
         self.ui.search_btn.setVisible(True)
 
     def change_address(self) -> None:
@@ -138,13 +143,7 @@ class search_i2c(QWidget, Ui_Form):
             for num, radio in enumerate(self.item_list):
                 if radio.isChecked():
                     self.checked = num
-            if self.checked in [0, 1, 5]:
-                item = self.protocol[self.checked](
-                    is_i2c=True,
-                    device_address=old_address,
-                    serial_main=self.master_control
-                )
-            elif self.checked == 2:
+            if self.checked in [0, 1, 2, 5, 6]:
                 item = self.protocol[self.checked](
                     is_i2c=True,
                     device_address=old_address,
@@ -153,16 +152,16 @@ class search_i2c(QWidget, Ui_Form):
             elif self.checked == 3:
                 item = self.protocol[self.checked](
                     device_address=old_address,
-                    serial_main=self.master_control
+                    serial_controller=self.master_control
                 )
             elif self.checked == 4:
                 item = self.protocol[self.checked](
-                    # device_address=old_address,
+                    device_address=old_address,
                     serial_main=self.master_control
                 )
             changed = item.change_device_address(new_address)
             if changed == 1:
-                self.master_control._ser.close()
+                self.master_control.close()
                 QMessageBox.information(
                     self,
                     "I2C address changed",

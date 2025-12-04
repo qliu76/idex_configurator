@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>387</width>
-    <height>546</height>
+    <height>554</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -110,8 +110,26 @@ QListWidget:disabled{
          <enum>QFrame::Raised</enum>
         </property>
         <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <property name="topMargin">
+          <number>4</number>
+         </property>
+         <property name="bottomMargin">
+          <number>4</number>
+         </property>
          <item>
           <widget class="QLabel" name="label">
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>50</height>
+            </size>
+           </property>
+           <property name="sizeIncrement">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
            <property name="styleSheet">
             <string notr="true">font: 75 12pt &quot;MS Shell Dlg 2&quot;;</string>
            </property>
@@ -122,6 +140,12 @@ QListWidget:disabled{
          </item>
          <item>
           <widget class="QComboBox" name="com_cb">
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>35</height>
+            </size>
+           </property>
            <property name="styleSheet">
             <string notr="true">font: 12pt &quot;MS Shell Dlg 2&quot;;</string>
            </property>
@@ -132,7 +156,13 @@ QListWidget:disabled{
            <property name="minimumSize">
             <size>
              <width>22</width>
-             <height>60</height>
+             <height>50</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>16777215</width>
+             <height>50</height>
             </size>
            </property>
            <property name="font">
@@ -189,6 +219,12 @@ QListWidget:disabled{
          <enum>QFrame::Raised</enum>
         </property>
         <layout class="QVBoxLayout" name="verticalLayout_2">
+         <property name="topMargin">
+          <number>4</number>
+         </property>
+         <property name="bottomMargin">
+          <number>4</number>
+         </property>
          <item>
           <widget class="QLabel" name="label_2">
            <property name="styleSheet">
@@ -226,6 +262,9 @@ font: 75 12pt &quot;MS Shell Dlg 2&quot;;</string>
           <number>0</number>
          </property>
          <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
           <number>0</number>
          </property>
          <item>
@@ -292,6 +331,13 @@ font: 75 12pt &quot;MS Shell Dlg 2&quot;;</string>
               </property>
              </widget>
             </item>
+            <item>
+             <widget class="QRadioButton" name="suv_rb">
+              <property name="text">
+               <string>Stand Along UV</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </widget>
          </item>
@@ -304,6 +350,9 @@ font: 75 12pt &quot;MS Shell Dlg 2&quot;;</string>
             <enum>QFrame::Raised</enum>
            </property>
            <layout class="QHBoxLayout" name="horizontalLayout_3">
+            <property name="topMargin">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QLabel" name="label_5">
               <property name="styleSheet">
