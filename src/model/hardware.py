@@ -235,6 +235,7 @@ class Hardware(SystemHardware, SystemPara):
                     int(flow * 1000),
                     int(volume * 1000),
                 )
+            log.info(f"{action} {pump_name} for {volume}uL at {flow}uL/min")
             self.pump_moving = True
             if data != 1:
                 log.error(f"{pump_name} command failed")
@@ -284,6 +285,7 @@ class Hardware(SystemHardware, SystemPara):
             if liquid_pump:
                 com_port_num = self.components_com[liquid_pump]
                 self.queue_function(com_port_num, liquid_pump.pump_stop)
+                log.info(f"{self.liquid_pump_list[pump_num]} stopped")
                 self.pump_status.emit(pump_num, "Pump Stopped")
                 return 1
             else:
@@ -337,6 +339,7 @@ class Hardware(SystemHardware, SystemPara):
                     liquid_pump.pump_home,
                     flowrate,
                 )
+                log.info(f"Homeing {self.liquid_pump_list[pump_num]}")
                 self.wait_for_pump_move(liquid_pump)
                 status = self.queue_function(
                     com_port_num,
@@ -346,6 +349,7 @@ class Hardware(SystemHardware, SystemPara):
                     self.pump_status.emit(
                         pump_num, f"Pump Homed!\nAt pos {pump_total_volume}"
                     )
+                    log.info(f"{self.liquid_pump_list[pump_num]} is homed")
                     return 1
                 else:
                     self.pump_status.emit(pump_num, "Error!\nPump not Homed")
@@ -400,12 +404,14 @@ class Hardware(SystemHardware, SystemPara):
                 com_port_num = self.components_com[vac_pump]
                 if vac_level == 0:
                     self.queue_function(com_port_num, vac_pump.pump_stop)
+                    log.info("vacuum pump is stopped")
                     return 1
                 else:
                     self.queue_function(
                         com_port_num, vac_pump.set_setpoint, vac_level
                     )
                     self.queue_function(com_port_num, vac_pump.pump_start)
+                    log.info(f"vacuum pump is set at {vac_level}mmHg")
                     return 1
         except Exception as e:
             log.error(e)
@@ -422,6 +428,7 @@ class Hardware(SystemHardware, SystemPara):
             if vac_pump:
                 com_port_num = self.components_com[vac_pump]
                 self.queue_function(com_port_num, vac_pump.pump_stop)
+                log.info("vacuum pump is stopped")
                 return 1
         except Exception as e:
             log.error(e)
@@ -509,11 +516,6 @@ class Hardware(SystemHardware, SystemPara):
                     data = self.queue_function(
                         com_port_num, valve.valve_position, position, to_wait
                     )
-                    if data == 1:
-                        self.valve_moved = True
-                        return 1
-                    else:
-                        return 0
                 elif mode == "CW":
                     data = self.queue_function(
                         com_port_num,
@@ -521,11 +523,6 @@ class Hardware(SystemHardware, SystemPara):
                         position,
                         to_wait,
                     )
-                    if data == 1:
-                        self.valve_moved = True
-                        return 1
-                    else:
-                        return 0
                 elif mode == "CCW":
                     data = self.queue_function(
                         com_port_num,
@@ -533,13 +530,17 @@ class Hardware(SystemHardware, SystemPara):
                         position,
                         to_wait,
                     )
-                    if data == 1:
-                        self.valve_moved = True
-                        return 1
-                    else:
-                        return 0
                 else:
-                    raise ValueError(f"Invalid mode: {mode}")
+                    log.error(f"Invalid mode: {mode}")
+                    return 0
+                if data == 1:
+                    log.info(
+                        f"{self.valve_list[num]} moved to position "
+                        f"{position} by {mode} direction"
+                    )
+                    self.valve_moved = True
+                    return 1
+                else:
                     return 0
                 # self.queue_function(valve.valve_position, position)
         except Exception as e:
@@ -576,6 +577,7 @@ class Hardware(SystemHardware, SystemPara):
         try:
             if valve:
                 com_port_num = self.components_com[valve]
+                log.info("Home valve")
                 self.queue_function(com_port_num, valve.valve_home)
                 return 1
             else:
@@ -731,9 +733,12 @@ class Hardware(SystemHardware, SystemPara):
             self.black_uv = []
             for uv in self.running_uvs.values():
                 com_port_num = self.components_com[uv]
-                self.black_uv.append(
-                    self.queue_function(com_port_num, uv.get_high_res_adc)
-                )
+                uv = self.queue_function(com_port_num, uv.get_high_res_adc)
+                if uv > 50:
+                    black = 50
+                else:
+                    black = uv
+                self.black_uv.append(black)
                 log.info(f"black uv is {self.black_uv[-1]}")
                 return 1
         except Exception as e:
@@ -749,7 +754,11 @@ class Hardware(SystemHardware, SystemPara):
             for suv in self.running_suvs.values():
                 com_port_num = self.components_com[suv]
                 uv = self.queue_function(com_port_num, suv.uv_get, False)
-                self.black_suv.append(uv[1])
+                if uv[1] > 50:
+                    black = 50
+                else:
+                    black = uv[1]
+                self.black_suv.append(black)
                 log.info(f"stand alone black suv is {self.black_suv[-1]}")
                 return 1
         except Exception as e:

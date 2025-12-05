@@ -13,6 +13,8 @@ from ihslibrary.usbi2c import PS200, AdapterBase, SIB
 from ihslibrary.cc import DPP
 from ihslibrary.idex import IdexDegasser, IdexUV
 
+log = logging.getLogger("i2c search")
+
 logging.getLogger("ihslibrary").setLevel(logging.FATAL)
 
 
@@ -74,7 +76,7 @@ class search_i2c(QWidget, Ui_Form):
         comport = self.ui.com_cb.currentText()
         self.connect_port(comport)
         self.master_control.close()
-
+        log.info("Start to search i2c addresses")
         for address in range(7, 100):
             try:
                 if address < 80:
@@ -100,6 +102,7 @@ class search_i2c(QWidget, Ui_Form):
             except Exception:
                 pass
         addres_text = self.ui.label_3.text().replace(",", "").split(" ")
+        log.info(f"Found i2c address: {addres_text}")
         self.ui.address_cb.clear()
         self.ui.address_cb.addItems(addres_text)
         self.master_control.close()
@@ -161,6 +164,8 @@ class search_i2c(QWidget, Ui_Form):
                 )
             changed = item.change_device_address(new_address)
             if changed == 1:
+                log.info(
+                    f"changed i2c address from {old_address} to {new_address}")
                 self.master_control.close()
                 QMessageBox.information(
                     self,
