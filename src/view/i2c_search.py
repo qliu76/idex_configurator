@@ -13,9 +13,10 @@ from ihslibrary.usbi2c import PS200, AdapterBase, SIB
 from ihslibrary.cc import DPP
 from ihslibrary.idex import IdexDegasser, IdexUV
 
-log = logging.getLogger("i2c search")
+logging.getLogger("ihslibrary.rheolink.rheovalve").setLevel(logging.CRITICAL)
+logging.getLogger("ihslibrary.usbi2c.ps200").setLevel(logging.CRITICAL)
 
-logging.getLogger("ihslibrary").setLevel(logging.FATAL)
+log = logging.getLogger("i2c search")
 
 
 class search_i2c(QWidget, Ui_Form):
@@ -65,8 +66,13 @@ class search_i2c(QWidget, Ui_Form):
         Args:
             port (str): com port
         """
-        self.master_control = AdapterBase(port=port)
-        self.address_list = []
+        try:
+            self.master_control = AdapterBase(port=port)
+            self.address_list = []
+            return 1
+        except Exception as e:
+            log.error(e)
+            return 0
 
     def search_i2c(self) -> None:
         """
@@ -74,7 +80,14 @@ class search_i2c(QWidget, Ui_Form):
         """
         self.ui.search_btn.setVisible(False)
         comport = self.ui.com_cb.currentText()
-        self.connect_port(comport)
+        connected = self.connect_port(comport)
+        if connected != 1:
+            QMessageBox.information(
+                self,
+                "COM port not available",
+                f"Cannot open {comport} ",
+            )
+            return
         self.master_control.close()
         log.info("Start to search i2c addresses")
         for address in range(7, 100):

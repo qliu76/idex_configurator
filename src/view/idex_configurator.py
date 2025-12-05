@@ -393,9 +393,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         )
             if self.valve_moved:
                 for i, valve in enumerate(self.valve_list):
-                    self.wait_for_valve_move(self.running_valves[valve])
-                    pos = self.get_valve_position(self.running_valves[valve])
                     valve_name = valve.split("-")[0]
+                    if (
+                        self.wait_for_valve_move(self.running_valves[valve])
+                        == 0
+                    ):
+                        self.items[valve_name].set_status("Valve disconnected")
+                        break
+                    pos = self.get_valve_position(self.running_valves[valve])
+
                     target = self.valve_pos[i]
                     if pos == self.valve_pos[i]:
                         self.items[valve_name].set_status(f"At Position {pos}")
@@ -439,6 +445,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         self.components_com[self.running_pumps[pump]],
                         self.running_pumps[pump].get_pump_status,
                     )
+                    if len(status) == 1:
+                        self.pump_status.emit(
+                            i,
+                            "Pump Error",
+                        )
+                        continue
                     if status[2] == 0:
                         self.pump_status.emit(
                             i,
@@ -700,17 +712,18 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
                 return
             log.info("start UV high frequency logging")
+            if not self.is_stand_alone[uv_name]:
+                if not self.uv_status[uv_index]:
+                    self.set_uv_state(uv_name, 1)
+            else:
+                self.wait_for_led_on(uv_name)
+                if not self.suv_status[uv_index]:
+                    self.set_uv_state(uv_name, 1)
             if len(self.logging_uv.keys()) == 0:
                 self.status2.setText("UV logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
             self.data_list[uv_name] = [[], []]
             self.logging_uv[uv_name] = uv_detector
-            if not self.is_stand_alone[uv_name]:
-                if not self.uv_status[uv_index]:
-                    self.set_uv_state(uv_name, 1)
-            else:
-                if not self.suv_status[uv_index]:
-                    self.set_uv_state(uv_name, 1)
             time.sleep(1.5)
             self.start_uv_log()
             self.start_uv_log_sig.emit(True)

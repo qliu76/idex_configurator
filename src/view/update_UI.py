@@ -673,12 +673,20 @@ class Update_UI(QMainWindow, SystemPara):
                     False,
                     False,
                     False,
-                    False,
+                    True,
                 ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.suvs[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.suvs[item]["COM"])
                 self.ui.modify_i2c_le.setText(str(self.suvs[item]["Address"]))
+                self.ui.modify_i2c_chb.setText("Wait for Trigger 1")
+                if "Wait for Trigger 1" not in self.suvs[item].keys():
+                    self.suvs[item]["Wait for Trigger 1"] = False
+                    self.save_json()
+                if self.suvs[item]["Wait for Trigger 1"]:
+                    self.ui.modify_i2c_chb.setChecked(True)
+                else:
+                    self.ui.modify_i2c_chb.setChecked(False)
                 return
 
     def open_file(self, filename: str) -> None:
@@ -1345,6 +1353,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Name": name,
                 "Status": 40000,
                 "Position": [10 + row * 220, 10 + column * 220],
+                "Wait for Trigger 1": False
             }
             self.added_item = True
         except Exception as e:
@@ -1537,6 +1546,10 @@ class Update_UI(QMainWindow, SystemPara):
                             elif index == 6 and name in self.valve_list:
                                 all[self.modify_num][name][
                                     "Wait for valve move"
+                                ] = self.ui.modify_i2c_chb.isChecked()
+                            elif index == 6 and name in self.suv_list:
+                                all[self.modify_num][name][
+                                    "Wait for Trigger 1"
                                 ] = self.ui.modify_i2c_chb.isChecked()
                             else:
                                 all[self.modify_num][name][key] = value

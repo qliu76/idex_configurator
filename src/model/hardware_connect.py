@@ -274,6 +274,13 @@ class SystemHardware(SystemPara):
                 )
                 self.suv_status.append(False)
                 suv_obj.set_led_state(0)
+                if "Wait for Trigger 1" not in self.suvs[suv].keys():
+                    self.suvs[suv]["Wait for Trigger 1"] = False
+                    self.save_json()
+                if self.suvs[suv]["Wait for Trigger 1"]:
+                    suv_obj.trigger_set_enable(1, 1)
+                else:
+                    suv_obj.trigger_set_enable(1, 0)
                 # log.error("IDEX UV I2C Address not set")
             except Exception as e:
                 del self.suv_list[i]

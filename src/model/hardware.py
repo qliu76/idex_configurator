@@ -733,11 +733,13 @@ class Hardware(SystemHardware, SystemPara):
             self.black_uv = []
             for uv in self.running_uvs.values():
                 com_port_num = self.components_com[uv]
-                uv = self.queue_function(com_port_num, uv.get_high_res_adc)
-                if uv > 50:
+                uv_level = self.queue_function(
+                    com_port_num, uv.get_high_res_adc
+                )
+                if uv_level > 50:
                     black = 50
                 else:
-                    black = uv
+                    black = uv_level
                 self.black_uv.append(black)
                 log.info(f"black uv is {self.black_uv[-1]}")
                 return 1
@@ -753,11 +755,11 @@ class Hardware(SystemHardware, SystemPara):
             self.black_suv = []
             for suv in self.running_suvs.values():
                 com_port_num = self.components_com[suv]
-                uv = self.queue_function(com_port_num, suv.uv_get, False)
-                if uv[1] > 50:
+                uv_level = self.queue_function(com_port_num, suv.uv_get, False)
+                if uv_level[1] > 50:
                     black = 50
                 else:
-                    black = uv[1]
+                    black = uv_level[1]
                 self.black_suv.append(black)
                 log.info(f"stand alone black suv is {self.black_suv[-1]}")
                 return 1
@@ -910,3 +912,28 @@ class Hardware(SystemHardware, SystemPara):
         except Exception as e:
             log.error(e)
             return 0
+
+    def wait_for_led_on(self, suv_name: str) -> None:
+        """
+        wait until LED is on. used for trigger application.
+
+        Args:
+            suv_name (str): name of the suv
+        """
+        if suv_name in self.running_suvs:
+            if not self.suvs[suv_name]["Wait for Trigger 1"]:
+                return
+            suv = self.running_suvs[suv_name]
+            com_port_num = self.components_com[suv]
+            uv_index = self.suv_list.index(suv_name)
+            on_time = self.queue_function(
+                com_port_num, suv.get_led_state
+            )
+            while on_time == 0:
+                time.sleep(0.1)
+                on_time = self.queue_function(
+                    com_port_num, suv.get_led_state
+                )
+            time.sleep(1)
+            self.set_uv_state(suv_name, 1)
+            self.suv_status[uv_index] = True
