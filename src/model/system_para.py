@@ -286,6 +286,10 @@ class SystemPara:
             num = 1
         self.run_filename = f"{file_name}-{num:03}" + "-data.csv"
         self.filename_last = f"-{num:03}" + "-data.csv"
+        if file_name.endswith("_SUN"):
+            file_name = file_name[:-4]
+        if file_name.endswith("_UV"):
+            file_name = file_name[:-3]
         self.log_name.emit(file_name)
         self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
 

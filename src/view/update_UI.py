@@ -357,7 +357,7 @@ class Update_UI(QMainWindow, SystemPara):
                     self.ui.label_19.setVisible(False)
                     self.ui.i2c_address_le.setVisible(False)
                 if i == 9:
-                    self.ui.i2c_address_le.setText("22")
+                    self.ui.i2c_address_le.setText("34")
             else:
                 frame.setVisible(False)
 
@@ -728,10 +728,14 @@ class Update_UI(QMainWindow, SystemPara):
         try:
             if self.Conn_Flag:
                 self.disconnect_sig.emit(True)
+            if not self.config_file_path:
+                self.config_file_path = self.system_config_path
+            else:
+                self.config_file_path = os.path.dirname(self.config_file_path)
             existing_folder = QFileDialog.getExistingDirectory(
                 self.ui.load_system_btn,
                 "Open folder",
-                self.system_config_path,
+                self.config_file_path,
             )
             if existing_folder:
                 self.ui.tabWidget.setCurrentIndex(1)
@@ -939,7 +943,7 @@ class Update_UI(QMainWindow, SystemPara):
         new_folder = QFileDialog.getExistingDirectory(
             self.ui.set_up_system_btn,
             "Save as a new folder",
-            self.system_config_path,
+            os.path.dirname(os.path.dirname(self.config_file_path)),
         )
         if new_folder:
             if new_folder not in json_list:
@@ -1582,6 +1586,8 @@ class Update_UI(QMainWindow, SystemPara):
             self.save_json()
             self.open_file(self.config_file_path)
             item_name = self.ui.items_list.setCurrentRow(row - 1)
+            self.auto_arrange_icons()
+
         except Exception as e:
             log.error(e)
 
