@@ -346,6 +346,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         self.uv_status_timer.start()
         self.uvs_window.show()
+        self.uvs_window.activateWindow()
+        self.uvs_window.raise_()
         self.choose_uvs_led()
 
     def update_led_set_window(self) -> None:
@@ -551,6 +553,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
+            self.live_plot_window.activateWindow()
+            self.live_plot_window.raise_()
             self.live_plot_window.item_list = ["None"]
             for i, signal in enumerate(self.signal_list):
                 if len(signal) > 0:
@@ -571,6 +575,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         if self.ui.history_plot_chb.isChecked():
             self.history_plot_window.show()
+            self.history_plot_window.activateWindow()
+            self.history_plot_window.raise_()
             self.history_plot_window.folder_path = self.RESULTS_PATH
             head_tail = (
                 (self.history_plot_window.folder_path)
@@ -694,16 +700,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
         Args:
             sig (str): start or stop
         """
-        if uv_name in self.running_uvs:
-            uv_detector = self.running_uvs[uv_name]
-            uv_index = self.uv_list.index(uv_name)
-            self.is_stand_alone[uv_name] = False
-        else:
-            uv_detector = self.running_suvs[uv_name]
-            uv_index = self.suv_list.index(uv_name)
-            self.is_stand_alone[uv_name] = True
-
         if sig == "Start":
+            if uv_name in self.running_uvs:
+                uv_detector = self.running_uvs[uv_name]
+                uv_index = self.uv_list.index(uv_name)
+                self.is_stand_alone[uv_name] = False
+            else:
+                uv_detector = self.running_suvs[uv_name]
+                uv_index = self.suv_list.index(uv_name)
+                self.is_stand_alone[uv_name] = True
             if uv_name in self.logging_uv.keys():
                 QMessageBox.information(
                     self,
@@ -711,7 +716,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     "The UV is already logging!",
                 )
                 return
-            log.info("start UV high frequency logging")
+            log.info(f"start {uv_name} high frequency logging")
             if not self.is_stand_alone[uv_name]:
                 if not self.uv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
@@ -719,24 +724,20 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.wait_for_led_on(uv_name)
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
-            if len(self.logging_uv.keys()) == 0:
-                self.status2.setText("UV logging now...")
-                self.status2.setStyleSheet("border: 0; color: red;")
             self.data_list[uv_name] = [[], []]
             self.logging_uv[uv_name] = uv_detector
-            time.sleep(1.5)
-            self.start_uv_log()
-            self.start_uv_log_sig.emit(True)
+            if len(self.logging_uv.keys()) == 1:
+                self.status2.setText("UV logging now...")
+                self.status2.setStyleSheet("border: 0; color: red;")
+                time.sleep(1.5)
+                self.start_uv_log()
+                self.start_uv_log_sig.emit(True)
         else:
             log.info(f"stop {uv_name} high frequency logging")
             if not self.stop_run:
                 self.start_uv_log()
-            if self.is_stand_alone[uv_name]:
                 self.start_uv_log_sig.emit(False)
-                self.set_uv_state(uv_name, 0)
-            else:
-                self.start_uv_log_sig.emit(False)
-                self.set_uv_state(uv_name, 0)
+            self.set_uv_state(uv_name, 0)
             if not self.stop_run:
                 self.save_uv_log_data(uv_index, uv_name)
             del self.data_list[uv_name]
@@ -767,7 +768,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         if self.stop_run:
             for uv_name in self.logging_uv.keys():
+                log.error(f"Stopping {uv_name} logging")
                 self.uv_high_logging(uv_name, "End")
+            self.start_uv_log_sig.emit(False)
             return
         time_stamp = datetime.now()
         for uv_name in self.logging_uv.keys():
