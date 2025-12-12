@@ -101,6 +101,7 @@ class Update_UI(QMainWindow, SystemPara):
             "Trigger Relay",
             "SVM board",
             "Stand-alone UV",
+            "Mettler Todler Scale"
         ]
         self.com_ports_list = []
         self.chosen_sequence = ""
@@ -341,6 +342,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.trigger_fr,
             self.ui.svm_fr,
             self.ui.suv_fr,
+            self.ui.mt_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         self.ui.label_19.setVisible(True)
@@ -688,6 +690,23 @@ class Update_UI(QMainWindow, SystemPara):
                 else:
                     self.ui.modify_i2c_chb.setChecked(False)
                 return
+        for item in self.scale_list:
+            if item_name == item:
+                self.modify_num = 10
+                self.modify_item_bool = [
+                    True,
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                ]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.scales[item]["Name"])
+                self.ui.modify_com_cb.setCurrentText(
+                    self.scales[item]["COM"]
+                )
+                return
 
     def open_file(self, filename: str) -> None:
         """
@@ -885,6 +904,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.APP_DIR + "//src/view//trigger.png",
             self.APP_DIR + "//src/view//pv.png",
             self.APP_DIR + "//src/view//stand_alone.png",
+            self.APP_DIR + "//src/view//mt.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -998,6 +1018,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_svm(row, column)
                 case 9:
                     self.add_suv(row, column)
+                case 10:
+                    self.add_scale(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -1447,6 +1469,38 @@ class Update_UI(QMainWindow, SystemPara):
             #     return
 
             self.triggers[name] = {
+                "COM": com_port,
+                "Address": None,
+                "Name": name,
+                "Status": "",
+                "Position": [10 + row * 220, 10 + column * 220],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_scale(self, row: int, column: int) -> None:
+        """
+        add a trigger
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.mt_scale_le.text()
+            if name:
+                if name in self.scale_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Scale name is missing",
+                    "Please give a name",
+                )
+                return
+            com_port = self.ui.com_set_cb.currentText()
+            self.scales[name] = {
                 "COM": com_port,
                 "Address": None,
                 "Name": name,

@@ -42,6 +42,7 @@ class Instrument(Hardware):
         uv_length: int,
         degasser_length: int,
         suv_length: int,
+        scale_length: int,
     ) -> None:
         """
         create deque lists for pressure and uv
@@ -57,12 +58,15 @@ class Instrument(Hardware):
         self.suv_data: list = []
         self.vacuum_level_data: list = []
         self.vacuum_rpm_data: list = []
+        self.scale_data: list = []
         for _ in range(pressure_length):
             self.pressure_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(uv_length):
             self.uv_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(suv_length):
             self.suv_data.append(deque(np.array([]), maxlen=point_num))
+        for _ in range(scale_length):
+            self.scale_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(degasser_length):
             self.vacuum_level_data.append(
                 deque(np.array([]), maxlen=point_num)
@@ -81,12 +85,14 @@ class Instrument(Hardware):
         vacuum_level_data = data_set[2]
         vacuum_rpm_data = data_set[3]
         suv_data = data_set[4]
+        scale_data = data_set[5]
         new_data = [datetime.now(), time.time()]
         if (
             len(pressure_data) > 0
             or len(uv_data) > 0
             or len(vacuum_level_data) > 0
             or len(suv_data) > 0
+            or len(scale_data) > 0
         ):
             if len(pressure_data) > 0:
                 for data in pressure_data:
@@ -101,6 +107,9 @@ class Instrument(Hardware):
                     new_data.append(data)
             if len(suv_data) > 0:
                 for data in suv_data:
+                    new_data.append(data)
+            if len(scale_data) > 0:
+                for data in scale_data:
                     new_data.append(data)
             self.data_send.emit(new_data)
 
@@ -173,3 +182,17 @@ class Instrument(Hardware):
                 )
             else:
                 suv_data.append(np.nan)
+        suv_len = len(self.suv_data)
+        for i, scale_data in enumerate(self.scale_data):
+            if len(scale_data) > 0:
+                old_data = scale_data[-1]
+            data = data_list[i + 2 + pre_length + uv_len + vac_len + suv_len]
+            if data:
+                scale_data.append(
+                    float(data)
+                )
+            else:
+                if len(scale_data) > 0:
+                    scale_data.append(old_data)
+                else:
+                    scale_data.append(0)

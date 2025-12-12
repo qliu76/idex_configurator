@@ -265,19 +265,21 @@ class WorkFlow(Instrument):
                 log.info("Start workflow")
                 self.filed_saved = False
                 for method_num, method in enumerate(self.func[sample_num]):
-                    self.data_converted = False
-                    self.run_status.emit(True)
-                    self.delete_vline.emit(True)
-                    log.info(f"Start method '{list1[sample_num][method_num]}'")
-                    if self.log_file and self.running_list_name != "":
-                        self.file_name = (
-                            f"{self.running_list_name}"
-                            + f"_{list1[sample_num][method_num]}"
-                        )
-                        self.filename_generate(self.file_name)
-                    if self.stop_run:
-                        break
                     for num in range(method_times[method_num]):
+                        self.data_converted = False
+                        self.run_status.emit(True)
+                        self.delete_vline.emit(True)
+                        log.info(
+                            f"Start method '{list1[sample_num][method_num]}'"
+                        )
+                        if self.log_file and self.running_list_name != "":
+                            self.file_name = (
+                                f"{self.running_list_name}"
+                                + f"_{list1[sample_num][method_num]}"
+                            )
+                            self.filename_generate(self.file_name)
+                        if self.stop_run:
+                            break
                         for step in range(
                             len(self.func[sample_num][method_num])
                         ):
@@ -309,7 +311,7 @@ class WorkFlow(Instrument):
         if self.stop_run:
             log.info("Workflow terminated, Please dispense pump")
             self.stop_run = False
-            self.run_status.emit(True)
+            # self.run_status.emit(True)
             # for i, running_pump in enumerate(self.running_pumps):
             #     self.full_dispense_pump(i, running_pump)
             self.run_status.emit(False)

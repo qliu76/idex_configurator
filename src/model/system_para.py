@@ -53,6 +53,7 @@ class SystemPara:
             "CFP",
             "Trigger",
             "SVM",
+            "Mt_scale",
         ]
         self.disable_zero_uv_button = True
         self.file_name = ""
@@ -114,6 +115,7 @@ class SystemPara:
             self.suvs: dict = configure["hardware"]["Stand-alone UV"]
             self.cfps: dict = configure["hardware"]["CFP"]
             self.triggers: dict = configure["hardware"]["Trigger"]
+            self.scales: dict = configure["hardware"]["Mt_scale"]
             self.svms: dict = configure["hardware"]["SVM"]
             self.com_ports_list: list = list(self.com_ports.keys())
             self.valve_list: list = list(self.valves.keys())
@@ -130,6 +132,7 @@ class SystemPara:
                 self.zero_suv.append(suv["Status"])
             self.cfp_list: list = list(self.cfps.keys())
             self.trigger_list: list = list(self.triggers.keys())
+            self.scale_list: list = list(self.scales.keys())
             self.svm_list: list = list(self.svms.keys())
             self.hardware_list: list = configure["hardware"].keys()
             self.all_items: list = [
@@ -142,6 +145,7 @@ class SystemPara:
                 self.triggers,
                 self.svms,
                 self.suvs,
+                self.scales,
             ]
             self.item_list: list = (
                 self.valve_list
@@ -153,6 +157,7 @@ class SystemPara:
                 + self.trigger_list
                 + self.svm_list
                 + self.suv_list
+                + self.scale_list
             )
             self.signal_list = [
                 self.PS200_list,
@@ -160,6 +165,7 @@ class SystemPara:
                 self.degasser_list,
                 self.degasser_list,
                 self.suv_list,
+                self.scale_list,
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
@@ -183,6 +189,7 @@ class SystemPara:
         self.suvs = {}
         self.cfps = {}
         self.triggers = {}
+        self.scales = {}
         self.svms = {}
         self.project_name = "Default"
         self.save_json()
@@ -206,6 +213,7 @@ class SystemPara:
                 "Stand-alone UV": self.suvs,
                 "CFP": self.cfps,
                 "Trigger": self.triggers,
+                "Mt_scale": self.scales,
                 "SVM": self.svms,
             }
             data["project name"] = self.project_name

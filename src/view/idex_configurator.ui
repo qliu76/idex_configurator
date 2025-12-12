@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1248</width>
-    <height>800</height>
+    <width>1270</width>
+    <height>873</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -907,6 +907,28 @@ background-color: rgb(170, 255, 255);</string>
                      </item>
                      <item>
                       <widget class="QLineEdit" name="svm_name_le"/>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QFrame" name="mt_fr">
+                    <property name="frameShape">
+                     <enum>QFrame::StyledPanel</enum>
+                    </property>
+                    <property name="frameShadow">
+                     <enum>QFrame::Raised</enum>
+                    </property>
+                    <layout class="QHBoxLayout" name="horizontalLayout_67">
+                     <item>
+                      <widget class="QLabel" name="label_49">
+                       <property name="text">
+                        <string>Scale name:</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLineEdit" name="mt_scale_le"/>
                      </item>
                     </layout>
                    </widget>

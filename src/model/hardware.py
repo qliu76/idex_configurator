@@ -67,7 +67,7 @@ class Hardware(SystemHardware, SystemPara):
             list: list of pressure list and UV list
         """
 
-        data: list = [[], [], [], [], []]
+        data: list = [[], [], [], [], [], []]
         if len(self.PS200_list) > 0:
             for i, ps200_name in enumerate(self.PS200_list):
                 ps200_obj = self.running_ps200s[ps200_name]
@@ -163,6 +163,21 @@ class Hardware(SystemHardware, SystemPara):
                     log.error(e)
                     suv_data = np.nan
                 data[4].append(suv_data)
+        if len(self.scale_list) > 0:
+            for scale_name in self.scale_list:
+                scale_obj = self.running_scales[scale_name]
+                scale_com_num = self.components_com[scale_obj]
+                try:
+                    if scale_obj:
+                        scale_data = self.queue_function(
+                            scale_com_num, scale_obj.get_weight_data
+                        )
+                        if not scale_data:
+                            scale_data = None
+                except Exception as e:
+                    log.error(e)
+                    scale_data = None
+                data[5].append(scale_data)
         return data
 
     def queue_function(self, com_num, func, *args, **kwargs) -> typing.Any:

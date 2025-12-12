@@ -241,6 +241,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.uv_list),
                     len(self.degasser_list),
                     len(self.suv_list),
+                    len(self.scale_list)
                 )
 
                 self.ui.connect_btn.setDisabled(True)
@@ -511,6 +512,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[suv_name].set_status("UV is OFF")
                 else:
                     self.items[suv_name].set_status(f"{status} counts")
+            for i, scale in enumerate(self.scale_list):
+                if len(self.scale_data[i]) > 0:
+                    weight = self.scale_data[i][-1]
+                    scale_name = scale.split("-")[0]
+                    self.items[scale_name].set_status(f"{weight} gram")
             if self.disable_zero_uv_button:
                 self.ui.zero_uv_btn.setDisabled(True)
             else:
@@ -541,6 +547,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "Vacuum level (mmHg)",
             "Vacuum (RPM)",
             "SUV (mAu)",
+            "Weight (gram)",
         ]
         self.send_data = [[]]
         self.signal_name_list = []
@@ -550,6 +557,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.vacuum_level_data,
             self.vacuum_rpm_data,
             self.suv_data,
+            self.scale_data,
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
@@ -700,15 +708,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
         Args:
             sig (str): start or stop
         """
+        if uv_name in self.running_uvs:
+            uv_detector = self.running_uvs[uv_name]
+            uv_index = self.uv_list.index(uv_name)
+            self.is_stand_alone[uv_name] = False
+        else:
+            uv_detector = self.running_suvs[uv_name]
+            uv_index = self.suv_list.index(uv_name)
+            self.is_stand_alone[uv_name] = True
         if sig == "Start":
-            if uv_name in self.running_uvs:
-                uv_detector = self.running_uvs[uv_name]
-                uv_index = self.uv_list.index(uv_name)
-                self.is_stand_alone[uv_name] = False
-            else:
-                uv_detector = self.running_suvs[uv_name]
-                uv_index = self.suv_list.index(uv_name)
-                self.is_stand_alone[uv_name] = True
             if uv_name in self.logging_uv.keys():
                 QMessageBox.information(
                     self,
@@ -742,11 +750,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.save_uv_log_data(uv_index, uv_name)
             del self.data_list[uv_name]
             del self.logging_uv[uv_name]
-            del self.is_stand_alone[uv_name]
+            # del self.is_stand_alone[uv_name]
             if len(self.logging_uv.keys()) == 0:
                 self.status2.setText("UV not Logging")
                 self.status2.setStyleSheet("border: 0; color: green;")
-                self.is_stand_alone.clear()
+                # self.is_stand_alone.clear()
                 self.data_list.clear()
 
     def start_uv_log_timer(self, sig: bool) -> None:
@@ -917,6 +925,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.fieldname.append(f"{name} [RPM]")
             for name in self.suv_list:
                 self.fieldname.append(f"{name} [mAu]")
+            for name in self.scale_list:
+                self.fieldname.append(f"{name} [gram]")
             while not self.data_converted:
                 time.sleep(0.01)
             self.data_converted = False
@@ -970,6 +980,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             data.append(raw_data)
         for suv_sig in self.suv_data:
             data.append(suv_sig[-1])
+        for weight in self.scale_data:
+            data.append(weight[-1])
 
         for i, save_data in enumerate(data):
             to_save_data[self.fieldname[i]] = save_data

@@ -6,7 +6,7 @@ from ihslibrary.idex import IdexDegasser, IdexSVM, IdexUV
 from ihslibrary.usbi2c import PS200, ADS1115, AdapterBase, SIB
 from ihslibrary.cc import DPP
 from ihslibrary.rheolink import RheoPump, RheoValve
-from ihslibrary.thirdparty import relay
+from ihslibrary.thirdparty import relay, mt_ag
 
 from .system_para import SystemPara
 
@@ -332,6 +332,25 @@ class SystemHardware(SystemPara):
             except Exception as e:
                 log.error(e)
                 del self.trigger_list[i]
+
+        self.running_scales = {}
+        for i, scale in enumerate(self.scale_list):
+            try:
+                com_name = self.scales[scale]["COM"]
+                if com_name in avail_com:
+                    scale_obj = mt_ag.Mt_Ag(
+                        port=self.com_control[com_name]
+                    )
+                else:
+                    scale_obj = mt_ag.Mt_Ag(port=com_name)
+                    self.serial_com.append(scale_obj)
+                self.running_scales[self.scale_list[i]] = scale_obj
+                self.components_com[scale_obj] = self.com_ports_list.index(
+                    com_name
+                )
+            except Exception as e:
+                log.error(e)
+                del self.scale_list[i]
 
         self.running_svms = {}
         for i, svm_board in enumerate(self.svm_list):

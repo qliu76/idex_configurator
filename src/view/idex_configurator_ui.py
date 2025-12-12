@@ -26,7 +26,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1248, 800)
+        MainWindow.resize(1270, 873)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Minimum)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -547,6 +547,25 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayout.addWidget(self.svm_fr)
+
+        self.mt_fr = QFrame(self.frame_7)
+        self.mt_fr.setObjectName(u"mt_fr")
+        self.mt_fr.setFrameShape(QFrame.StyledPanel)
+        self.mt_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_67 = QHBoxLayout(self.mt_fr)
+        self.horizontalLayout_67.setObjectName(u"horizontalLayout_67")
+        self.label_49 = QLabel(self.mt_fr)
+        self.label_49.setObjectName(u"label_49")
+
+        self.horizontalLayout_67.addWidget(self.label_49)
+
+        self.mt_scale_le = QLineEdit(self.mt_fr)
+        self.mt_scale_le.setObjectName(u"mt_scale_le")
+
+        self.horizontalLayout_67.addWidget(self.mt_scale_le)
+
+
+        self.verticalLayout.addWidget(self.mt_fr)
 
         self.com_fr = QFrame(self.frame_7)
         self.com_fr.setObjectName(u"com_fr")
@@ -3032,6 +3051,7 @@ class Ui_MainWindow(object):
         self.label_35.setText(QCoreApplication.translate("MainWindow", u"Continuous Flow Pump (CFP) name:", None))
         self.label_43.setText(QCoreApplication.translate("MainWindow", u"Trigger name:", None))
         self.label_45.setText(QCoreApplication.translate("MainWindow", u"SVM name:", None))
+        self.label_49.setText(QCoreApplication.translate("MainWindow", u"Scale name:", None))
         self.label_18.setText(QCoreApplication.translate("MainWindow", u"COM:", None))
         self.label_19.setText(QCoreApplication.translate("MainWindow", u"I2C address:", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"COM port name:", None))
