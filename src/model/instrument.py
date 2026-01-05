@@ -7,7 +7,6 @@ import math
 
 import numpy as np
 import PySide6.QtCore as qtc
-
 from .hardware import Hardware
 
 log = logging.getLogger(__name__)
@@ -188,9 +187,7 @@ class Instrument(Hardware):
                 old_data = scale_data[-1]
             data = data_list[i + 2 + pre_length + uv_len + vac_len + suv_len]
             if data:
-                scale_data.append(
-                    float(data)
-                )
+                scale_data.append(data)
             else:
                 if len(scale_data) > 0:
                     scale_data.append(old_data)

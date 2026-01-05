@@ -1040,6 +1040,9 @@ class Update_UI(QMainWindow, SystemPara):
         name = self.ui.com_port_name_le.text()
         if name:
             missing_info = False
+        if "-" in name:
+            self.show_msg("No - allowed in name", "_ is allowed")
+            return
         if name in self.com_ports_list:
             self.show_msg("Name already exist", "Give another name")
             missing_info = True
@@ -1072,6 +1075,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Valve name is missing",
                     "Please give a name",
                 )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
                 return
             total_pos = self.ui.valve_pos_le.text()
             i2c_address = self.ui.i2c_address_le.text()
@@ -1132,6 +1138,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Liquid pump name is missing",
                     "Please give a name",
                 )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
                 return
             steps = self.ui.pump_step_le.text()
             if steps:
@@ -1207,6 +1216,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please give a name",
                 )
                 return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
             com_port = self.ui.com_set_cb.currentText()
             i2c_address = self.ui.i2c_address_le.text()
             if i2c_address:
@@ -1251,6 +1263,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Valve name is missing",
                     "Please give a name",
                 )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
                 return
             com_port = self.ui.com_set_cb.currentText()
             i2c_address = self.ui.i2c_address_le.text()
@@ -1310,6 +1325,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please give a name",
                 )
                 return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
             com_port = self.ui.com_set_cb.currentText()
             # i2c_address = self.ui.i2c_address_le.text()
             # if i2c_address:
@@ -1356,6 +1374,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Stand alone UV detector name is missing",
                     "Please give a name",
                 )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
                 return
             com_port = self.ui.com_set_cb.currentText()
             i2c_address = self.ui.i2c_address_le.text()
@@ -1405,6 +1426,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please give a name",
                 )
                 return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
             com_port = self.ui.com_set_cb.currentText()
             i2c_address = self.ui.i2c_address_le.text()
             if i2c_address:
@@ -1451,6 +1475,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Trigger relay name is missing",
                     "Please give a name",
                 )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
                 return
             com_port = self.ui.com_set_cb.currentText()
             # i2c_address = self.ui.i2c_address_le.text()
@@ -1499,6 +1526,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please give a name",
                 )
                 return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
             com_port = self.ui.com_set_cb.currentText()
             self.scales[name] = {
                 "COM": com_port,
@@ -1531,7 +1561,9 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please give a name",
                 )
                 return
-
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
             i2c_address = self.ui.i2c_address_le.text()
             if i2c_address:
                 if not i2c_address.isdigit():
