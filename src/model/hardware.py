@@ -323,7 +323,7 @@ class Hardware(SystemHardware, SystemPara):
             if liquid_pump:
                 com_port_num = self.components_com[liquid_pump]
                 pos = self.queue_function(
-                    com_port_num, liquid_pump.get_pump_position
+                    com_port_num, liquid_pump.get_pump_position, False
                 )
                 return pos
             else:
@@ -359,6 +359,7 @@ class Hardware(SystemHardware, SystemPara):
                 status = self.queue_function(
                     com_port_num,
                     liquid_pump.get_pump_status,
+                    False
                 )
                 if status[2] == 0:
                     self.pump_status.emit(
@@ -387,7 +388,7 @@ class Hardware(SystemHardware, SystemPara):
                 while not success and not failed and not self.stop_run:
                     time.sleep(1)
                     status = self.queue_function(
-                        com_port_num, pump.get_pump_status
+                        com_port_num, pump.get_pump_status, False
                     )[0]
                     failed = status == -1
                     success = status == 0

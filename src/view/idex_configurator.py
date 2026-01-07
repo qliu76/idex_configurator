@@ -269,7 +269,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status,
+                        self.running_pumps[pump].get_pump_status, False
                     )[2]
                     if status == 0:
                         self.pump_status.emit(
@@ -446,7 +446,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status,
+                        self.running_pumps[pump].get_pump_status, False
                     )
                     if len(status) == 1:
                         self.pump_status.emit(
@@ -484,6 +484,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                             self.pump_status.emit(i, "Position Error")
                     else:
                         self.pump_status.emit(i, "ERROR")
+                        log.error("Error to get pump position!")
                 if all_stopping == 0:
                     self.pump_moving = False
 
