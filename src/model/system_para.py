@@ -172,6 +172,10 @@ class SystemPara:
             for item in self.liquid_pump_list:
                 if "Post-wait(sec)" not in self.liquid_pumps[item]:
                     self.liquid_pumps[item]["Post-wait(sec)"] = 1
+                if str(self.liquid_pumps[item]["Steps"])[0] not in ["+", "-"]:
+                    self.liquid_pumps[item]["Steps"] = (
+                        "-" + str(self.liquid_pumps[item]["Steps"])
+                    )
             self.save_json()
         except Exception as e:
             log.error(e)

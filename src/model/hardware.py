@@ -265,13 +265,19 @@ class Hardware(SystemHardware, SystemPara):
             self.pump_status.emit(pump_num, f"{action} {flow}uL")
             self.wait_for_pump_move(liquid_pump)
             pos = self.get_liquid_pump_position(liquid_pump)
-            pump_step = self.liquid_pumps[pump_name]["Steps"]
+            pump_step = int(self.liquid_pumps[pump_name]["Steps"][1:])
+            direction = self.liquid_pumps[pump_name]["Steps"][0]
             pump_volume = self.liquid_pumps[pump_name]["Volume"]
             if pos:
                 if pos >= 0:
-                    pos_volume = round(
-                        (pump_step - pos) / pump_step * pump_volume, 1
-                    )
+                    if direction == "+":
+                        pos_volume = round(
+                            pos / pump_step * pump_volume, 1
+                        )
+                    else:
+                        pos_volume = round(
+                            (pump_step - pos) / pump_step * pump_volume, 1
+                        )
                     self.pump_status.emit(
                         pump_num,
                         f"{action}: At {pos}\nvolume: {pos_volume} uL",

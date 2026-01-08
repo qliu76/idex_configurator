@@ -101,7 +101,7 @@ class Update_UI(QMainWindow, SystemPara):
             "Trigger Relay",
             "SVM board",
             "Stand-alone UV",
-            "Mettler Todler Scale"
+            "Mettler Todler Scale",
         ]
         self.com_ports_list = []
         self.chosen_sequence = ""
@@ -518,7 +518,9 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_i2c_le.setText(
                     str(self.liquid_pumps[item]["Address"])
                 )
-                self.ui.extra_name1_lbl.setText("Steps")
+                self.ui.extra_name1_lbl.setText(
+                    "Steps(+ for Home at top, - for Home at bottom):"
+                )
                 self.ui.extra1_le.setText(
                     str(self.liquid_pumps[item]["Steps"])
                 )
@@ -703,9 +705,7 @@ class Update_UI(QMainWindow, SystemPara):
                 ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.scales[item]["Name"])
-                self.ui.modify_com_cb.setCurrentText(
-                    self.scales[item]["COM"]
-                )
+                self.ui.modify_com_cb.setCurrentText(self.scales[item]["COM"])
                 return
 
     def open_file(self, filename: str) -> None:
@@ -1144,7 +1144,13 @@ class Update_UI(QMainWindow, SystemPara):
                 return
             steps = self.ui.pump_step_le.text()
             if steps:
-                if not steps.isdigit():
+                if steps[0] not in ["+", "-"]:
+                    self.show_msg(
+                        "Steps should start with + or -",
+                        "Add + for Home at top, - for Home at bottom",
+                    )
+                    return
+                if not steps[1:].isdigit():
                     self.show_msg(
                         "Steps should be number",
                         "Please only input a number",
@@ -1190,7 +1196,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Status": True,
                 "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
-                "Steps": int(steps),
+                "Steps": steps,
             }
             self.added_item = True
         except Exception as e:
@@ -1400,7 +1406,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Name": name,
                 "Status": 40000,
                 "Position": [10 + row * 220, 10 + column * 220],
-                "Wait for Trigger 1": False
+                "Wait for Trigger 1": False,
             }
             self.added_item = True
         except Exception as e:
@@ -1611,15 +1617,23 @@ class Update_UI(QMainWindow, SystemPara):
                     for index, (key, value) in enumerate(paras.items()):
                         if variable[index]:
                             if index in [2, 3]:
-                                all[self.modify_num][name][key] = int(
-                                    float(value)
-                                )
+                                if (
+                                    index == 3
+                                    and name in self.liquid_pump_list
+                                ):
+                                    all[self.modify_num][name][key[0:5]] = str(
+                                        value
+                                    )
+                                else:
+                                    all[self.modify_num][name][key] = int(
+                                        float(value)
+                                    )
                             elif index in [4, 5]:
                                 all[self.modify_num][name][key] = float(value)
                                 if index == 5:
-                                    all[self.modify_num][name][
-                                        "Status"
-                                    ] = self.ui.modify_i2c_chb.isChecked()
+                                    all[self.modify_num][name]["Status"] = (
+                                        self.ui.modify_i2c_chb.isChecked()
+                                    )
                             elif index == 6 and name in self.PS200_list:
                                 all[self.modify_num][name]["Status"] = (
                                     self.ui.modify_i2c_chb.isChecked()

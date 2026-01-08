@@ -241,7 +241,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.uv_list),
                     len(self.degasser_list),
                     len(self.suv_list),
-                    len(self.scale_list)
+                    len(self.scale_list),
                 )
 
                 self.ui.connect_btn.setDisabled(True)
@@ -265,15 +265,21 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.ui.setup_uv_btn.setVisible(True)
                     self.ui.setup_uv_btn.setDisabled(False)
                 for i, pump in enumerate(self.liquid_pump_list):
-                    pump_step = self.liquid_pumps[pump]["Steps"]
+                    pump_step = int(self.liquid_pumps[pump]["Steps"][1:])
+                    direction = self.liquid_pumps[pump]["Steps"][0]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status, False
+                        self.running_pumps[pump].get_pump_status,
+                        False,
                     )[2]
                     if status == 0:
+                        if direction == "+":
+                            at_volume = 0
+                        else:
+                            at_volume = pump_volume
                         self.pump_status.emit(
-                            i, f"At Home: 0\nvolume: {pump_volume} uL"
+                            i, f"At Home: 0\nvolume: {at_volume} uL"
                         )
                         continue
                     pos = self.get_liquid_pump_position(
@@ -281,9 +287,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     )
                     if pos:
                         if pos >= 0:
-                            pos_volume = round(
-                                (pump_step - pos) / pump_step * pump_volume, 1
-                            )
+                            if direction == "+":
+                                pos_volume = round(
+                                    pos / pump_step * pump_volume, 1
+                                )
+                            else:
+                                pos_volume = round(
+                                    (pump_step - pos)
+                                    / pump_step
+                                    * pump_volume,
+                                    1,
+                                )
                             self.pump_status.emit(
                                 i,
                                 f"At {pos}\nvolume: {pos_volume} uL",
@@ -442,11 +456,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if self.pump_moving:
                 all_stopping = len(self.liquid_pump_list)
                 for i, pump in enumerate(self.liquid_pump_list):
-                    pump_step = self.liquid_pumps[pump]["Steps"]
+                    pump_step = int(self.liquid_pumps[pump]["Steps"][1:])
+                    direction = self.liquid_pumps[pump]["Steps"][0]
                     pump_volume = self.liquid_pumps[pump]["Volume"]
                     status = self.queue_function(
                         self.components_com[self.running_pumps[pump]],
-                        self.running_pumps[pump].get_pump_status, False
+                        self.running_pumps[pump].get_pump_status,
+                        False,
                     )
                     if len(status) == 1:
                         self.pump_status.emit(
@@ -472,9 +488,17 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     )
                     if pos:
                         if pos >= 0:
-                            pos_volume = round(
-                                (pump_step - pos) / pump_step * pump_volume, 1
-                            )
+                            if direction == "+":
+                                pos_volume = round(
+                                    pos / pump_step * pump_volume, 1
+                                )
+                            else:
+                                pos_volume = round(
+                                    (pump_step - pos)
+                                    / pump_step
+                                    * pump_volume,
+                                    1,
+                                )
                             self.pump_status.emit(
                                 i,
                                 running_mode

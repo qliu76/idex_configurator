@@ -336,28 +336,31 @@ class WorkFlow(Instrument):
             )
             start += 1
 
-    def full_dispense_pump(self, pump_num: int, running_pump: object) -> None:
-        """
-        dispense everything to waste line
-        first get the pump position, and convert it to volume,
-        then dispense the calculated volume+10uL
-        """
-        try:
-            self.delete_vline.emit(True)
-            pos = self.get_liquid_pump_position(running_pump)
-            log.info(f"pump position at {pos}")
-            pump_name = self.liquid_pump_list[pump_num]
-            pump_step = self.liquid_pumps[pump_name]["Steps"]
-            pump_volume = self.liquid_pumps[pump_name]["Volume"]
-            vol = round((pump_step - pos) / pump_step * pump_volume + 10)
-            self.log_and_show("Fully Dispensing pump")
-            self.run_liquid_pump(running_pump, pump_num, False, 2500, vol)
-            self.log_and_show("pump fully dispensed")
-            pos = self.get_liquid_pump_position(running_pump)
-            log.info(f"current pump position at {pos}")
-        except Exception as e:
-            log.error("failed to home pump")
-            log.error(e)
+    # def full_dispense_pump(
+    #         self,
+    #         pump_num: int,
+    #         running_pump: object) -> None:
+    #     """
+    #     dispense everything to waste line
+    #     first get the pump position, and convert it to volume,
+    #     then dispense the calculated volume+10uL
+    #     """
+    #     try:
+    #         self.delete_vline.emit(True)
+    #         pos = self.get_liquid_pump_position(running_pump)
+    #         log.info(f"pump position at {pos}")
+    #         pump_name = self.liquid_pump_list[pump_num]
+    #         pump_step = self.liquid_pumps[pump_name]["Steps"]
+    #         pump_volume = self.liquid_pumps[pump_name]["Volume"]
+    #         vol = round((pump_step - pos) / pump_step * pump_volume + 10)
+    #         self.log_and_show("Fully Dispensing pump")
+    #         self.run_liquid_pump(running_pump, pump_num, False, 2500, vol)
+    #         self.log_and_show("pump fully dispensed")
+    #         pos = self.get_liquid_pump_position(running_pump)
+    #         log.info(f"current pump position at {pos}")
+    #     except Exception as e:
+    #         log.error("failed to home pump")
+    #         log.error(e)
 
     def log_and_show(self, msg: str) -> None:
         """
