@@ -3041,7 +3041,7 @@ class Ui_MainWindow(object):
         self.label_3.setText(QCoreApplication.translate("MainWindow", u"Valve name:", None))
         self.label_4.setText(QCoreApplication.translate("MainWindow", u"Total Positions:", None))
         self.label_8.setText(QCoreApplication.translate("MainWindow", u"Pump name:", None))
-        self.label_13.setText(QCoreApplication.translate("MainWindow", u"Steps: ", None))
+        self.label_13.setText(QCoreApplication.translate("MainWindow", u"Steps (+ for Home on Top, - for Home at Bottom): ", None))
         self.label_9.setText(QCoreApplication.translate("MainWindow", u"Volume(uL):", None))
         self.label_14.setText(QCoreApplication.translate("MainWindow", u"Degasser name:", None))
         self.label_29.setText(QCoreApplication.translate("MainWindow", u"PS200 name:", None))

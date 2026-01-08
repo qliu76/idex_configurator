@@ -710,7 +710,7 @@ background-color: rgb(170, 255, 255);</string>
                         <item>
                          <widget class="QLabel" name="label_13">
                           <property name="text">
-                           <string>Steps: </string>
+                           <string>Steps (+ for Home on Top, - for Home at Bottom): </string>
                           </property>
                          </widget>
                         </item>

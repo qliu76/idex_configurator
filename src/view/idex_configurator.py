@@ -279,7 +279,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             at_volume = pump_volume
                         self.pump_status.emit(
-                            i, f"At Home: 0\nvolume: {at_volume} uL"
+                            i, f"At Home: 0\nVolume: {at_volume} uL"
                         )
                         continue
                     pos = self.get_liquid_pump_position(
@@ -471,9 +471,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         )
                         continue
                     if status[2] == 0:
+                        if direction == "+":
+                            at_volume = 0
+                        else:
+                            at_volume = pump_volume
                         self.pump_status.emit(
                             i,
-                            f"At Home: 0\nvolume: {pump_volume} uL",
+                            f"At Home: 0\nVolume: {at_volume} uL",
                         )
                         continue
                     if status[0] == 0:
