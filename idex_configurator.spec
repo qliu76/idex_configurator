@@ -1,11 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 # pyinstaller idex_configurator.spec
+from PyInstaller.utils.hooks import copy_metadata
+
+datas = [('C:/Users/qliu/Desktop/Python/idex_configurator/src', 'src/')]
+datas += copy_metadata("nitypes")
 
 a = Analysis(
     ['C:/Users/qliu/Desktop/Python/idex_configurator/src/main.py'],
     pathex=[],
     binaries=[],
-    datas=[('C:/Users/qliu/Desktop/Python/idex_configurator/src', 'src/')],
+    datas=datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
