@@ -3,6 +3,5 @@ numpy
 pyinstaller
 pySerial
 pyqtgraph
-nidaqmx
-nitypes
+nidaqmx==1.02
 C:/Users/qliu/Desktop/Python/idex_configurator/ihslibrary-1.0-py3-none-any.whl
