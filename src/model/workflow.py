@@ -144,7 +144,7 @@ class WorkFlow(Instrument):
                         self.vari[sample_num][method_number].append(
                             [on_off, freq]
                         )
-                    elif item.startswith("UV logging"):
+                    elif item.startswith("Fast logging"):
                         on_off = text[-1]
                         uv_name = " ".join(text[2:-1])
                         self.func[sample_num][method_number].append(

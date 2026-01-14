@@ -42,6 +42,7 @@ class Instrument(Hardware):
         degasser_length: int,
         suv_length: int,
         scale_length: int,
+        analog_length: int,
     ) -> None:
         """
         create deque lists for pressure and uv
@@ -58,6 +59,7 @@ class Instrument(Hardware):
         self.vacuum_level_data: list = []
         self.vacuum_rpm_data: list = []
         self.scale_data: list = []
+        self.analog_data: list = []
         for _ in range(pressure_length):
             self.pressure_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(uv_length):
@@ -71,6 +73,8 @@ class Instrument(Hardware):
                 deque(np.array([]), maxlen=point_num)
             )
             self.vacuum_rpm_data.append(deque(np.array([]), maxlen=point_num))
+        for _ in range(analog_length):
+            self.analog_data.append(deque(np.array([]), maxlen=point_num))
 
     def data_update(self) -> None:
         """
@@ -79,38 +83,14 @@ class Instrument(Hardware):
         it sends data to plot module for real time plotting
         """
         data_set = self.get_data()
-        pressure_data = data_set[0]
-        uv_data = data_set[1]
-        vacuum_level_data = data_set[2]
-        vacuum_rpm_data = data_set[3]
-        suv_data = data_set[4]
-        scale_data = data_set[5]
-        new_data = [datetime.now(), time.time()]
-        if (
-            len(pressure_data) > 0
-            or len(uv_data) > 0
-            or len(vacuum_level_data) > 0
-            or len(suv_data) > 0
-            or len(scale_data) > 0
-        ):
-            if len(pressure_data) > 0:
-                for data in pressure_data:
-                    new_data.append(data)
-            if len(uv_data) > 0:
-                for data in uv_data:
-                    new_data.append(data)
-            if len(vacuum_level_data) > 0:
-                for data in vacuum_level_data:
-                    new_data.append(data)
-                for data in vacuum_rpm_data:
-                    new_data.append(data)
-            if len(suv_data) > 0:
-                for data in suv_data:
-                    new_data.append(data)
-            if len(scale_data) > 0:
-                for data in scale_data:
-                    new_data.append(data)
-            self.data_send.emit(new_data)
+        new_data = [datetime.now(), time.time(), *data_set]
+        self.data_send.emit(new_data)
+        # if (len[*data_set] > 0):
+        #     for data_list in data_set:
+        #         if len(data_list) > 0:
+        #             for data in data_list:
+        #                 new_data.append(data)
+        #     self.data_send.emit(new_data)
 
     @qtc.Slot(list)
     def send_data_to_plot(self, data_list: list) -> None:
@@ -132,10 +112,9 @@ class Instrument(Hardware):
             self.data_converted = True
         self.time_save.append(round((data_list[1] - self.start_time2), 1))
         for i, pressure in enumerate(self.pressure_data):
-            pressure.append(data_list[i + 2])
-        pre_length = len(self.pressure_data)
+            pressure.append(data_list[2][i])
         for i, uv_data in enumerate(self.uv_data):
-            uv_raw_data = data_list[i + 2 + pre_length]
+            uv_raw_data = data_list[3][i]
             if uv_raw_data is not np.nan:
                 if uv_raw_data < self.black_uv[i] + 10:
                     uv_raw_data = self.black_uv[i] + 10
@@ -153,17 +132,12 @@ class Instrument(Hardware):
                 )
             else:
                 uv_data.append(np.nan)
-        uv_len = len(self.uv_data)
         for i, vac_level in enumerate(self.vacuum_level_data):
-            vac_level.append(data_list[i + 2 + pre_length + uv_len])
-        vac_len = len(self.vacuum_level_data)
+            vac_level.append(data_list[4][i])
         for i, vac_rpm in enumerate(self.vacuum_rpm_data):
-            vac_rpm.append(data_list[i + 2 + pre_length + uv_len + vac_len])
-        vac_rpm_len = len(self.vacuum_rpm_data)
+            vac_rpm.append(data_list[5][i])
         for i, suv_data in enumerate(self.suv_data):
-            suv_raw_data = data_list[
-                i + 2 + pre_length + uv_len + vac_len + vac_rpm_len
-            ]
+            suv_raw_data = data_list[6][i]
             if suv_raw_data is not np.nan:
                 if suv_raw_data < self.black_suv[i] + 10:
                     suv_raw_data = self.black_suv[i] + 10
@@ -181,11 +155,10 @@ class Instrument(Hardware):
                 )
             else:
                 suv_data.append(np.nan)
-        suv_len = len(self.suv_data)
         for i, scale_data in enumerate(self.scale_data):
             if len(scale_data) > 0:
                 old_data = scale_data[-1]
-            data = data_list[i + 2 + pre_length + uv_len + vac_len + suv_len]
+            data = data_list[7][i]
             if data:
                 scale_data.append(data)
             else:
@@ -193,3 +166,5 @@ class Instrument(Hardware):
                     scale_data.append(old_data)
                 else:
                     scale_data.append(0)
+        for i, ai_data in enumerate(self.analog_data):
+            ai_data.append(data_list[8][i])

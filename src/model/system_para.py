@@ -54,6 +54,7 @@ class SystemPara:
             "Trigger",
             "SVM",
             "Mt_scale",
+            "Analog_inputs",
         ]
         self.disable_zero_uv_button = True
         self.file_name = ""
@@ -63,6 +64,8 @@ class SystemPara:
         self.plot_stop = False
         self.plot_start = 0
         self.win_size = [11]
+        self.analog_type = {}
+        self.analog_unit = []
 
     def create_file_path(self) -> None:
         """
@@ -117,6 +120,7 @@ class SystemPara:
             self.triggers: dict = configure["hardware"]["Trigger"]
             self.scales: dict = configure["hardware"]["Mt_scale"]
             self.svms: dict = configure["hardware"]["SVM"]
+            self.ais: dict = configure["hardware"]["Analog_inputs"]
             self.com_ports_list: list = list(self.com_ports.keys())
             self.valve_list: list = list(self.valves.keys())
             for valve in self.valves.values():
@@ -134,6 +138,7 @@ class SystemPara:
             self.trigger_list: list = list(self.triggers.keys())
             self.scale_list: list = list(self.scales.keys())
             self.svm_list: list = list(self.svms.keys())
+            self.ai_list: list = list(self.ais.keys())
             self.hardware_list: list = configure["hardware"].keys()
             self.all_items: list = [
                 self.valves,
@@ -146,6 +151,7 @@ class SystemPara:
                 self.svms,
                 self.suvs,
                 self.scales,
+                self.ais,
             ]
             self.item_list: list = (
                 self.valve_list
@@ -158,14 +164,16 @@ class SystemPara:
                 + self.svm_list
                 + self.suv_list
                 + self.scale_list
+                + self.ai_list
             )
-            self.signal_list = [
+            self.signal_list: list = [
                 self.PS200_list,
                 self.uv_list,
                 self.degasser_list,
                 self.degasser_list,
                 self.suv_list,
                 self.scale_list,
+                self.ai_list
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
@@ -176,6 +184,17 @@ class SystemPara:
                     self.liquid_pumps[item]["Steps"] = (
                         "-" + str(self.liquid_pumps[item]["Steps"])
                     )
+            for item in self.PS200_list:
+                if "Limit" not in self.PS200s[item]:
+                    self.PS200s[item]["Limit"] = 250
+                if "Slope" in self.PS200s[item]:
+                    self.PS200s.pop(item)
+            for item in self.ai_list:
+                try:
+                    int(self.ais[item]["Channel"])
+                    self.analog_type[item] = "ads"
+                except ValueError:
+                    self.analog_type[item] = "ni"
             self.save_json()
         except Exception as e:
             log.error(e)
@@ -195,6 +214,7 @@ class SystemPara:
         self.triggers = {}
         self.scales = {}
         self.svms = {}
+        self.ais = {}
         self.project_name = "Default"
         self.save_json()
         self.list_methods = {}
@@ -219,6 +239,7 @@ class SystemPara:
                 "Trigger": self.triggers,
                 "Mt_scale": self.scales,
                 "SVM": self.svms,
+                "Analog_inputs": self.ais,
             }
             data["project name"] = self.project_name
             with open(self.config_file_path, "w", encoding="utf-8") as f:
@@ -298,10 +319,7 @@ class SystemPara:
             num = 1
         self.run_filename = f"{file_name}-{num:03}" + "-data.csv"
         self.filename_last = f"-{num:03}" + "-data.csv"
-        if file_name.endswith("_SUN"):
-            file_name = file_name[:-4]
-        if file_name.endswith("_UV"):
-            file_name = file_name[:-3]
+        file_name = file_name.rsplit("_", 1)[0]
         self.log_name.emit(file_name)
         self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
 

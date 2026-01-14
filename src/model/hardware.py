@@ -1,6 +1,8 @@
 import logging
 import time
 
+import nidaqmx
+
 from .hardware_connect import SystemHardware
 from .system_para import SystemPara
 import PySide6.QtCore as qtc
@@ -67,34 +69,21 @@ class Hardware(SystemHardware, SystemPara):
             list: list of pressure list and UV list
         """
 
-        data: list = [[], [], [], [], [], []]
+        data: list = [[], [], [], [], [], [], []]
         if len(self.PS200_list) > 0:
             for i, ps200_name in enumerate(self.PS200_list):
                 ps200_obj = self.running_ps200s[ps200_name]
                 ps200_com_num = self.components_com[ps200_obj]
                 try:
                     if ps200_obj:
-                        if self.ps200_type[i] == "PS200":
-                            pdata = self.queue_function(
-                                ps200_com_num, ps200_obj.get_pressure
-                            )
-                        else:
-                            pdata = self.queue_function(
-                                ps200_com_num,
-                                ps200_obj.get_adc,
-                                int(self.ps200_type[i]),
-                            )
-                            pdata = (
-                                pdata * self.cali_param_ps200s[i][0]
-                                + self.cali_param_ps200s[i][1]
-                            )
+                        pdata = self.queue_function(
+                            ps200_com_num, ps200_obj.get_pressure)
                     else:
                         pdata = None
                     if pdata:
                         p_data = round(pdata, 2)
-                        if self.ps200_type[i] == "PS200":
-                            if p_data > 250:
-                                self.stop_run = True
+                        if p_data > self.ps_limit[i]:
+                            self.stop_run = True
                     else:
                         p_data = np.nan
                 except Exception as e:
@@ -178,6 +167,32 @@ class Hardware(SystemHardware, SystemPara):
                     log.error(e)
                     scale_data = None
                 data[5].append(scale_data)
+        if len(self.ai_list) > 0:
+            for i, analog_input in enumerate(self.ai_list):
+                analog_obj = self.running_ais[analog_input]
+                try:
+                    if self.analog_type[analog_input] == "ads":
+                        analog_obj_com_num = self.components_com[analog_obj]
+                        ai_data = self.queue_function(
+                            analog_obj_com_num,
+                            analog_obj.get_adc,
+                            int(self.ais[analog_input]["Channel"]),
+                        )
+                    elif self.analog_type[analog_input] == "ni":
+                        ai_data = self.get_ni_data(analog_input)
+                    ai_data = (
+                        ai_data * self.cali_param_ais[i][0]
+                        + self.cali_param_ais[i][1]
+                    )
+                    if ai_data:
+                        ai_data = round(ai_data, 2)
+                    else:
+                        ai_data = np.nan
+                except Exception as e:
+                    log.error(e)
+                    ai_data = np.nan
+                data[6].append(ai_data)
+
         return data
 
     def queue_function(self, com_num, func, *args, **kwargs) -> typing.Any:
@@ -621,9 +636,13 @@ class Hardware(SystemHardware, SystemPara):
         try:
             if valve:
                 com_port_num = self.components_com[valve]
-                return self.queue_function(
+                current_pos = self.queue_function(
                     com_port_num, valve.get_valve_status
-                )[0]
+                )
+                if current_pos:
+                    return current_pos[0]
+                else:
+                    return -1
             else:
                 return -1
         except Exception as e:
@@ -959,3 +978,25 @@ class Hardware(SystemHardware, SystemPara):
             time.sleep(1)
             self.set_uv_state(suv_name, 1)
             self.suv_status[uv_index] = True
+
+    def get_ni_data(self, ai_name: str) -> float:
+        """
+        get data from NI device
+
+        Args:
+            chaai_obj(str): nidaqmx Task object
+        """
+        try:
+            with nidaqmx.Task() as task:
+                channel_name = self.ais[ai_name]["Channel"]
+                task.ai_channels.add_ai_voltage_chan(
+                    channel_name
+                )
+                raw_data = task.read()
+                if not raw_data:
+                    raw_data = 0
+                # log.info(raw_data)
+                return raw_data
+        except Exception as e:
+            log.error(e)
+            return 0

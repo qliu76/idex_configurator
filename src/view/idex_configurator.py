@@ -242,6 +242,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     len(self.degasser_list),
                     len(self.suv_list),
                     len(self.scale_list),
+                    len(self.ai_list),
                 )
 
                 self.ui.connect_btn.setDisabled(True)
@@ -339,7 +340,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.timer_list.append(self.log_timer)
 
                 self.uv_log_timer = qtc.QTimer(
-                    timeout=self.start_uv_log, interval=100
+                    timeout=self.start_uv_log, interval=1
                 )
                 self.timer_list.append(self.uv_log_timer)
                 self.uv_status_timer = qtc.QTimer(
@@ -390,6 +391,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pressure = self.pressure_data[i][-1]
                     sensor_name = sensor.split("-")[0]
                     self.items[sensor_name].set_status(f"{pressure} psi")
+            for i, analog_input in enumerate(self.ai_list):
+                if len(self.analog_data[i]) > 0:
+                    unit = self.ais[analog_input]["Status"]
+                    analog = self.analog_data[i][-1]
+                    analog_name = analog_input.split("-")[0]
+                    self.items[analog_name].set_status(f"{analog} {unit}")
             for i, vac_pump in enumerate(self.degasser_list):
                 vac_pump_name = vac_pump.split("-")[0]
                 status = self.get_vacuum_pump_status(
@@ -577,6 +584,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             "Vacuum (RPM)",
             "SUV (mAu)",
             "Weight (gram)",
+            "Analog (unit)",
         ]
         self.send_data = [[]]
         self.signal_name_list = []
@@ -587,6 +595,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.vacuum_rpm_data,
             self.suv_data,
             self.scale_data,
+            self.analog_data,
         ]
         if self.ui.live_plot_chb.isChecked():
             self.live_plot_window.show()
@@ -681,23 +690,31 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         y1_cb_choice = plot_win.left_y_cb.currentIndex()
         if y1_cb_choice > 0:
-            self.live_plot_window.rt_plot.rt_plot_fig.y_axis.setLabel(
-                self.live_plot_window.item_list[y1_cb_choice]
-            )
+            title = self.live_plot_window.item_list[y1_cb_choice]
+            self.live_plot_window.rt_plot.rt_plot_fig.y_axis.setLabel(title)
             y1_choice[0] = y1_cb_choice
+            title1_set = set()
             for i, chbox in enumerate(self.y1_chb_list):
                 if chbox.isChecked():
                     y1_choice[1].append(True)
                     y1_name_list.append(
                         self.signal_name_list[y1_cb_choice - 1][i]
                     )
+                    if title == "Analog (unit)":
+                        title1_set.add(self.analog_unit[i])
                 else:
                     y1_choice[1].append(False)
+            if len(title1_set) == 1:
+                self.live_plot_window.rt_plot.rt_plot_fig.y_axis.setLabel(
+                    list(title1_set)[0]
+                )
 
         if plot_win.show_right_yaxis_chb.isChecked():
             y2_cb_choice = plot_win.right_y_cb.currentIndex()
             if y2_cb_choice > 0:
+                title2 = self.live_plot_window.item_list[y2_cb_choice]
                 y2_choice[0] = y2_cb_choice
+                title2_set = set()
                 for i, chbox in enumerate(self.y2_chb_list):
                     if chbox.isChecked():
                         if len(y1_name_list) > 0:
@@ -705,6 +722,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                             y2_name_list.append(
                                 self.signal_name_list[y2_cb_choice - 1][i]
                             )
+                            if title2 == "Analog (unit)":
+                                title2_set.add(self.analog_unit[i])
                         else:
                             QMessageBox.information(
                                 self.live_plot_window,
@@ -729,6 +748,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.live_plot_window.item_list[y2_cb_choice],
                     **{"font-size": "20px", "color": "red"},
                 )
+            if len(title2_set) == 1:
+                self.live_plot_window.rt_plot.rt_plot_fig.ax2.setLabel(
+                    list(title2_set)[0],
+                    **{"font-size": "20px", "color": "red"},
+                )
 
     def uv_high_logging(self, uv_name: str, sig: str) -> None:
         """
@@ -737,50 +761,67 @@ class IdexConfigurator(Update_UI, WorkFlow):
         Args:
             sig (str): start or stop
         """
-        if uv_name in self.running_uvs:
+        if uv_name in self.PS200_list:
+            uv_detector = self.running_ps200s[uv_name]
+            uv_index = self.PS200_list.index(uv_name)
+            if self.ps200_type[uv_index] == "PS200":
+                uv_type = [0]
+        elif uv_name in self.ai_list:
+            uv_detector = self.running_ais[uv_name]
+            uv_index = self.ai_list.index(uv_name)
+            uv_type = [1]
+        elif uv_name in self.running_uvs:
             uv_detector = self.running_uvs[uv_name]
             uv_index = self.uv_list.index(uv_name)
             self.is_stand_alone[uv_name] = False
+            uv_type = [2]
         else:
             uv_detector = self.running_suvs[uv_name]
             uv_index = self.suv_list.index(uv_name)
             self.is_stand_alone[uv_name] = True
+            uv_type = [3]
         if sig == "Start":
             if uv_name in self.logging_uv.keys():
                 QMessageBox.information(
                     self,
                     "Already logging",
-                    "The UV is already logging!",
+                    f"{uv_name} is already logging!",
                 )
                 return
             log.info(f"start {uv_name} high frequency logging")
-            if not self.is_stand_alone[uv_name]:
+            if uv_type[0] == 2:
                 if not self.uv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
-            else:
+            elif uv_type[0] == 3:
                 self.wait_for_led_on(uv_name)
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
             self.data_list[uv_name] = [[], []]
             self.logging_uv[uv_name] = uv_detector
             if len(self.logging_uv.keys()) == 1:
-                self.status2.setText("UV logging now...")
+                self.status2.setText("Fast logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
-                time.sleep(1.5)
+                self.inter_change.emit(10000)
+                if uv_type[0] in [2, 3]:
+                    time.sleep(1.5)
                 self.start_uv_log()
                 self.start_uv_log_sig.emit(True)
         else:
             log.info(f"stop {uv_name} high frequency logging")
             if not self.stop_run:
-                self.start_uv_log()
+                if uv_name not in (self.PS200_list + self.ai_list):
+                    self.start_uv_log()
                 self.start_uv_log_sig.emit(False)
-            self.set_uv_state(uv_name, 0)
+            if uv_name not in (self.PS200_list + self.ai_list):
+                self.set_uv_state(uv_name, 0)
             if not self.stop_run:
                 self.save_uv_log_data(uv_index, uv_name)
+            time.sleep(0.5)
             del self.data_list[uv_name]
             del self.logging_uv[uv_name]
             # del self.is_stand_alone[uv_name]
             if len(self.logging_uv.keys()) == 0:
+                self.inter_change.emit(self.inter)
                 self.status2.setText("UV not Logging")
                 self.status2.setStyleSheet("border: 0; color: green;")
                 # self.is_stand_alone.clear()
@@ -811,17 +852,56 @@ class IdexConfigurator(Update_UI, WorkFlow):
             return
         time_stamp = datetime.now()
         for uv_name in self.logging_uv.keys():
-            if self.is_stand_alone[uv_name]:
+            if uv_name in self.PS200_list:
+                ps200_obj = self.running_ps200s[uv_name]
+                ps200_com_num = self.components_com[ps200_obj]
+                try:
+                    pdata = self.queue_function(
+                        ps200_com_num, ps200_obj.get_pressure
+                    )
+                    if not pdata:
+                        uv_sig = 0
+                    else:
+                        uv_sig = pdata
+                except Exception as e:
+                    log.error(e)
+                    uv_sig = 0
+            elif uv_name in self.ai_list:
+                ai_index = self.ai_list.index(uv_name)
+                ai_obj = self.running_ais[uv_name]
+                try:
+                    if self.analog_type[uv_name] == "ads1115":
+                        ai_com_num = self.components_com[ai_obj]
+                        uv_sig = self.queue_function(
+                            ai_com_num,
+                            ai_obj.get_adc,
+                            int(self.ais[uv_name]["Channel"]),
+                        )
+                    elif self.analog_type[uv_name] == "ni":
+                        uv_sig = self.get_ni_data(uv_name)
+                    if not uv_sig:
+                        uv_sig = 0
+                    uv_sig = round(
+                        (
+                            uv_sig * self.cali_param_ais[ai_index][0]
+                            + self.cali_param_ais[ai_index][1]
+                        ),
+                        2,
+                    )
+                except Exception as e:
+                    log.error(e)
+                    uv_sig = 0
+            elif uv_name in self.running_uvs:
+                uv_sig = self.queue_function(
+                    self.components_com[self.running_uvs[uv_name]],
+                    self.logging_uv[uv_name].get_high_res_adc,
+                )
+            else:
                 uv_sig = self.queue_function(
                     self.components_com[self.running_suvs[uv_name]],
                     self.logging_uv[uv_name].uv_get,
                     False,
                 )[1]
-            else:
-                uv_sig = self.queue_function(
-                    self.components_com[self.running_uvs[uv_name]],
-                    self.logging_uv[uv_name].get_high_res_adc,
-                )
             self.data_list[uv_name][0].append(time_stamp)
             self.data_list[uv_name][1].append(uv_sig)
 
@@ -829,52 +909,93 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         save uv data
         """
-        field_names = [
-            "Date/Time",
-            "Time [sec]",
-            "UV Absorbance [mAu]",
-            "UV Raw ADC",
-            "Dark ADC",
-            "Zero UV ADC",
-        ]
+        if uv_name in self.PS200_list:
+            field_names = [
+                "Date/Time",
+                "Time [sec]",
+                "Pressure [psi]",
+            ]
+        elif uv_name in self.ai_list:
+            ai_index = self.ai_list.index(uv_name)
+            field_names = [
+                "Date/Time",
+                "Time [sec]",
+                "Voltage [v]",
+                self.analog_unit[ai_index],
+                "Slope",
+                "Intercept",
+            ]
+        else:
+            field_names = [
+                "Date/Time",
+                "Time [sec]",
+                "UV Absorbance [mAu]",
+                "UV Raw ADC",
+                "Dark ADC",
+                "Zero UV ADC",
+            ]
         try:
-            if self.is_stand_alone[uv_name]:
+            if uv_name in self.PS200_list:
+                self.filename_generate(self.file_name + "_Pressure")
+            elif uv_name in self.ai_list:
+                self.filename_generate(self.file_name + "_Analog")
+            elif self.is_stand_alone[uv_name]:
                 black_uv = self.black_suv[uv_index]
                 zero_uv = self.zero_suv[uv_index]
                 self.filename_generate(self.file_name + "_SUV")
+                log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
             else:
                 black_uv = self.black_uv[uv_index]
                 zero_uv = self.zero_uv[uv_index]
                 self.filename_generate(self.file_name + "_UV")
+                log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
 
-            log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
             with open(self.DATA_PATH, "a", newline="") as file:
                 writer = csv.writer(file, delimiter=",")
                 writer.writerow(field_names)
                 first_time = self.data_list[uv_name][0][0]
                 for index, data_time in enumerate(self.data_list[uv_name][0]):
                     time_data = round(
-                        ((data_time) - first_time).total_seconds(), 2
+                        ((data_time) - first_time).total_seconds(), 4
                     )
-                    if self.data_list[uv_name][1][index] < black_uv + 10:
-                        uv_raw_data = black_uv + 10
+                    if uv_name in self.PS200_list:
+                        uv_data = round(self.data_list[uv_name][1][index], 4)
+                        saved_data = [data_time, time_data, uv_data]
+                    elif uv_name in self.ai_list:
+                        uv_data = round(
+                            self.data_list[uv_name][1][index]
+                            * self.cali_param_ais[uv_index][0]
+                            + self.cali_param_ais[uv_index][1],
+                            2,
+                        )
+                        saved_data = [
+                            data_time,
+                            time_data,
+                            self.data_list[uv_name][1][index],
+                            uv_data,
+                            self.cali_param_ais[uv_index][0],
+                            self.cali_param_ais[uv_index][1],
+                        ]
                     else:
-                        uv_raw_data = self.data_list[uv_name][1][index]
-                    uv_data = round(
-                        1000
-                        * math.log10(
-                            (zero_uv - black_uv) / (uv_raw_data - black_uv)
-                        ),
-                        3,
-                    )
-                    saved_data = [
-                        data_time,
-                        time_data,
-                        uv_data,
-                        uv_raw_data,
-                        black_uv,
-                        zero_uv,
-                    ]
+                        if self.data_list[uv_name][1][index] < black_uv + 10:
+                            uv_raw_data = black_uv + 10
+                        else:
+                            uv_raw_data = self.data_list[uv_name][1][index]
+                        uv_data = round(
+                            1000
+                            * math.log10(
+                                (zero_uv - black_uv) / (uv_raw_data - black_uv)
+                            ),
+                            3,
+                        )
+                        saved_data = [
+                            data_time,
+                            time_data,
+                            uv_data,
+                            uv_raw_data,
+                            black_uv,
+                            zero_uv,
+                        ]
                     writer.writerow(saved_data)
         except Exception as e:
             log.error(e)
@@ -956,6 +1077,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.fieldname.append(f"{name} [mAu]")
             for name in self.scale_list:
                 self.fieldname.append(f"{name} [gram]")
+            for name in self.ai_list:
+                ai_index = self.ai_list.index(name)
+                self.fieldname.append(f"{name} [{self.analog_unit[ai_index]}]")
             while not self.data_converted:
                 time.sleep(0.01)
             self.data_converted = False
@@ -1011,6 +1135,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             data.append(suv_sig[-1])
         for weight in self.scale_data:
             data.append(weight[-1])
+        for analog in self.analog_data:
+            data.append(analog[-1])
 
         for i, save_data in enumerate(data):
             to_save_data[self.fieldname[i]] = save_data
@@ -1025,6 +1151,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             inter_time (float): time
         """
         self.timer1.setInterval(inter_time)
+        self.timer2.setInterval(inter_time)
 
     def stop_current_run(self) -> None:
         """

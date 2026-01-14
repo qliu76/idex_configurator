@@ -95,13 +95,14 @@ class Update_UI(QMainWindow, SystemPara):
             "valve",
             "liquid_pump",
             "degasser",
-            "PS200",
+            "PS_sensor",
             "SIB UV detector",
             "Continuous Flow Pump",
             "Trigger Relay",
             "SVM board",
             "Stand-alone UV",
             "Mettler Todler Scale",
+            "Analog Input",
         ]
         self.com_ports_list = []
         self.chosen_sequence = ""
@@ -197,7 +198,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.run_system_btn.clicked.connect(self.start_connect_system)
         self.ui.com_refresh_btn.clicked.connect(self.scan_com_port)
 
-        self.ui.modify_i2c_chb.stateChanged.connect(self.show_extra_paras)
+        # self.ui.modify_i2c_chb.stateChanged.connect(self.show_extra_paras)
 
         self.ui.method_step_Lw.setContextMenuPolicy(qtc.Qt.CustomContextMenu)
         self.ui.method_step_Lw.customContextMenuRequested.connect(
@@ -343,6 +344,7 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.svm_fr,
             self.ui.suv_fr,
             self.ui.mt_fr,
+            self.ui.analog_fr,
         ]
         num = self.ui.set_item_list_cb.currentIndex()
         self.ui.label_19.setVisible(True)
@@ -358,6 +360,9 @@ class Update_UI(QMainWindow, SystemPara):
                 if i == 5:
                     self.ui.label_19.setVisible(False)
                     self.ui.i2c_address_le.setVisible(False)
+                else:
+                    self.ui.label_19.setVisible(True)
+                    self.ui.i2c_address_le.setVisible(True)
                 if i == 9:
                     self.ui.i2c_address_le.setText("34")
             else:
@@ -414,46 +419,44 @@ class Update_UI(QMainWindow, SystemPara):
         based on the state of modify_i2c_chb
         """
         item = self.ui.items_list.currentItem().text()
-        if item in self.PS200_list:
-            if self.ui.modify_i2c_chb.isChecked():
-                self.ui.modify_extra1_fr.setVisible(True)
-                self.ui.modify_extra2_fr.setVisible(True)
-                self.ui.modify_extra3_fr.setVisible(True)
-                self.modify_item_bool = [
-                    True,
-                    True,
-                    True,
-                    True,
-                    True,
-                    True,
-                ]
-                self.ui.extra_name1_lbl.setText("Channel")
-                self.ui.extra_name2_lbl.setText("Slope")
-                self.ui.extra_name3_lbl.setText("Intercept")
-                if "Channel" in self.PS200s[item]:
-                    self.ui.extra1_le.setText(
-                        str(self.PS200s[item]["Channel"])
-                    )
-                    self.ui.extra2_le.setText(str(self.PS200s[item]["Slope"]))
-                    self.ui.extra3_le.setText(
-                        str(self.PS200s[item]["Intercept"])
-                    )
-                else:
-                    self.ui.extra1_le.setText("0")
-                    self.ui.extra2_le.setText("1.0")
-                    self.ui.extra3_le.setText("0.0")
+        if item in self.ai_list:
+            self.ui.modify_extra1_fr.setVisible(True)
+            self.ui.modify_extra2_fr.setVisible(True)
+            self.ui.modify_extra3_fr.setVisible(True)
+            self.modify_item_bool = [
+                True,
+                True,
+                True,
+                True,
+                True,
+                True,
+            ]
+            self.ui.extra_name1_lbl.setText("Channel")
+            self.ui.extra_name2_lbl.setText("Slope")
+            self.ui.extra_name3_lbl.setText("Intercept")
+            if "Channel" in self.ais[item]:
+                self.ui.extra1_le.setText(str(self.PS200s[item]["Channel"]))
+                self.ui.extra2_le.setText(str(self.PS200s[item]["Slope"]))
+                self.ui.extra3_le.setText(str(self.PS200s[item]["Intercept"]))
             else:
-                self.ui.modify_extra1_fr.setVisible(False)
-                self.ui.modify_extra2_fr.setVisible(False)
-                self.ui.modify_extra3_fr.setVisible(False)
-                self.modify_item_bool = [
-                    True,
-                    True,
-                    False,
-                    False,
-                    False,
-                    True,
-                ]
+                self.ui.extra1_le.setText("0")
+                self.ui.extra2_le.setText("1.0")
+                self.ui.extra3_le.setText("0.0")
+        if item in self.PS200_list:
+            self.ui.modify_extra1_fr.setVisible(True)
+            self.modify_item_bool = [
+                True,
+                True,
+                True,
+                True,
+                False,
+                False,
+            ]
+            self.ui.extra_name1_lbl.setText("Limit")
+            if "Limit" in self.PS200s[item]:
+                self.ui.extra1_le.setText(str(self.PS200s[item]["Limit"]))
+            else:
+                self.ui.extra1_le.setText("250")
 
     def show_modify_item(self) -> None:
         """
@@ -561,48 +564,22 @@ class Update_UI(QMainWindow, SystemPara):
         for item in self.PS200_list:
             if item_name == item:
                 self.modify_num = 4
-                if self.PS200s[item]["Status"]:
-                    self.modify_item_bool = [
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                        True,
-                    ]
-                    is_ps200 = False
-                else:
-                    self.modify_item_bool = [
-                        True,
-                        True,
-                        False,
-                        False,
-                        False,
-                        True,
-                    ]
-                    is_ps200 = True
+                self.modify_item_bool = [
+                    True,
+                    True,
+                    True,
+                    False,
+                    False,
+                    False,
+                ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.PS200s[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.PS200s[item]["COM"])
                 self.ui.modify_i2c_le.setText(
                     str(self.PS200s[item]["Address"])
                 )
-                self.ui.modify_i2c_chb.setText("ADS1115")
-                self.ui.modify_i2c_chb.setChecked(False)
-                if not is_ps200:
-                    self.ui.extra_name1_lbl.setText("Channel")
-                    self.ui.extra1_le.setText(
-                        str(self.PS200s[item]["Channel"])
-                    )
-                    self.ui.extra_name2_lbl.setText("Slope")
-                    self.ui.extra2_le.setText(str(self.PS200s[item]["Slope"]))
-                    self.ui.extra_name3_lbl.setText("Intercept")
-                    self.ui.extra3_le.setText(
-                        str(self.PS200s[item]["Intercept"])
-                    )
-                    self.ui.check_i2c_fr.setVisible(True)
-                    self.ui.modify_i2c_chb.setText("ADS1115")
-                    self.ui.modify_i2c_chb.setChecked(True)
+                self.ui.extra_name1_lbl.setText("Limit")
+                self.ui.extra1_le.setText(str(self.PS200s[item]["Limit"]))
                 return
         for item in self.uv_list:
             if item_name == item:
@@ -706,6 +683,41 @@ class Update_UI(QMainWindow, SystemPara):
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.scales[item]["Name"])
                 self.ui.modify_com_cb.setCurrentText(self.scales[item]["COM"])
+                return
+        for item in self.ai_list:
+            if item_name == item:
+                self.modify_num = 11
+                if self.analog_type[item] == "ads":
+                    self.modify_item_bool = [
+                        True,
+                        True,
+                        True,
+                        True,
+                        True,
+                        False,
+                    ]
+                    self.ui.modify_i2c_le.setText(
+                        str(self.ais[item]["Address"])
+                    )
+                    print(self.ais[item]["COM"])
+                    self.ui.modify_com_cb.setCurrentText(self.ais[item]["COM"])
+                else:
+                    self.modify_item_bool = [
+                        False,
+                        False,
+                        True,
+                        True,
+                        True,
+                        False,
+                    ]
+                self.hide_modify_frame(*self.modify_item_bool)
+                self.ui.modify_name_le.setText(self.ais[item]["Name"])
+                self.ui.extra_name1_lbl.setText("Channel")
+                self.ui.extra1_le.setText(str(self.ais[item]["Channel"]))
+                self.ui.extra_name2_lbl.setText("Slope")
+                self.ui.extra2_le.setText(str(self.ais[item]["Slope"]))
+                self.ui.extra_name3_lbl.setText("Intercept")
+                self.ui.extra3_le.setText(str(self.ais[item]["Intercept"]))
                 return
 
     def open_file(self, filename: str) -> None:
@@ -895,16 +907,17 @@ class Update_UI(QMainWindow, SystemPara):
         )
         self.draw_scene.clear()
         pic = [
-            self.APP_DIR + "//src/view//valve.png",
-            self.APP_DIR + "//src/view//liquid_pump.png",
-            self.APP_DIR + "//src/view//vacuum_pump.png",
-            self.APP_DIR + "//src/view//sensor.png",
-            self.APP_DIR + "//src/view//detector.png",
-            self.APP_DIR + "//src/view//CC_pump.png",
-            self.APP_DIR + "//src/view//trigger.png",
-            self.APP_DIR + "//src/view//pv.png",
-            self.APP_DIR + "//src/view//stand_alone.png",
-            self.APP_DIR + "//src/view//mt.png",
+            self.APP_DIR + "//src//view//valve.png",
+            self.APP_DIR + "//src//view//liquid_pump.png",
+            self.APP_DIR + "//src//view//vacuum_pump.png",
+            self.APP_DIR + "//src//view//sensor.png",
+            self.APP_DIR + "//src//view//detector.png",
+            self.APP_DIR + "//src//view//CC_pump.png",
+            self.APP_DIR + "//src//view//trigger.png",
+            self.APP_DIR + "//src//view//pv.png",
+            self.APP_DIR + "//src//view//stand_alone.png",
+            self.APP_DIR + "//src//view//mt.png",
+            self.APP_DIR + "//src//view//analog.png",
         ]
         self.items: dict = {}
         for i, item in enumerate(self.all_items):
@@ -1020,6 +1033,8 @@ class Update_UI(QMainWindow, SystemPara):
                     self.add_suv(row, column)
                 case 10:
                     self.add_scale(row, column)
+                case 11:
+                    self.add_analog_input(row, column)
             if self.added_item:
                 self.save_json()
                 self.open_file(self.config_file_path)
@@ -1288,25 +1303,75 @@ class Update_UI(QMainWindow, SystemPara):
                     "Please input a number",
                 )
                 return
-            if self.ui.is_ads1115_cb.isChecked():
-                self.PS200s[name] = {
-                    "COM": com_port,
-                    "Address": int(i2c_address),
-                    "Name": name,
-                    "Status": True,
-                    "Position": [10 + row * 220, 10 + column * 220],
-                    "Channel": 0,
-                    "Slope": 1.0,
-                    "Intercept": 0.0,
-                }
+            pressure_limit = self.ui.ps_limit_le.text()
+            if pressure_limit.isdigit():
+                pressure_limit = int(pressure_limit)
             else:
-                self.PS200s[name] = {
-                    "COM": com_port,
-                    "Address": int(i2c_address),
-                    "Name": name,
-                    "Status": False,
-                    "Position": [10 + row * 220, 10 + column * 220],
-                }
+                self.show_msg(
+                    "Pressure Limit should be an integer",
+                    "Please input an integer",
+                )
+
+            self.PS200s[name] = {
+                "COM": com_port,
+                "Address": int(i2c_address),
+                "Name": name,
+                "Status": False,
+                "Limit": pressure_limit,
+                "Position": [10 + row * 220, 10 + column * 220],
+            }
+            self.added_item = True
+        except Exception as e:
+            log.error(e)
+
+    def add_analog_input(self, row: int, column: int) -> None:
+        """
+        add a ps200 pressure transducer
+
+        Args:
+            row (int): row number of position
+            column (int): column number of position
+        """
+        try:
+            name = self.ui.analog_name_le.text()
+            if name:
+                if name in self.ai_list:
+                    self.show_msg("Name already exist", "Give another name")
+                    return
+            else:
+                self.show_msg(
+                    "Valve name is missing",
+                    "Please give a name",
+                )
+                return
+            if "-" in name:
+                self.show_msg("No - allowed in name", "_ is allowed")
+                return
+
+            unit = self.ui.analog_unit_le.text()
+            channel = self.ui.analog_channel_le.text()
+            self.analog_type[name] = "ni"
+            self.ais[name] = {
+                "Name": name,
+                "Status": unit,
+                "Position": [10 + row * 220, 10 + column * 220],
+                "Channel": channel,
+                "Slope": 1.0,
+                "Intercept": 0.0,
+            }
+            if channel.isdigit():
+                channel = int(channel)
+                self.analog_type[name] = "ads"
+                com_port = self.ui.com_set_cb.currentText()
+                i2c_address = self.ui.i2c_address_le.text()
+                if not i2c_address.isdigit():
+                    self.show_msg(
+                        "I2C address should be number",
+                        "Please only input a number",
+                    )
+                    return
+                self.ais[name]["Address"] = int(i2c_address)
+                self.ais[name]["COM"] = com_port
             self.added_item = True
         except Exception as e:
             log.error(e)
@@ -1634,19 +1699,6 @@ class Update_UI(QMainWindow, SystemPara):
                                     all[self.modify_num][name]["Status"] = (
                                         self.ui.modify_i2c_chb.isChecked()
                                     )
-                            elif index == 6 and name in self.PS200_list:
-                                all[self.modify_num][name]["Status"] = (
-                                    self.ui.modify_i2c_chb.isChecked()
-                                )
-                                if not self.ui.modify_i2c_chb.isChecked():
-                                    if "Channel" in all[self.modify_num][name]:
-                                        del all[self.modify_num][name][
-                                            "Channel"
-                                        ]
-                                        del all[self.modify_num][name]["Slope"]
-                                        del all[self.modify_num][name][
-                                            "Intercept"
-                                        ]
                             elif index == 6 and name in self.valve_list:
                                 all[self.modify_num][name][
                                     "Wait for valve move"
@@ -1663,6 +1715,11 @@ class Update_UI(QMainWindow, SystemPara):
                             all[self.modify_num][new_name] = all[
                                 self.modify_num
                             ][name]
+                            if name in self.analog_type:
+                                self.analog_type[new_name] = self.analog_type[
+                                    name
+                                ]
+                                del self.analog_type[name]
                             del all[self.modify_num][name]
                     break
             self.save_json()
@@ -1807,7 +1864,7 @@ class Update_UI(QMainWindow, SystemPara):
 
     def add_uv_logging_action_to_list(self) -> None:
         """
-        add a UV logging command to the method step
+        add a Fast logging command to the method step
         """
         item = QListWidgetItem()
         item.setFlags(
@@ -1818,7 +1875,7 @@ class Update_UI(QMainWindow, SystemPara):
             | qtc.Qt.ItemIsEnabled
         )
         item.setText(
-            "UV logging "
+            "Fast logging "
             + f"{self.ui.uv_cb_3.currentText()} "
             + self.ui.uv_log_cb.currentText()
         )
@@ -2429,12 +2486,12 @@ class Update_UI(QMainWindow, SystemPara):
             else:
                 self.show_msg("Check logging step", f"Check step {num} text")
                 return False
-        elif step_line.startswith("UV logging"):
+        elif step_line.startswith("Fast logging"):
             uv_sel_name = " ".join(words[2:-1])
-            if uv_sel_name not in self.uv_list + self.suv_list:
-                self.show_msg(
-                    "UV detector name not found", f"Check step {num}"
-                )
+            if uv_sel_name not in (
+                self.uv_list + self.suv_list + self.PS200_list + self.ai_list
+            ):
+                self.show_msg("Name not found", f"Check step {num}")
                 return False
             on_off = words[-1]
             if on_off in ["Start", "End"]:
@@ -2937,7 +2994,9 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.uv_cb_2.clear()
             self.ui.uv_cb_2.addItems(self.uv_list + self.suv_list)
             self.ui.uv_cb_3.clear()
-            self.ui.uv_cb_3.addItems(self.uv_list + self.suv_list)
+            self.ui.uv_cb_3.addItems(
+                self.uv_list + self.suv_list + self.PS200_list + self.ai_list
+            )
             self.ui.cfp_cb.clear()
             self.ui.cfp_cb.addItems(self.cfp_list)
             self.ui.uv_action_cb.clear()
