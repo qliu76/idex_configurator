@@ -4,4 +4,5 @@ pyinstaller
 pySerial
 pyqtgraph
 nidaqmx
+nitypes
 C:/Users/qliu/Desktop/Python/idex_configurator/ihslibrary-1.0-py3-none-any.whl
