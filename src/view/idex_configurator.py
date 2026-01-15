@@ -867,7 +867,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     log.error(e)
                     uv_sig = 0
             elif uv_name in self.ai_list:
-                ai_index = self.ai_list.index(uv_name)
                 ai_obj = self.running_ais[uv_name]
                 try:
                     if self.analog_type[uv_name] == "ads1115":
@@ -881,13 +880,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         uv_sig = self.get_ni_data(uv_name)
                     if not uv_sig:
                         uv_sig = 0
-                    uv_sig = round(
-                        (
-                            uv_sig * self.cali_param_ais[ai_index][0]
-                            + self.cali_param_ais[ai_index][1]
-                        ),
-                        2,
-                    )
                 except Exception as e:
                     log.error(e)
                     uv_sig = 0

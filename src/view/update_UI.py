@@ -357,7 +357,7 @@ class Update_UI(QMainWindow, SystemPara):
         for i, frame in enumerate(frames):
             if i == num:
                 frame.setVisible(True)
-                if i == 5:
+                if i in [5, 7, 10]:
                     self.ui.label_19.setVisible(False)
                     self.ui.i2c_address_le.setVisible(False)
                 else:
@@ -1212,6 +1212,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
                 "Steps": steps,
+                "Post-wait(sec)": 1.0
             }
             self.added_item = True
         except Exception as e:
@@ -1417,7 +1418,7 @@ class Update_UI(QMainWindow, SystemPara):
 
             self.uvs[name] = {
                 "COM": com_port,
-                "Address": None,  # int(i2c_address),
+                # "Address": None,  # int(i2c_address),
                 "Name": name,
                 "Status": 40000,
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -1568,7 +1569,7 @@ class Update_UI(QMainWindow, SystemPara):
 
             self.triggers[name] = {
                 "COM": com_port,
-                "Address": None,
+                # "Address": None,
                 "Name": name,
                 "Status": "",
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -1603,7 +1604,7 @@ class Update_UI(QMainWindow, SystemPara):
             com_port = self.ui.com_set_cb.currentText()
             self.scales[name] = {
                 "COM": com_port,
-                "Address": None,
+                # "Address": None,
                 "Name": name,
                 "Status": "",
                 "Position": [10 + row * 220, 10 + column * 220],
@@ -1663,70 +1664,73 @@ class Update_UI(QMainWindow, SystemPara):
         """
         modify an item and save it
         """
-        try:
-            row = self.ui.items_list.currentRow()
-            item_name = self.ui.items_list.currentItem().text()
-            paras = {
-                self.ui.name_lbl.text(): self.ui.modify_name_le.text(),
-                "COM": self.ui.modify_com_cb.currentText(),
-                "Address": self.ui.modify_i2c_le.text(),
-                self.ui.extra_name1_lbl.text(): self.ui.extra1_le.text(),
-                self.ui.extra_name2_lbl.text(): self.ui.extra2_le.text(),
-                self.ui.extra_name3_lbl.text(): self.ui.extra3_le.text(),
-                "Is_I2C": self.ui.modify_i2c_chb.isChecked(),
-            }
-            variable = [True, *self.modify_item_bool]
-            all = [self.com_ports, *self.all_items]
-            for name in all[self.modify_num].keys():
-                if item_name == name:
-                    for index, (key, value) in enumerate(paras.items()):
-                        if variable[index]:
-                            if index in [2, 3]:
-                                if (
-                                    index == 3
-                                    and name in self.liquid_pump_list
-                                ):
-                                    all[self.modify_num][name][key[0:5]] = str(
-                                        value
-                                    )
-                                else:
-                                    all[self.modify_num][name][key] = int(
-                                        float(value)
-                                    )
-                            elif index in [4, 5]:
-                                all[self.modify_num][name][key] = float(value)
-                                if index == 5:
-                                    all[self.modify_num][name]["Status"] = (
-                                        self.ui.modify_i2c_chb.isChecked()
-                                    )
-                            elif index == 6 and name in self.valve_list:
-                                all[self.modify_num][name][
-                                    "Wait for valve move"
-                                ] = self.ui.modify_i2c_chb.isChecked()
-                            elif index == 6 and name in self.suv_list:
-                                all[self.modify_num][name][
-                                    "Wait for Trigger 1"
-                                ] = self.ui.modify_i2c_chb.isChecked()
-                            else:
-                                all[self.modify_num][name][key] = value
-                    if "Name" in all[self.modify_num][name]:
-                        new_name = all[self.modify_num][name]["Name"]
-                        if new_name != name:
-                            all[self.modify_num][new_name] = all[
-                                self.modify_num
-                            ][name]
-                            if name in self.analog_type:
-                                self.analog_type[new_name] = self.analog_type[
-                                    name
-                                ]
-                                del self.analog_type[name]
-                            del all[self.modify_num][name]
-                    break
-            self.save_json()
-            self.open_file(self.config_file_path)
-            item_name = self.ui.items_list.setCurrentRow(row)
-        except Exception as e:
-            log.error(e)
+        row = self.ui.items_list.currentRow()
+        item_name = self.ui.items_list.currentItem().text()
+        paras = {
+            self.ui.name_lbl.text(): self.ui.modify_name_le.text(),
+            "COM": self.ui.modify_com_cb.currentText(),
+            "Address": self.ui.modify_i2c_le.text(),
+            self.ui.extra_name1_lbl.text(): self.ui.extra1_le.text(),
+            self.ui.extra_name2_lbl.text(): self.ui.extra2_le.text(),
+            self.ui.extra_name3_lbl.text(): self.ui.extra3_le.text(),
+            "Is_I2C": self.ui.modify_i2c_chb.isChecked(),
+        }
+        variable = [True, *self.modify_item_bool]
+        all = [self.com_ports, *self.all_items]
+        for name in all[self.modify_num].keys():
+            if item_name != name:
+                continue
+            for index, (key, value) in enumerate(paras.items()):
+                if not variable[index]:
+                    continue
+                if index == 2:
+                    all[self.modify_num][name][key] = int(
+                            value)
+                elif index == 3:
+                    if name in self.liquid_pump_list:
+                        all[self.modify_num][name][key[0:5]] = str(
+                            value
+                        )
+                    elif (name in self.ai_list and
+                          self.analog_type[name] == "ni"):
+                        all[self.modify_num][name][key] = str(
+                            value
+                        )
+                    else:
+                        all[self.modify_num][name][key] = int(
+                            value)
+                elif index in [4, 5]:
+                    all[self.modify_num][name][key] = float(value)
+                elif index == 6 and name in self.valve_list:
+                    all[self.modify_num][name][
+                        "Wait for valve move"
+                    ] = self.ui.modify_i2c_chb.isChecked()
+                elif index == 6 and name in self.suv_list:
+                    all[self.modify_num][name][
+                        "Wait for Trigger 1"
+                    ] = self.ui.modify_i2c_chb.isChecked()
+                elif index == 6 and name in self.liquid_pump_list:
+                    all[self.modify_num][name][
+                        "Status"
+                    ] = self.ui.modify_i2c_chb.isChecked()
+                else:
+                    all[self.modify_num][name][key] = value
+            if "Name" in all[self.modify_num][name]:
+                new_name = all[self.modify_num][name]["Name"]
+                if new_name != name:
+                    all[self.modify_num][new_name] = all[
+                        self.modify_num
+                    ][name]
+                    if name in self.analog_type:
+                        self.analog_type[new_name] = self.analog_type[
+                            name
+                        ]
+                        del self.analog_type[name]
+                    del all[self.modify_num][name]
+            break
+        self.save_json()
+        self.open_file(self.config_file_path)
+        item_name = self.ui.items_list.setCurrentRow(row)
 
     def delete_item(self) -> None:
         """
