@@ -41,7 +41,7 @@ class SystemHardware(SystemPara):
         self.running_suvs: dict = {}
         self.running_cfps: dict = {}
         self.running_ps200s: dict = {}
-        self.running_triggers: dict = {},
+        self.running_triggers: dict = {}
         self.running_scales: dict = {}
         self.running_svms: dict = {}
         self.com_control: dict = {}
@@ -217,7 +217,6 @@ class SystemHardware(SystemPara):
                     else:
                         comp_obj = comp[3](port=com_name)
                     self.serial_com.append(comp_obj)
-
                     comp[0][component] = comp_obj
                     self.components_com[comp_obj] = self.com_ports_list.index(
                         com_name

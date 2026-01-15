@@ -699,7 +699,6 @@ class Update_UI(QMainWindow, SystemPara):
                     self.ui.modify_i2c_le.setText(
                         str(self.ais[item]["Address"])
                     )
-                    print(self.ais[item]["COM"])
                     self.ui.modify_com_cb.setCurrentText(self.ais[item]["COM"])
                 else:
                     self.modify_item_bool = [

@@ -1641,7 +1641,7 @@ class Ui_MainWindow(object):
         self.label_21.setObjectName(u"label_21")
         sizePolicy2.setHeightForWidth(self.label_21.sizePolicy().hasHeightForWidth())
         self.label_21.setSizePolicy(sizePolicy2)
-        self.label_21.setMaximumSize(QSize(80, 16777215))
+        self.label_21.setMaximumSize(QSize(70, 16777215))
         self.label_21.setLineWidth(0)
 
         self.horizontalLayout_47.addWidget(self.label_21)
@@ -1656,13 +1656,9 @@ class Ui_MainWindow(object):
 
         self.valve_mode_cb = QComboBox(self.frame_89)
         self.valve_mode_cb.setObjectName(u"valve_mode_cb")
-        self.valve_mode_cb.setMaximumSize(QSize(50, 16777215))
+        self.valve_mode_cb.setMaximumSize(QSize(75, 16777215))
 
         self.horizontalLayout_47.addWidget(self.valve_mode_cb)
-
-        self.horizontalSpacer_11 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.horizontalLayout_47.addItem(self.horizontalSpacer_11)
 
 
         self.verticalLayout_17.addWidget(self.frame_89)
