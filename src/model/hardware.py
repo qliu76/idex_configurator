@@ -60,6 +60,7 @@ class Hardware(SystemHardware, SystemPara):
         self.stop_run: bool = False  # flag for stopping run
         self.y1_choice: list = [0, []]
         self.y2_choice: list = [0, []]
+        self.ni_running = False
 
     def get_data(self) -> list:
         """
@@ -987,6 +988,9 @@ class Hardware(SystemHardware, SystemPara):
             chaai_obj(str): nidaqmx Task object
         """
         try:
+            if self.ni_running:
+                time.sleep(0.001)
+            self.ni_running = True
             with nidaqmx.Task() as task:
                 channel_name = self.ais[ai_name]["Channel"]
                 task.ai_channels.add_ai_voltage_chan(
@@ -995,8 +999,9 @@ class Hardware(SystemHardware, SystemPara):
                 raw_data = task.read()
                 if not raw_data:
                     raw_data = 0
-                # log.info(raw_data)
-                return raw_data
+            self.ni_running = False
+            # log.info(raw_data)
+            return raw_data
         except Exception as e:
             log.error(e)
             return 0

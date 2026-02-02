@@ -319,34 +319,31 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.timer1 = qtc.QTimer(
                     timeout=self.data_update, interval=self.inter
                 )
-                self.timer_list.append(self.timer1)
                 self.timer1.start()
+                self.timer_list.append(self.timer1)
                 self.valve_moved = True
 
                 self.timer2 = qtc.QTimer(
                     timeout=self.icon_update_status, interval=1000
                 )
-                self.timer_list.append(self.timer2)
                 self.timer2.start()
+                self.timer_list.append(self.timer2)
 
                 self.plot_timer = qtc.QTimer(
                     timeout=self.start_live_plot, interval=self.inter
                 )
-                self.timer_list.append(self.plot_timer)
 
                 self.log_timer = qtc.QTimer(
                     timeout=self.system_log, interval=1000
                 )
-                self.timer_list.append(self.log_timer)
 
                 self.uv_log_timer = qtc.QTimer(
                     timeout=self.start_uv_log, interval=1
                 )
-                self.timer_list.append(self.uv_log_timer)
+
                 self.uv_status_timer = qtc.QTimer(
                     timeout=self.update_uvs_status, interval=1000
                 )
-                self.timer_list.append(self.uv_status_timer)
 
             else:
                 self.msg_box.emit(
@@ -361,6 +358,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         open the setup UV window
         """
         self.uv_status_timer.start()
+        self.timer_list.append(self.uv_status_timer)
         self.uvs_window.show()
         self.uvs_window.activateWindow()
         self.uvs_window.raise_()
@@ -559,8 +557,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.ui.zero_uv_btn.setDisabled(False)
             if not self.uvs_window.isVisible():
                 self.uv_status_timer.stop()
+                if self.uv_status_timer in self.timer_list:
+                    self.timer_list.remove(self.uv_status_timer)
             if not self.live_plot_window.isVisible():
                 self.plot_timer.stop()
+                if self.plot_timer in self.timer_list:
+                    self.timer_list.remove(self.plot_timer)
         except Exception as e:
             log.error(e)
 
@@ -611,8 +613,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.live_plot_window.ui.left_y_cb.setCurrentIndex(1)
             self.live_plot_window.ui.right_y_cb.setCurrentIndex(1)
             self.plot_timer.start()
+            self.timer_list.append(self.plot_timer)
         else:
             self.plot_timer.stop()
+            if self.plot_timer in self.timer_list:
+                self.timer_list.remove(self.plot_timer)
             self.live_plot_window.hide()
 
     def open_history_window(self) -> None:
@@ -645,6 +650,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         if closed:
             self.plot_timer.stop()
+            if self.plot_timer in self.timer_list:
+                self.timer_list.remove(self.plot_timer)
             self.ui.live_plot_chb.setChecked(False)
 
     def check_history_plot_window(self, closed: bool) -> None:
@@ -801,9 +808,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if len(self.logging_uv.keys()) == 1:
                 self.status2.setText("Fast logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
-                self.inter_change.emit(10000)
-                if uv_type[0] in [2, 3]:
-                    time.sleep(1.5)
+                self.pause_timer_during_high_speed(True)
+                # self.inter_change.emit(10000)
+                time.sleep(1)
+                # if uv_type[0] in [2, 3]:
+                #     time.sleep(1.5)
                 self.start_uv_log()
                 self.start_uv_log_sig.emit(True)
         else:
@@ -821,7 +830,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             del self.logging_uv[uv_name]
             # del self.is_stand_alone[uv_name]
             if len(self.logging_uv.keys()) == 0:
-                self.inter_change.emit(self.inter)
+                self.pause_timer_during_high_speed(False)
+                # self.inter_change.emit(self.inter)
                 self.status2.setText("UV not Logging")
                 self.status2.setStyleSheet("border: 0; color: green;")
                 # self.is_stand_alone.clear()
@@ -1097,8 +1107,11 @@ class IdexConfigurator(Update_UI, WorkFlow):
         if freq > 0:
             self.log_timer.setInterval(freq)
             self.log_timer.start()
+            self.timer_list.append(self.log_timer)
         else:
             self.log_timer.stop()
+            if self.log_timer in self.timer_list:
+                self.timer_list.remove(self.log_timer)
 
     def system_log(self) -> None:
         """
@@ -1161,6 +1174,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.status1.setText("System not Logging")
                 self.status1.setStyleSheet("border: 0; color: green;")
                 self.log_timer.stop()
+                if self.log_timer in self.timer_list:
+                    self.timer_list.remove(self.log_timer)
 
                 # self.start_log_timer.emit(0)
         if self.uv_log_timer.isActive():
@@ -1312,3 +1327,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.uvs_window.ui.current_lbl.setText(str(data[0]))
         self.uvs_window.ui.voltage_lbl.setText(str(data[1]))
         self.uvs_window.ui.adc_lbl.setText(str(data[2]))
+
+    def pause_timer_during_high_speed(self, pause: bool):
+        """
+        pause Qtimer during high speed logging
+        """
+        if pause:
+            for timer in self.timer_list:
+                timer.stop()
+        else:
+            for timer in self.timer_list:
+                timer.start()
