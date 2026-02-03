@@ -47,7 +47,14 @@ class Hardware(SystemHardware, SystemPara):
     # continuous flow pump status (cfp number, status)
     inter_change = qtc.Signal(float)  # signal to change timer1 interval time
     start_log_timer = qtc.Signal(float)  # signal to start logging timer
-    start_uv_log_sig = qtc.Signal(bool)
+
+    timer1_sig = qtc.Signal(int, bool)
+    timer2_sig = qtc.Signal(int, bool)
+    plot_timer_sig = qtc.Signal(int, bool)
+    log_timer_sig = qtc.Signal(int, bool)
+    start_fast_log_sig = qtc.Signal(int, bool)
+    uv_status_timer_sig = qtc.Signal(int, bool)
+
     start_system_logging = qtc.Signal(bool)
     update_pv = qtc.Signal(bool)
     uv_status_change = qtc.Signal()

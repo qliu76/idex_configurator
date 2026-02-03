@@ -34,7 +34,7 @@ class SystemPara:
         self.valve_pos = []
         self.zero_uv = []
         self.zero_suv = []
-        self.timer_list = []
+        self.running_timer_list = []
         self.data_converted = False
         self.running_list_name = ""
         self.system_logging = False

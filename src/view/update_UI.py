@@ -226,7 +226,7 @@ class Update_UI(QMainWindow, SystemPara):
             font:  75 10pt "Arial"; \
             color:  green;'
         )
-        self.status2 = QLabel("UV not Logging")
+        self.status2 = QLabel("No Fast Logging")
         self.status2.setStyleSheet(
             'border: 0; \
             font:  75 10pt "Arial"; \
