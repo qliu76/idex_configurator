@@ -85,7 +85,8 @@ class Hardware(SystemHardware, SystemPara):
                 try:
                     if ps200_obj:
                         pdata = self.queue_function(
-                            ps200_com_num, ps200_obj.get_pressure)
+                            ps200_com_num, ps200_obj.get_pressure
+                        )
                     else:
                         pdata = None
                     if pdata:
@@ -188,12 +189,19 @@ class Hardware(SystemHardware, SystemPara):
                         )
                     elif self.analog_type[analog_input] == "ni":
                         ai_data = self.get_ni_data(analog_input)
+                    if (
+                        self.cali_param_ais[i][0] == 1
+                        and self.cali_param_ais[i][1] == 0
+                    ):
+                        round_num = 5
+                    else:
+                        round_num = 2
                     ai_data = (
                         ai_data * self.cali_param_ais[i][0]
                         + self.cali_param_ais[i][1]
                     )
                     if ai_data:
-                        ai_data = round(ai_data, 2)
+                        ai_data = round(ai_data, round_num)
                     else:
                         ai_data = np.nan
                 except Exception as e:
@@ -294,9 +302,7 @@ class Hardware(SystemHardware, SystemPara):
             if pos:
                 if pos >= 0:
                     if direction == "+":
-                        pos_volume = round(
-                            pos / pump_step * pump_volume, 1
-                        )
+                        pos_volume = round(pos / pump_step * pump_volume, 1)
                     else:
                         pos_volume = round(
                             (pump_step - pos) / pump_step * pump_volume, 1
@@ -386,9 +392,7 @@ class Hardware(SystemHardware, SystemPara):
                 log.info(f"Homeing {self.liquid_pump_list[pump_num]}")
                 self.wait_for_pump_move(liquid_pump)
                 status = self.queue_function(
-                    com_port_num,
-                    liquid_pump.get_pump_status,
-                    False
+                    com_port_num, liquid_pump.get_pump_status, False
                 )
                 if status[2] == 0:
                     self.pump_status.emit(
@@ -975,14 +979,10 @@ class Hardware(SystemHardware, SystemPara):
             suv = self.running_suvs[suv_name]
             com_port_num = self.components_com[suv]
             uv_index = self.suv_list.index(suv_name)
-            on_time = self.queue_function(
-                com_port_num, suv.get_led_state
-            )
+            on_time = self.queue_function(com_port_num, suv.get_led_state)
             while on_time == 0:
                 time.sleep(0.1)
-                on_time = self.queue_function(
-                    com_port_num, suv.get_led_state
-                )
+                on_time = self.queue_function(com_port_num, suv.get_led_state)
             time.sleep(1)
             self.set_uv_state(suv_name, 1)
             self.suv_status[uv_index] = True
@@ -1000,9 +1000,7 @@ class Hardware(SystemHardware, SystemPara):
             self.ni_running = True
             with nidaqmx.Task() as task:
                 channel_name = self.ais[ai_name]["Channel"]
-                task.ai_channels.add_ai_voltage_chan(
-                    channel_name
-                )
+                task.ai_channels.add_ai_voltage_chan(channel_name)
                 raw_data = task.read()
                 if not raw_data:
                     raw_data = 0

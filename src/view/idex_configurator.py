@@ -449,6 +449,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         self.move_valve(
                             self.running_valves[valve], target, "default"
                         )
+                        time.sleep(0.5)
                         pos1 = self.get_valve_position(
                             self.running_valves[valve]
                         )
@@ -826,10 +827,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.status2.setText("Fast logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
                 self.pause_timer_during_high_speed(True)
-                # self.inter_change.emit(10000)
                 time.sleep(1)
-                # if uv_type[0] in [2, 3]:
-                #     time.sleep(1.5)
                 self.start_uv_log()
                 self.start_fast_log_sig.emit(4, True)
         else:
@@ -845,13 +843,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
             time.sleep(0.5)
             del self.data_list[uv_name]
             del self.logging_uv[uv_name]
-            # del self.is_stand_alone[uv_name]
             if len(self.logging_uv.keys()) == 0:
                 self.pause_timer_during_high_speed(False)
-                # self.inter_change.emit(self.inter)
                 self.status2.setText("No Fast Logging")
                 self.status2.setStyleSheet("border: 0; color: green;")
-                # self.is_stand_alone.clear()
                 self.data_list.clear()
 
     def start_timer(self, num: int, sig: bool) -> None:

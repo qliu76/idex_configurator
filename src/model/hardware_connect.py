@@ -188,6 +188,7 @@ class SystemHardware(SystemPara):
                         comp_obj = comp[3](
                             serial_controller=serial_main_1,
                             device_address=comp[1][component]["Address"],
+                            pressure_unit="psi"
                         )
                         self.i2c_com.append(comp_obj)
                     else:
