@@ -174,7 +174,7 @@ class SystemHardware(SystemPara):
                 self.running_suvs[suv].trigger_set_enable(1, 0)
 
         i2c_connect = [ps200_comp, cfp_comp]
-        for comp in i2c_connect:
+        for index, comp in enumerate(i2c_connect):
             for j, component in enumerate(comp[2]):
                 try:
                     com_name = comp[1][component]["COM"]
@@ -185,11 +185,18 @@ class SystemHardware(SystemPara):
                         i2c = True
                         serial_main_1 = AdapterBase(port=com_name)
                     if i2c:
-                        comp_obj = comp[3](
-                            serial_controller=serial_main_1,
-                            device_address=comp[1][component]["Address"],
-                            pressure_unit="psi"
-                        )
+                        if index == 0:
+                            comp_obj = comp[3](
+                                serial_controller=serial_main_1,
+                                device_address=comp[1][component]["Address"],
+                                pressure_unit="psi"
+                            )
+                        else:
+                            comp_obj = comp[3](
+                                serial_controller=serial_main_1,
+                                device_address=comp[1][component]["Address"],
+                                is_i2c=True,
+                            )
                         self.i2c_com.append(comp_obj)
                     else:
                         del comp[2][j]

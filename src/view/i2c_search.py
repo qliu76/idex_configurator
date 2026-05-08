@@ -97,14 +97,14 @@ class search_i2c(QWidget, Ui_Form):
                         is_i2c=True,
                         device_address=address,
                         serial_controller=self.master_control,
-                        timeout=0.5,
+                        timeout=0.1,
                     )
                     response = valve.get_valve_firmware()
                 else:
                     ps200 = PS200(
                         device_address=address,
                         serial_controller=self.master_control,
-                        timeout=0.5,
+                        timeout=0.1,
                     )
                     response = ps200.get_serial_number()
                 if response != 0:

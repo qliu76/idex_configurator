@@ -236,6 +236,7 @@ class Hardware(SystemHardware, SystemPara):
                 else:
                     return None
             except Exception as e:
+                self.data_flag[com_num] = False
                 log.error(e)
                 return None
 
@@ -366,6 +367,33 @@ class Hardware(SystemHardware, SystemPara):
         except Exception as e:
             log.error(e)
             return None
+        
+    def check_liquid_pump_home_state(self, liquid_pump: object) -> bool:
+        """
+        check whether liquid pump at home state or not
+
+        Args:
+            liquid_pump (object): liquid pump object defined as value
+                                    of self.running_pumps dictionary
+
+        Returns:
+            bool: at home state (True) or not (False)
+        """
+        try:
+            if liquid_pump:
+                com_port_num = self.components_com[liquid_pump]
+                pos = self.queue_function(
+                    com_port_num, liquid_pump.get_pump_status, False
+                )[2]
+                if pos == 0:
+                    return True
+                else:
+                    return False
+            else:
+                return None
+        except Exception as e:
+            log.error(e)
+            return None
 
     def home_liquid_pump(self, pump_num: int, liquid_pump: object) -> None:
         """
@@ -383,6 +411,7 @@ class Hardware(SystemHardware, SystemPara):
                 pump_total_volume = self.liquid_pumps[
                     self.liquid_pump_list[pump_num]
                 ]["Volume"]
+                direction = self.liquid_pumps[self.liquid_pump_list[pump_num]]["Steps"][0]
                 flowrate = int(pump_total_volume * 1000)
                 self.queue_function(
                     com_port_num,
@@ -391,12 +420,12 @@ class Hardware(SystemHardware, SystemPara):
                 )
                 log.info(f"Homeing {self.liquid_pump_list[pump_num]}")
                 self.wait_for_pump_move(liquid_pump)
-                status = self.queue_function(
-                    com_port_num, liquid_pump.get_pump_status, False
-                )
-                if status[2] == 0:
+                status = self.check_liquid_pump_home_state(liquid_pump)
+                if status:
+                    if direction == "+":
+                        pump_total_volume = 0
                     self.pump_status.emit(
-                        pump_num, f"Pump Homed!\nAt pos {pump_total_volume}"
+                        pump_num, f"Pump Homed!\nAt pos {pump_total_volume} uL"
                     )
                     log.info(f"{self.liquid_pump_list[pump_num]} is homed")
                     return 1

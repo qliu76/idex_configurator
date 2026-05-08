@@ -190,8 +190,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.uvs_window.close()
             except Exception:
                 pass
-            for vac_pump in self.running_degassers.values():
-                self.stop_vacuum_pump(vac_pump)
+            # for vac_pump in self.running_degassers.values():
+            #     self.stop_vacuum_pump(vac_pump)
             for cfp in self.running_cfps.values():
                 com_port_num = self.components_com[cfp]
                 self.queue_function(com_port_num, cfp.pump_stop)
@@ -248,8 +248,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     pass
                 self.disconnect_system(True)
                 self.stop_run = True
-                for vac_pump in self.running_degassers.values():
-                    self.stop_vacuum_pump(vac_pump)
+                # for vac_pump in self.running_degassers.values():
+                #     self.stop_vacuum_pump(vac_pump)
             for num in self.running_timer_list:
                 self.timer_sig_list[num].emit(num, False)
             self.threadpool.clear()
@@ -257,6 +257,20 @@ class IdexConfigurator(Update_UI, WorkFlow):
             event.accept()
         else:
             event.ignore()
+
+    def valve_initial_position(self) -> None:
+        """
+        move valve to the initial position when connect hardware
+        """
+        time.sleep(1)
+        for i, valve in enumerate(self.valve_list):
+            valve_name = valve.split("-")[0]
+            pos = self.get_valve_position(self.running_valves[valve])
+            if pos:
+                if pos >= 0:
+                    self.items[valve_name].set_status(f"At Position {pos}")
+                else:
+                    self.items[valve_name].set_status("Valve disconnected")
 
     def connect_hardware(self) -> None:
         """
@@ -305,6 +319,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.ui.zero_uv_btn.setDisabled(True)
                     self.ui.setup_uv_btn.setVisible(True)
                     self.ui.setup_uv_btn.setDisabled(False)
+                self.valve_initial_position()
                 for i, pump in enumerate(self.liquid_pump_list):
                     pump_step = int(self.liquid_pumps[pump]["Steps"][1:])
                     direction = self.liquid_pumps[pump]["Steps"][0]
@@ -346,7 +361,25 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             self.pump_status.emit(i, "Need Home Pump")
                     else:
-                        self.pump_status.emit(i, "ERROR!\nCannot get position")
+                        if self.check_liquid_pump_home_state(self.running_pumps[pump]):
+                            pos = 0
+                            if direction == "+":
+                                pos_volume = round(
+                                    pos / pump_step * pump_volume, 1
+                                )
+                            else:
+                                pos_volume = round(
+                                    (pump_step - pos)
+                                    / pump_step
+                                    * pump_volume,
+                                    1,
+                                )
+                            self.pump_status.emit(
+                                i,
+                                f"At {pos}\nvolume: {pos_volume} uL",
+                            )
+                        else:
+                            self.pump_status.emit(i, "ERROR!\nCannot get position")
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
@@ -358,7 +391,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.update_method()
 
                 self.timer1_sig.emit(0, True)
-                self.valve_moved = True
 
                 self.timer2_sig.emit(1, True)
             else:
@@ -400,6 +432,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         update status on the IDEX item icons
         """
         try:
+            if not self.Conn_Flag:
+                return
             for i, sensor in enumerate(self.PS200_list):
                 if len(self.pressure_data[i]) > 0:
                     pressure = self.pressure_data[i][-1]
@@ -533,8 +567,26 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             self.pump_status.emit(i, "Position Error")
                     else:
-                        self.pump_status.emit(i, "ERROR")
-                        log.error("Error to get pump position!")
+                        if self.check_liquid_pump_home_state(self.running_pumps[pump]):
+                            pos = 0
+                            if direction == "+":
+                                pos_volume = round(
+                                    pos / pump_step * pump_volume, 1
+                                )
+                            else:
+                                pos_volume = round(
+                                    (pump_step - pos)
+                                    / pump_step
+                                    * pump_volume,
+                                    1,
+                                )
+                            self.pump_status.emit(
+                                i,
+                                f"At {pos}\nvolume: {pos_volume} uL",
+                            )
+                        else:
+                            self.pump_status.emit(i, "ERROR")
+                            log.error("Error to get pump position!")
                 if all_stopping == 0:
                     self.pump_moving = False
 
