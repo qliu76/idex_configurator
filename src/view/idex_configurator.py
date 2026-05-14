@@ -99,9 +99,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.uv_status_change.connect(self.choose_uvs_led)
         self.ui.setup_uv_btn.clicked.connect(self.open_uv_setup_window)
 
-        self.timer1 = qtc.QTimer(
-            timeout=self.data_update, interval=self.inter
-        )
+        self.timer1 = qtc.QTimer(timeout=self.data_update, interval=self.inter)
         self.running_timer_list.append(0)
 
         self.timer2 = qtc.QTimer(
@@ -113,13 +111,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
             timeout=self.start_live_plot, interval=self.inter
         )
 
-        self.log_timer = qtc.QTimer(
-            timeout=self.system_log, interval=1000
-        )
+        self.log_timer = qtc.QTimer(timeout=self.system_log, interval=1000)
 
-        self.uv_log_timer = qtc.QTimer(
-            timeout=self.start_uv_log, interval=1
-        )
+        self.uv_log_timer = qtc.QTimer(timeout=self.start_uv_log, interval=1)
 
         self.uv_status_timer = qtc.QTimer(
             timeout=self.update_uvs_status, interval=1000
@@ -361,7 +355,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             self.pump_status.emit(i, "Need Home Pump")
                     else:
-                        if self.check_liquid_pump_home_state(self.running_pumps[pump]):
+                        if self.check_liquid_pump_home_state(
+                            self.running_pumps[pump]
+                        ):
                             pos = 0
                             if direction == "+":
                                 pos_volume = round(
@@ -379,7 +375,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                                 f"At {pos}\nvolume: {pos_volume} uL",
                             )
                         else:
-                            self.pump_status.emit(i, "ERROR!\nCannot get position")
+                            self.pump_status.emit(
+                                i, "ERROR!\nCannot get position"
+                            )
                 for i, cfp in enumerate(self.cfp_list):
                     self.cfp_status.emit(i, "Pump stopped")
                 for trigger in self.trigger_list:
@@ -567,7 +565,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                         else:
                             self.pump_status.emit(i, "Position Error")
                     else:
-                        if self.check_liquid_pump_home_state(self.running_pumps[pump]):
+                        if self.check_liquid_pump_home_state(
+                            self.running_pumps[pump]
+                        ):
                             pos = 0
                             if direction == "+":
                                 pos_volume = round(
@@ -914,7 +914,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.plot_timer,
             self.log_timer,
             self.uv_log_timer,
-            self.uv_status_timer
+            self.uv_status_timer,
         ]
         if sig:
             timer[num].start()

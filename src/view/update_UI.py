@@ -23,12 +23,12 @@ from PySide6.QtWidgets import (
 from model import SystemPara
 
 from .idex_configurator_ui import Ui_MainWindow
-from .i2c_search import search_i2c
-from .live_plot import plot_data_live
-from .led_config import led_config
+from .sub_ui.i2c_search import search_i2c
+from .sub_ui.live_plot import plot_data_live
+from .sub_ui.led_config import led_config
 from shared import idex_item, VLine
-from .history_data_plot import plot_history_data
-from .import_list import import_method_w
+from .sub_ui.history_data_plot import plot_history_data
+from .sub_ui.import_list import import_method_w
 
 log = logging.getLogger(__name__)
 
@@ -791,29 +791,41 @@ class Update_UI(QMainWindow, SystemPara):
         """
         configure a new system and create blank json files
         """
+        self.empty_config = True
         if self.Conn_Flag:
             self.disconnect_sig.emit(True)
         json_list = []
-        for folder_name in os.listdir(self.system_config_path):
-            if os.path.isdir(
-                os.path.join(self.system_config_path, folder_name)
-            ):
-                json_list.append(folder_name)
         new_folder = QFileDialog.getExistingDirectory(
             self.ui.set_up_system_btn,
             "Create a new folder",
             self.system_config_path,
         )
-        # json_name = new_folder.split("/")[-1]
+        new_folder = new_folder.replace("/", "\\")
         if new_folder:
-            if new_folder not in json_list:
-                self.config_file_path = os.path.join(new_folder, "config.json")
-                self.method_file_path = os.path.join(
-                    new_folder, "methods.json"
+            parent_folder = os.path.dirname(os.path.abspath(new_folder))
+            for folder_name in os.listdir(parent_folder):
+                folder_dir = os.path.join(parent_folder, folder_name)
+                if os.path.isdir(folder_dir):
+                    json_list.append(folder_dir)
+            if new_folder in json_list:
+                over_write = QMessageBox.question(
+                    self,
+                    "QUIT",
+                    "Config Exist! Do you want to over write it?",
+                    QMessageBox.Yes | QMessageBox.No,
                 )
-                self.RESULT_PATH = os.path.join(new_folder, "Results")
-                os.makedirs(self.RESULT_PATH, exist_ok=True)
-                self.blank_json()
+                if over_write == QMessageBox.No:
+                    self.open_file(self.config_file_path)
+                    return
+
+            self.config_file_path = os.path.join(new_folder, "config.json")
+            self.method_file_path = os.path.join(
+                new_folder, "methods.json"
+            )
+            self.RESULT_PATH = os.path.join(new_folder, "Results")
+            os.makedirs(self.RESULT_PATH, exist_ok=True)
+            self.blank_json()
+
             self.open_file(self.config_file_path)
 
     def show_all_items(self) -> None:
