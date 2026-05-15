@@ -74,6 +74,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.x_label_index = 1
         self.y_label_index = 2
         self.folder_path = self.RESULT_PATH
+        self.pressure_unit = ["psi", "Bar", "mBar", "kPa"]
 
         self.ui.listWidget.itemSelectionChanged.connect(self.data_change)
         self.ui.cb_x_axis.currentIndexChanged.connect(self.set_axis_label)
@@ -233,7 +234,8 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         for filename in filenames:
             self.ui.listWidget.addItem(filename)
             fullname = os.path.normpath(
-                os.path.join(self.folder_path, filename))
+                os.path.join(self.folder_path, filename)
+            )
             if fullname not in self.file_list:
                 self.file_list[fullname] = False
             if self.file_list[fullname]:
@@ -291,32 +293,37 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         else:
             return
 
-        if "psi" in self.y_label.lower():
-            self.y_label = "Pressure (psi)"
-        elif "mAu" in self.y_label.lower():
-            self.y_label = "UV Adsorption (mAu)"
-        elif "mmHg" in self.y_label.lower():
-            self.y_label = "Vacuum Level (mmHg)"
-        elif "rpm" in self.y_label.lower():
-            self.y_label = "Vacuum Pump RPM"
-        elif "sec" in self.y_label.lower():
-            self.y_label = "Time (sec)"
-        elif "date/time" in self.y_label.lower():
-            self.y_label = "Date/Time"
+        identify_words = [
+            "mAu",
+            "mmHg",
+            "rpm",
+            "sec",
+            "date/time",
+            "gram",
+        ] + self.pressure_unit
+        labels = [
+            "UV Adsorption (mAu)",
+            "Vacuum Level (mmHg)",
+            "Vacuum Pump RPM",
+            "Time (sec)",
+            "Date/Time",
+            "Weight (gram)",
+            f"Pressure ({self.p_unit})",
+        ]
 
-        if "psi" in self.x_label.lower():
-            self.x_label = "Pressure (psi)"
-        elif "mAu" in self.x_label.lower():
-            self.x_label = "UV Adsorption (mAu)"
-        elif "mmHg" in self.x_label.lower():
-            self.x_label = "Vacuum Level (mmHg)"
-        elif "rpm" in self.x_label.lower():
-            self.x_label = "Vacuum Pump RPM"
-        elif "sec" in self.x_label.lower():
-            self.x_label = "Time (sec)"
-        elif "date/time" in self.x_label.lower():
-            self.x_label = "Date/Time"
+        for i, ident_word in enumerate(identify_words):
+            if ident_word in self.y_label.lower():
+                if i <= 6:
+                    self.y_label = labels[i]
+                else:
+                    self.y_label = labels[-1]
 
+        for i, ident_word in enumerate(identify_words):
+            if ident_word in self.x_label.lower():
+                if i <= 6:
+                    self.x_label = labels[i]
+                else:
+                    self.x_label = labels[-1]
         self.history_plot.x_axis.setLabel(self.x_label)
         self.history_plot.y_axis.setLabel(self.y_label)
         self.plot_history()

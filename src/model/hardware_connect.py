@@ -191,6 +191,7 @@ class SystemHardware(SystemPara):
                                 device_address=comp[1][component]["Address"],
                                 pressure_unit="psi"
                             )
+                            self.zero_pressure.append(0)
                         else:
                             comp_obj = comp[3](
                                 serial_controller=serial_main_1,

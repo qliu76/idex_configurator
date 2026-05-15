@@ -66,6 +66,11 @@ class SystemPara:
         self.win_size = [11]
         self.analog_type = {}
         self.analog_unit = []
+        self.zero_pressure = []
+        self.pressure_conversion = 1
+        self.plot_p_conversion = 1
+        self.conversion_change = False
+        self.p_unit = "psi"
 
     def create_file_path(self) -> None:
         """

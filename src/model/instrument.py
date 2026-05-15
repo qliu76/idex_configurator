@@ -111,8 +111,23 @@ class Instrument(Hardware):
             self.start_time1 = self.start_time2
             self.data_converted = True
         self.time_save.append(round((data_list[1] - self.start_time2), 1))
+        try:
+            if self.conversion_change:
+                for i, pressure in enumerate(self.pressure_data):
+                    self.pressure_data[i] = deque(
+                        [
+                            round(x * self.plot_p_conversion, 2)
+                            for x in pressure
+                        ],
+                        maxlen=point_num,
+                    )
+            self.conversion_change = False
+        except Exception as e:
+            log.error(e)
         for i, pressure in enumerate(self.pressure_data):
-            pressure.append(data_list[2][i])
+            pressure.append(
+                round(data_list[2][i] * self.pressure_conversion, 2)
+            )
         for i, uv_data in enumerate(self.uv_data):
             uv_raw_data = data_list[3][i]
             if uv_raw_data is not np.nan:

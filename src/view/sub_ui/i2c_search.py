@@ -67,8 +67,8 @@ class search_i2c(QWidget, Ui_Form):
             port (str): com port
         """
         try:
-            self.master_control = AdapterBase(port=port)
-            self.address_list = []
+            self.master_control = AdapterBase(port=port, timeout=1)
+            self.master_control.open()
             return 1
         except Exception as e:
             log.error(e)
@@ -89,31 +89,23 @@ class search_i2c(QWidget, Ui_Form):
             )
             return
         self.master_control.close()
+        self.address_list = []
         log.info("Start to search i2c addresses")
-        for address in range(7, 100):
+
+        for address in range(4, 121):
             try:
-                if address < 80:
-                    valve = RheoValve(
-                        is_i2c=True,
-                        device_address=address,
-                        serial_controller=self.master_control,
-                        timeout=0.1,
-                    )
-                    response = valve.get_valve_firmware()
-                else:
-                    ps200 = PS200(
-                        device_address=address,
-                        serial_controller=self.master_control,
-                        timeout=0.1,
-                    )
-                    response = ps200.get_serial_number()
-                if response != 0:
+                i2c_add_check = AdapterBase(
+                    device_address=address,
+                    serial_controller=self.master_control,
+                    timeout=1
+                )
+                if i2c_add_check.check_connected():
                     self.address_list.append(address)
                     self.ui.label_3.setText(
                         ", ".join(str(a) for a in self.address_list)
                     )
-            except Exception:
-                pass
+            except Exception as e:
+                log.error(e)
         addres_text = self.ui.label_3.text().replace(",", "").split(" ")
         log.info(f"Found i2c address: {addres_text}")
         self.ui.address_cb.clear()

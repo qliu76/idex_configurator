@@ -2921,6 +2921,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_24.addWidget(self.line_10)
 
         self.verticalLayout_2 = QVBoxLayout()
+        self.verticalLayout_2.setSpacing(3)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.frame_15 = QFrame(self.frame_24)
         self.frame_15.setObjectName(u"frame_15")
@@ -2952,6 +2953,32 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayout_2.addWidget(self.frame_15)
+
+        self.pressure_unit_fr = QFrame(self.frame_24)
+        self.pressure_unit_fr.setObjectName(u"pressure_unit_fr")
+        self.pressure_unit_fr.setMinimumSize(QSize(0, 30))
+        self.pressure_unit_fr.setFrameShape(QFrame.StyledPanel)
+        self.pressure_unit_fr.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_69 = QHBoxLayout(self.pressure_unit_fr)
+        self.horizontalLayout_69.setObjectName(u"horizontalLayout_69")
+        self.label_54 = QLabel(self.pressure_unit_fr)
+        self.label_54.setObjectName(u"label_54")
+        self.label_54.setStyleSheet(u"font: 12pt \"MS Shell Dlg 2\";")
+
+        self.horizontalLayout_69.addWidget(self.label_54)
+
+        self.pressure_unit_cb = QComboBox(self.pressure_unit_fr)
+        self.pressure_unit_cb.setObjectName(u"pressure_unit_cb")
+        self.pressure_unit_cb.setMinimumSize(QSize(120, 0))
+
+        self.horizontalLayout_69.addWidget(self.pressure_unit_cb)
+
+        self.horizontalSpacer_9 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_69.addItem(self.horizontalSpacer_9)
+
+
+        self.verticalLayout_2.addWidget(self.pressure_unit_fr)
 
         self.line_23 = QFrame(self.frame_24)
         self.line_23.setObjectName(u"line_23")
@@ -3014,6 +3041,12 @@ class Ui_MainWindow(object):
         self.log_system_data_btn.setToolTipDuration(3000)
 
         self.horizontalLayout_32.addWidget(self.log_system_data_btn)
+
+        self.zero_pressure_btn = QPushButton(self.frame_25)
+        self.zero_pressure_btn.setObjectName(u"zero_pressure_btn")
+        self.zero_pressure_btn.setMinimumSize(QSize(77, 50))
+
+        self.horizontalLayout_32.addWidget(self.zero_pressure_btn)
 
         self.zero_uv_btn = QPushButton(self.frame_25)
         self.zero_uv_btn.setObjectName(u"zero_uv_btn")
@@ -3296,6 +3329,7 @@ class Ui_MainWindow(object):
         self.history_plot_chb.setToolTip(QCoreApplication.translate("MainWindow", u"Open/Close History Data plot window", None))
 #endif // QT_CONFIG(tooltip)
         self.history_plot_chb.setText(QCoreApplication.translate("MainWindow", u"Plot History Data", None))
+        self.label_54.setText(QCoreApplication.translate("MainWindow", u"Pressure Unit:", None))
 #if QT_CONFIG(tooltip)
         self.auto_arrange_btn.setToolTip(QCoreApplication.translate("MainWindow", u"Auto-arrange icons", None))
 #endif // QT_CONFIG(tooltip)
@@ -3306,6 +3340,8 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.log_system_data_btn.setText(QCoreApplication.translate("MainWindow", u"Log\n"
 "System Data", None))
+        self.zero_pressure_btn.setText(QCoreApplication.translate("MainWindow", u"Zero\n"
+"Pressure", None))
         self.zero_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Zero UV", None))
         self.setup_uv_btn.setText(QCoreApplication.translate("MainWindow", u"Setup UV", None))
     # retranslateUi

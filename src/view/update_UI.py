@@ -242,6 +242,8 @@ class Update_UI(QMainWindow, SystemPara):
         self.vline1.setVisible(False)
         self.status2.setVisible(False)
         self.vline2.setVisible(False)
+        self.ui.zero_pressure_btn.setVisible(False)
+        self.ui.pressure_unit_fr.setVisible(False)
         self.ui.zero_uv_btn.setVisible(False)
         self.ui.setup_uv_btn.setVisible(False)
 
@@ -772,17 +774,13 @@ class Update_UI(QMainWindow, SystemPara):
                 self.config_file_path = os.path.join(
                     existing_folder, "config.json"
                 )
-                if not os.path.exists(self.config_file_path):
-                    self.show_msg(
-                        "No Existing System found!",
-                        "Start from a new system from scratch!",
-                    )
-                    self.ui.tabWidget.setCurrentIndex(0)
-                    return
                 self.method_file_path = os.path.join(
                     existing_folder, "methods.json"
                 )
                 self.RESULT_PATH = os.path.join(existing_folder, "Results")
+                if not os.path.exists(self.config_file_path):
+                    os.makedirs(self.RESULT_PATH, exist_ok=True)
+                    self.blank_json()
                 self.open_file(self.config_file_path)
         except Exception as e:
             log.error(e)
@@ -794,7 +792,6 @@ class Update_UI(QMainWindow, SystemPara):
         self.empty_config = True
         if self.Conn_Flag:
             self.disconnect_sig.emit(True)
-        json_list = []
         new_folder = QFileDialog.getExistingDirectory(
             self.ui.set_up_system_btn,
             "Create a new folder",
@@ -802,12 +799,8 @@ class Update_UI(QMainWindow, SystemPara):
         )
         new_folder = new_folder.replace("/", "\\")
         if new_folder:
-            parent_folder = os.path.dirname(os.path.abspath(new_folder))
-            for folder_name in os.listdir(parent_folder):
-                folder_dir = os.path.join(parent_folder, folder_name)
-                if os.path.isdir(folder_dir):
-                    json_list.append(folder_dir)
-            if new_folder in json_list:
+            config_file_path = os.path.join(new_folder, "config.json")
+            if os.path.exists(config_file_path):
                 over_write = QMessageBox.question(
                     self,
                     "QUIT",
@@ -815,13 +808,11 @@ class Update_UI(QMainWindow, SystemPara):
                     QMessageBox.Yes | QMessageBox.No,
                 )
                 if over_write == QMessageBox.No:
-                    self.open_file(self.config_file_path)
+                    self.config_system()
                     return
 
-            self.config_file_path = os.path.join(new_folder, "config.json")
-            self.method_file_path = os.path.join(
-                new_folder, "methods.json"
-            )
+            self.config_file_path = config_file_path
+            self.method_file_path = os.path.join(new_folder, "methods.json")
             self.RESULT_PATH = os.path.join(new_folder, "Results")
             os.makedirs(self.RESULT_PATH, exist_ok=True)
             self.blank_json()
@@ -1223,7 +1214,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Position": [10 + row * 220, 10 + column * 220],
                 "Volume": int(volume),
                 "Steps": steps,
-                "Post-wait(sec)": 1.0
+                "Post-wait(sec)": 1.0,
             }
             self.added_item = True
         except Exception as e:
@@ -1695,47 +1686,38 @@ class Update_UI(QMainWindow, SystemPara):
                 if not variable[index]:
                     continue
                 if index == 2:
-                    all[self.modify_num][name][key] = int(
-                            value)
+                    all[self.modify_num][name][key] = int(value)
                 elif index == 3:
                     if name in self.liquid_pump_list:
-                        all[self.modify_num][name][key[0:5]] = str(
-                            value
-                        )
-                    elif (name in self.ai_list and
-                          self.analog_type[name] == "ni"):
-                        all[self.modify_num][name][key] = str(
-                            value
-                        )
+                        all[self.modify_num][name][key[0:5]] = str(value)
+                    elif (
+                        name in self.ai_list and self.analog_type[name] == "ni"
+                    ):
+                        all[self.modify_num][name][key] = str(value)
                     else:
-                        all[self.modify_num][name][key] = int(
-                            value)
+                        all[self.modify_num][name][key] = int(value)
                 elif index in [4, 5]:
                     all[self.modify_num][name][key] = float(value)
                 elif index == 6 and name in self.valve_list:
-                    all[self.modify_num][name][
-                        "Wait for valve move"
-                    ] = self.ui.modify_i2c_chb.isChecked()
+                    all[self.modify_num][name]["Wait for valve move"] = (
+                        self.ui.modify_i2c_chb.isChecked()
+                    )
                 elif index == 6 and name in self.suv_list:
-                    all[self.modify_num][name][
-                        "Wait for Trigger 1"
-                    ] = self.ui.modify_i2c_chb.isChecked()
+                    all[self.modify_num][name]["Wait for Trigger 1"] = (
+                        self.ui.modify_i2c_chb.isChecked()
+                    )
                 elif index == 6 and name in self.liquid_pump_list:
-                    all[self.modify_num][name][
-                        "Status"
-                    ] = self.ui.modify_i2c_chb.isChecked()
+                    all[self.modify_num][name]["Status"] = (
+                        self.ui.modify_i2c_chb.isChecked()
+                    )
                 else:
                     all[self.modify_num][name][key] = value
             if "Name" in all[self.modify_num][name]:
                 new_name = all[self.modify_num][name]["Name"]
                 if new_name != name:
-                    all[self.modify_num][new_name] = all[
-                        self.modify_num
-                    ][name]
+                    all[self.modify_num][new_name] = all[self.modify_num][name]
                     if name in self.analog_type:
-                        self.analog_type[new_name] = self.analog_type[
-                            name
-                        ]
+                        self.analog_type[new_name] = self.analog_type[name]
                         del self.analog_type[name]
                     del all[self.modify_num][name]
             break

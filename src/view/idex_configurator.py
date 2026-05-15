@@ -16,6 +16,13 @@ from .update_UI import Update_UI
 
 log = logging.getLogger(__name__)
 
+pressure_unit_list: dict = {
+    "PSI": 1.0,
+    "Bar": 0.0689476,
+    "mBar": 68.9476,
+    "kPa": 6.89476,
+}
+
 
 class IdexConfigurator(Update_UI, WorkFlow):
     """
@@ -29,6 +36,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.data_list = {}
         self.logging_uv = {}
         self.is_stand_alone = {}
+
+        self.ui.pressure_unit_cb.addItems(list(pressure_unit_list.keys()))
 
         self.ui.connect_btn.clicked.connect(self.connect_hardware)
         self.data_send.connect(self.send_data_to_plot)
@@ -89,6 +98,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.ui.zero_uv_btn.clicked.connect(
             lambda: self.balance_uv(self.ui.uv_cb_2.currentText())
         )
+        self.ui.zero_pressure_btn.clicked.connect(self.set_zero_pressure)
         self.update_pv.connect(self.update_svm_status)
         self.uvs_window.ui.uv_list_cb.currentIndexChanged.connect(
             self.choose_uvs_led
@@ -98,6 +108,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
         self.uvs_window.ui.set_current_btn.clicked.connect(self.set_uvs_uv)
         self.uv_status_change.connect(self.choose_uvs_led)
         self.ui.setup_uv_btn.clicked.connect(self.open_uv_setup_window)
+
+        self.ui.pressure_unit_cb.currentIndexChanged.connect(
+            self.change_p_unit
+        )
 
         self.timer1 = qtc.QTimer(timeout=self.data_update, interval=self.inter)
         self.running_timer_list.append(0)
@@ -310,9 +324,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.status2.show()
                     self.vline2.show()
                     self.ui.zero_uv_btn.setVisible(True)
-                    self.ui.zero_uv_btn.setDisabled(True)
+                    self.ui.zero_uv_btn.setDisabled(False)
                     self.ui.setup_uv_btn.setVisible(True)
                     self.ui.setup_uv_btn.setDisabled(False)
+                if len(self.PS200_list) != 0:
+                    self.ui.zero_pressure_btn.setVisible(True)
+                    self.ui.zero_pressure_btn.setDisabled(False)
+                    self.ui.pressure_unit_fr.setVisible(True)
+
                 self.valve_initial_position()
                 for i, pump in enumerate(self.liquid_pump_list):
                     pump_step = int(self.liquid_pumps[pump]["Steps"][1:])
@@ -436,7 +455,9 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if len(self.pressure_data[i]) > 0:
                     pressure = self.pressure_data[i][-1]
                     sensor_name = sensor.split("-")[0]
-                    self.items[sensor_name].set_status(f"{pressure} psi")
+                    self.items[sensor_name].set_status(
+                        f"{pressure} {self.p_unit}"
+                    )
             for i, analog_input in enumerate(self.ai_list):
                 if len(self.analog_data[i]) > 0:
                     unit = self.ais[analog_input]["Status"]
@@ -650,7 +671,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         open live plot window
         """
         signal_title = [
-            "Pressure (psi)",
+            f"Pressure ({self.p_unit})",
             "UV (mAu)",
             "Vacuum level (mmHg)",
             "Vacuum (RPM)",
@@ -987,7 +1008,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             field_names = [
                 "Date/Time",
                 "Time [sec]",
-                "Pressure [psi]",
+                f"Pressure [{self.p_unit}]",
             ]
         elif uv_name in self.ai_list:
             ai_index = self.ai_list.index(uv_name)
@@ -1140,7 +1161,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             # self.log_flag = True
             self.fieldname = ["Date/Time", "Time [sec]"]
             for name in self.PS200_list:
-                self.fieldname.append(f"{name} [psi]")
+                self.fieldname.append(f"{name} [{self.p_unit}]")
             for name in self.uv_list:
                 self.fieldname.append(f"{name} [mAu]")
             for name in self.degasser_list:
@@ -1412,3 +1433,22 @@ class IdexConfigurator(Update_UI, WorkFlow):
             log.info("restart running timers")
             for num in self.running_timer_list:
                 self.timer_sig_list[num].emit(num, True)
+
+    def change_p_unit(self) -> None:
+        """
+        change pressure unit
+        """
+        self.p_unit = self.ui.pressure_unit_cb.currentText()
+        self.plot_p_conversion = (
+            pressure_unit_list[self.p_unit] / self.pressure_conversion
+        )
+        self.pressure_conversion = pressure_unit_list[self.p_unit]
+        self.conversion_change = True
+        self.live_plot_window.item_list[1] = f"Pressure ({self.p_unit})"
+        self.live_plot_window.ui.left_y_cb.setItemText(
+            1, f"Pressure ({self.p_unit})"
+        )
+        self.live_plot_window.ui.right_y_cb.setItemText(
+            1, f"Pressure ({self.p_unit})"
+        )
+        self.set_live_plot_config()

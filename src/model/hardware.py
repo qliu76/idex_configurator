@@ -90,9 +90,13 @@ class Hardware(SystemHardware, SystemPara):
                     else:
                         pdata = None
                     if pdata:
-                        p_data = round(pdata, 2)
-                        if p_data > self.ps_limit[i]:
+                        p_data = round(
+                            pdata - self.zero_pressure[i],
+                            2,
+                        )
+                        if p_data > self.ps_limit[i] - self.zero_pressure[i]:
                             self.stop_run = True
+                        pdata *= self.pressure_conversion
                     else:
                         p_data = np.nan
                 except Exception as e:
@@ -242,6 +246,24 @@ class Hardware(SystemHardware, SystemPara):
 
         return wrapper()
 
+    def set_zero_pressure(self) -> None:
+        """
+        set zero pressure for PS transducers
+        """
+        for i, ps200_name in enumerate(self.PS200_list):
+            ps200_obj = self.running_ps200s[ps200_name]
+            ps200_com_num = self.components_com[ps200_obj]
+            try:
+                if ps200_obj:
+                    pdata = self.queue_function(
+                        ps200_com_num, ps200_obj.get_pressure
+                    )
+                if pdata:
+                    p_data = round(pdata, 2)
+                    self.zero_pressure[i] = p_data
+            except Exception as e:
+                log.error(e)
+
     def run_liquid_pump(
         self,
         liquid_pump: object,
@@ -367,7 +389,7 @@ class Hardware(SystemHardware, SystemPara):
         except Exception as e:
             log.error(e)
             return None
-        
+
     def check_liquid_pump_home_state(self, liquid_pump: object) -> bool:
         """
         check whether liquid pump at home state or not
@@ -411,7 +433,9 @@ class Hardware(SystemHardware, SystemPara):
                 pump_total_volume = self.liquid_pumps[
                     self.liquid_pump_list[pump_num]
                 ]["Volume"]
-                direction = self.liquid_pumps[self.liquid_pump_list[pump_num]]["Steps"][0]
+                direction = self.liquid_pumps[self.liquid_pump_list[pump_num]][
+                    "Steps"
+                ][0]
                 flowrate = int(pump_total_volume * 1000)
                 self.queue_function(
                     com_port_num,
