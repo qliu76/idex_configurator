@@ -26,6 +26,7 @@ from .idex_configurator_ui import Ui_MainWindow
 from .sub_ui.i2c_search import search_i2c
 from .sub_ui.live_plot import plot_data_live
 from .sub_ui.led_config import led_config
+from .sub_ui.cfp_config import cfp_config
 from shared import idex_item, VLine
 from .sub_ui.history_data_plot import plot_history_data
 from .sub_ui.import_list import import_method_w
@@ -90,6 +91,10 @@ class Update_UI(QMainWindow, SystemPara):
             qtc.Qt.AlignmentFlag.AlignTop | qtc.Qt.AlignmentFlag.AlignLeft
         )
         self.show_icon_side()
+        self.ui.system_view.setContextMenuPolicy(qtc.Qt.CustomContextMenu)
+        self.ui.system_view.customContextMenuRequested.connect(
+            self.show_pump_context_menu
+        )
         self.set_items: list = [
             "COM_port",
             "valve",
@@ -3272,3 +3277,35 @@ class Update_UI(QMainWindow, SystemPara):
             insert_item.setText(item.text())
             self.ui.method_step_Lw.insertItem(current_row, insert_item)
             current_row += 1
+
+    def show_pump_context_menu(self, pos):
+        # if not self.Conn_Flag:
+        #     return
+        menu = QMenu()
+        pos1 = self.ui.system_view.mapToScene(pos)
+        number_per_row = (self.ui.system_view.width() - 10) // 220
+        row = pos1.y() // 220
+        column = pos1.x() // 220
+        part_index = int(row * number_per_row + column)
+        part_name = self.item_list[part_index]
+        if part_name in self.cfp_list:
+            action1 = menu.addAction("Change pumps setting")
+            action1.triggered.connect(lambda: self.config_cfp_pump(part_name))
+            menu.exec(self.ui.system_view.mapToGlobal(pos))
+        # elif part_name in self.liquid_pump_list:
+        #     action1 = menu.addAction("Change pump setting")
+        #     action1.triggered.connect(
+        #         lambda: self.config_liquid_pump(part_name)
+        #     )
+        #     menu.exec(self.ui.system_view.mapToGlobal(pos))
+
+    def config_liquid_pump(self, pump_name):
+
+        pass
+
+    def config_cfp_pump(self, pump_name):
+
+        self.cfp_window = cfp_config(pump_name)
+        self.cfp_window.show()
+        self.cfp_window.activateWindow()
+        self.cfp_window.raise_()

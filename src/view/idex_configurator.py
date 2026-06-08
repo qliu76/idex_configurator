@@ -196,6 +196,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.live_plot_window.close()
                 self.i2c_window.close()
                 self.uvs_window.close()
+                self.cfp_window.close()
             except Exception:
                 pass
             # for vac_pump in self.running_degassers.values():
@@ -252,6 +253,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 try:
                     self.live_plot_window.close()
                     self.uvs_window.close()
+                    self.cfp_window.close()
                 except Exception:
                     pass
                 self.disconnect_system(True)

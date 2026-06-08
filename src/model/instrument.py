@@ -85,12 +85,6 @@ class Instrument(Hardware):
         data_set = self.get_data()
         new_data = [datetime.now(), time.time(), *data_set]
         self.data_send.emit(new_data)
-        # if (len[*data_set] > 0):
-        #     for data_list in data_set:
-        #         if len(data_list) > 0:
-        #             for data in data_list:
-        #                 new_data.append(data)
-        #     self.data_send.emit(new_data)
 
     @qtc.Slot(list)
     def send_data_to_plot(self, data_list: list) -> None:
