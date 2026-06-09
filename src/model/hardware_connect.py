@@ -25,6 +25,7 @@ class SystemHardware(SystemPara):
         log.info("start SystemHardware")
         super(SystemHardware, self).__init__()
         self.data_flag: list = []
+        self.suv_fast_log: dict = {}
 
     def connect_system(self) -> bool:
         """
@@ -164,7 +165,10 @@ class SystemHardware(SystemPara):
                     del comp[2][j]
         for svm_board in self.svm_list:
             self.svms[svm_board]["Status"] = [0 for _ in range(10)]
+        self.suv_status = []
         for suv in self.suv_list:
+            self.suv_fast_log[suv] = False
+            self.suv_status.append(False)
             if "Wait for Trigger 1" not in self.suvs[suv].keys():
                 self.suvs[suv]["Wait for Trigger 1"] = False
                 self.save_json()

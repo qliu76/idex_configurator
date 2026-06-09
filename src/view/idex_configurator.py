@@ -1,6 +1,6 @@
 import logging
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timedelta
 import csv
 import math
 import time
@@ -638,6 +638,16 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.items[suv_name].set_status("UV is OFF")
                 else:
                     self.items[suv_name].set_status(f"{status} counts")
+                if self.suv_fast_log[suv]:
+                    group_data = self.running_suvs[suv].uv_ring_buffer_get(
+                        20, False
+                    )
+                    for data in group_data:
+                        self.data_list[suv_name][0].append(
+                            self.data_list[suv_name][0][0]
+                            + timedelta(milliseconds=data[2] * 10)
+                        )
+                        self.data_list[suv_name][1].append(data[1])
             for i, scale in enumerate(self.scale_list):
                 if len(self.scale_data[i]) > 0:
                     weight = self.scale_data[i][-1]
@@ -889,15 +899,24 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 )
                 return
             log.info(f"start {uv_name} high frequency logging")
-            if uv_type[0] == 2:
-                if not self.uv_status[uv_index]:
-                    self.set_uv_state(uv_name, 1)
-            elif uv_type[0] == 3:
+            self.data_list[uv_name] = [[], []]
+            self.logging_uv[uv_name] = uv_detector
+            if uv_type[0] == 3:
                 self.wait_for_led_on(uv_name)
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
-            self.data_list[uv_name] = [[], []]
-            self.logging_uv[uv_name] = uv_detector
+                self.suv_fast_log[uv_name] = True
+                self.data_list[uv_name][0].append(datetime.now())
+                uv_detector.ring_buffer_timer_set(50)
+                uv_detector.ring_buffer_set_enable(1)
+                uv_detector.uv_ring_buffer_enable(1)
+                if len(self.logging_uv.keys()) == 1:
+                    self.status2.setText("Fast logging now...")
+                    self.status2.setStyleSheet("border: 0; color: red;")
+                return
+            if uv_type[0] == 2:
+                if not self.uv_status[uv_index]:
+                    self.set_uv_state(uv_name, 1)
             if len(self.logging_uv.keys()) == 1:
                 self.status2.setText("Fast logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
@@ -908,9 +927,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
         else:
             log.info(f"stop {uv_name} high frequency logging")
             if not self.stop_run:
-                if uv_name not in (self.PS200_list + self.ai_list):
+                if uv_name in self.uv_list:
                     self.start_uv_log()
                 self.start_fast_log_sig.emit(4, False)
+            if uv_name in self.suv_list:
+                uv_detector.uv_ring_buffer_enable(0)
+                uv_detector.ring_buffer_set_enable(0)
+                self.suv_fast_log = False
             if uv_name not in (self.PS200_list + self.ai_list):
                 self.set_uv_state(uv_name, 0)
             if not self.stop_run:
@@ -993,12 +1016,6 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.components_com[self.running_uvs[uv_name]],
                     self.logging_uv[uv_name].get_high_res_adc,
                 )
-            else:
-                uv_sig = self.queue_function(
-                    self.components_com[self.running_suvs[uv_name]],
-                    self.logging_uv[uv_name].uv_get,
-                    False,
-                )[1]
             self.data_list[uv_name][0].append(time_stamp)
             self.data_list[uv_name][1].append(uv_sig)
 
@@ -1039,6 +1056,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             elif self.is_stand_alone[uv_name]:
                 black_uv = self.black_suv[uv_index]
                 zero_uv = self.zero_suv[uv_index]
+                del self.data_list[uv_name][0][0]
                 self.filename_generate(self.file_name + "_SUV")
                 log.info(f"black uv is {black_uv}, zero uv is {zero_uv}")
             else:
