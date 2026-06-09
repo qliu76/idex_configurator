@@ -931,6 +931,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.start_uv_log()
                 self.start_fast_log_sig.emit(4, False)
             if uv_name in self.suv_list:
+                time.sleep(1)
                 uv_detector.uv_ring_buffer_enable(0)
                 uv_detector.ring_buffer_set_enable(0)
                 self.suv_fast_log = False
