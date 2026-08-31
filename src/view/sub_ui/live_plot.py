@@ -1,9 +1,11 @@
-from PySide6.QtWidgets import QWidget, QApplication
-import PySide6.QtCore as qtc
 import sys
 
-from .live_plot_ui import Ui_Form
+import PySide6.QtCore as qtc
+from PySide6.QtWidgets import QApplication, QWidget
+
 from shared import Plot_fig
+
+from .live_plot_ui import Ui_Form
 
 
 class plot_data_live(QWidget, Ui_Form):

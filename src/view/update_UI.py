@@ -1,37 +1,40 @@
+import json
 import logging
+import math
 import os
 import time
-import math
-import json
 
 import PySide6.QtCore as qtc
 import serial.tools.list_ports as ps
-from PySide6.QtGui import QIcon, QCursor
+from PySide6.QtGui import QCursor, QIcon
 from PySide6.QtWidgets import (
-    QMainWindow,
-    QMessageBox,
-    QGraphicsScene,
     QFileDialog,
-    QListWidgetItem,
+    QGraphicsScene,
     QInputDialog,
-    QLineEdit,
     QLabel,
-    QToolTip,
+    QLineEdit,
+    QListWidgetItem,
+    QMainWindow,
     QMenu,
+    QMessageBox,
+    QToolTip,
 )
 
 from model import SystemPara
+from shared import VLine, idex_item
 
 from .idex_configurator_ui import Ui_MainWindow
-from .sub_ui.i2c_search import search_i2c
-from .sub_ui.live_plot import plot_data_live
-from .sub_ui.led_config import led_config
 from .sub_ui.cfp_config import cfp_config
-from shared import idex_item, VLine
 from .sub_ui.history_data_plot import plot_history_data
+from .sub_ui.i2c_search import search_i2c
 from .sub_ui.import_list import import_method_w
+from .sub_ui.led_config import led_config
+from .sub_ui.live_plot import plot_data_live
 
 log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001, N999, RUF100
+# flake8: noqa: E203
 
 pump_action: dict = {"Aspirate": 1, "Dispense": 2}
 loggings: dict = {
@@ -71,7 +74,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         initiate a GUI and set default configuration
         """
-        super(Update_UI, self).__init__()
+        super().__init__()
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
@@ -509,7 +512,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.extra_name1_lbl.setText("Total_pos")
                 self.ui.extra1_le.setText(str(self.valves[item]["Total_pos"]))
                 self.ui.modify_i2c_chb.setText("Wait for valve move")
-                if "Wait for valve move" not in self.valves[item].keys():
+                if "Wait for valve move" not in self.valves[item]:
                     self.valves[item]["Wait for valve move"] = True
                 if self.valves[item]["Wait for valve move"]:
                     self.ui.modify_i2c_chb.setChecked(True)
@@ -577,7 +580,7 @@ class Update_UI(QMainWindow, SystemPara):
                     True,
                     False,
                     False,
-                    False,
+                    True,
                 ]
                 self.hide_modify_frame(*self.modify_item_bool)
                 self.ui.modify_name_le.setText(self.PS200s[item]["Name"])
@@ -587,6 +590,13 @@ class Update_UI(QMainWindow, SystemPara):
                 )
                 self.ui.extra_name1_lbl.setText("Limit")
                 self.ui.extra1_le.setText(str(self.PS200s[item]["Limit"]))
+                self.ui.modify_i2c_chb.setText("is PS200")
+                if "is PS200" not in self.PS200s[item]:
+                    self.PS200s[item]["is PS200"] = True
+                if self.PS200s[item]["is PS200"]:
+                    self.ui.modify_i2c_chb.setChecked(True)
+                else:
+                    self.ui.modify_i2c_chb.setChecked(False)
                 return
         for item in self.uv_list:
             if item_name == item:
@@ -668,7 +678,7 @@ class Update_UI(QMainWindow, SystemPara):
                 self.ui.modify_com_cb.setCurrentText(self.suvs[item]["COM"])
                 self.ui.modify_i2c_le.setText(str(self.suvs[item]["Address"]))
                 self.ui.modify_i2c_chb.setText("Wait for Trigger 1")
-                if "Wait for Trigger 1" not in self.suvs[item].keys():
+                if "Wait for Trigger 1" not in self.suvs[item]:
                     self.suvs[item]["Wait for Trigger 1"] = False
                     self.save_json()
                 if self.suvs[item]["Wait for Trigger 1"]:
@@ -985,26 +995,23 @@ class Update_UI(QMainWindow, SystemPara):
             "Save as a new folder",
             os.path.dirname(os.path.dirname(self.config_file_path)),
         )
-        if new_folder:
-            if new_folder not in json_list:
-                self.config_file_path = os.path.join(new_folder, "config.json")
-                self.method_file_path = os.path.join(
-                    new_folder, "methods.json"
-                )
-                self.RESULT_PATH = os.path.join(new_folder, "Results")
-                os.makedirs(self.RESULT_PATH, exist_ok=True)
-                self.save_configuration()
-                self.list_methods = {}
-                self.list_sequences = {}
-                self.save_method_json()
-                self.open_file(self.config_file_path)
+        if new_folder and new_folder not in json_list:
+            self.config_file_path = os.path.join(new_folder, "config.json")
+            self.method_file_path = os.path.join(new_folder, "methods.json")
+            self.RESULT_PATH = os.path.join(new_folder, "Results")
+            os.makedirs(self.RESULT_PATH, exist_ok=True)
+            self.save_configuration()
+            self.list_methods = {}
+            self.list_sequences = {}
+            self.save_method_json()
+            self.open_file(self.config_file_path)
 
     def get_items_position(self) -> None:
         """
         get the position of all items
         """
         for i, item in enumerate(self.all_items):
-            for name in item.keys():
+            for name in item:
                 pos = self.items[name].get_position()
                 self.all_items[i][name]["Position"] = [pos[0], pos[1]]
 
@@ -1327,6 +1334,7 @@ class Update_UI(QMainWindow, SystemPara):
                 "Status": False,
                 "Limit": pressure_limit,
                 "Position": [10 + row * 220, 10 + column * 220],
+                "is PS200": True,
             }
             self.added_item = True
         except Exception as e:
@@ -1684,7 +1692,7 @@ class Update_UI(QMainWindow, SystemPara):
         }
         variable = [True, *self.modify_item_bool]
         all = [self.com_ports, *self.all_items]
-        for name in all[self.modify_num].keys():
+        for name in all[self.modify_num]:
             if item_name != name:
                 continue
             for index, (key, value) in enumerate(paras.items()):
@@ -1705,6 +1713,10 @@ class Update_UI(QMainWindow, SystemPara):
                     all[self.modify_num][name][key] = float(value)
                 elif index == 6 and name in self.valve_list:
                     all[self.modify_num][name]["Wait for valve move"] = (
+                        self.ui.modify_i2c_chb.isChecked()
+                    )
+                elif index == 6 and name in self.PS200_list:
+                    all[self.modify_num][name]["is PS200"] = (
                         self.ui.modify_i2c_chb.isChecked()
                     )
                 elif index == 6 and name in self.suv_list:
@@ -1738,7 +1750,7 @@ class Update_UI(QMainWindow, SystemPara):
             row = self.ui.items_list.currentRow()
             item_name = self.ui.items_list.currentItem().text()
             all = [self.com_ports, *self.all_items]
-            for name in all[self.modify_num].keys():
+            for name in all[self.modify_num]:
                 if item_name == name:
                     del all[self.modify_num][name]
                     break
@@ -2139,7 +2151,7 @@ class Update_UI(QMainWindow, SystemPara):
         highlighted_num = self.ui.avail_seq_lw.currentRow()
         if highlighted_seq:
             chosen_seq = highlighted_seq.text()
-            if chosen_seq in self.list_sequences.keys():
+            if chosen_seq in self.list_sequences:
                 self.list_sequences.pop(chosen_seq)
                 self.save_method_json()
                 self.update_sequence()
@@ -2170,7 +2182,7 @@ class Update_UI(QMainWindow, SystemPara):
             name_ok = False
             while not name_ok:
                 name_ok = True
-                filename, okPressed = QInputDialog.getText(
+                filename, _ = QInputDialog.getText(
                     None,
                     "Method Name",
                     "method name",
@@ -2350,7 +2362,7 @@ class Update_UI(QMainWindow, SystemPara):
             name_ok = False
             while not name_ok:
                 name_ok = True
-                filename, okPressed = QInputDialog.getText(
+                filename, _ = QInputDialog.getText(
                     None,
                     "Sequence Name",
                     "Sequence name",
@@ -2398,9 +2410,7 @@ class Update_UI(QMainWindow, SystemPara):
             step number
         """
         words = step_line.split()
-        if step_line.startswith("Aspirate") or step_line.startswith(
-            "Dispense"
-        ):
+        if step_line.startswith(("Aspirate", "Dispense")):
             if "at" not in words or "uL/min" not in words or "uL" not in words:
                 self.show_msg("Error", f"Check step {num}, missing words")
                 return False
@@ -2463,7 +2473,7 @@ class Update_UI(QMainWindow, SystemPara):
                     "Port Not in list", f"Check step {num}, port not in list"
                 )
                 return False
-            if len(words[index:]) > 2:
+            if len(words[index:]) > 2:  # noqa: SIM102
                 if words[-1] not in valve_mode:
                     self.show_msg(
                         "valve direction missing",
@@ -2477,7 +2487,7 @@ class Update_UI(QMainWindow, SystemPara):
                 if on_off == "Start":
                     index1 = words.index("at")
                     index2 = words.index("sec/sample")
-                    speed = " ".join(words[index1 + 1 : index2])  # noqa: E203
+                    speed = " ".join(words[index1 + 1 : index2])
                     if not speed.replace(".", "").isnumeric():
                         self.show_msg(
                             "Check number",
@@ -2542,8 +2552,8 @@ class Update_UI(QMainWindow, SystemPara):
                 return False
             name_index = words.index("CFP")
             flowrate_index = words.index("at")
-            cfp_sel_name = " ".join(words[name_index + 1: flowrate_index])
-            flowrate = " ".join(words[flowrate_index + 1 : -1])  # noqa: E203
+            cfp_sel_name = " ".join(words[name_index + 1 : flowrate_index])
+            flowrate = " ".join(words[flowrate_index + 1 : -1])
             if cfp_sel_name not in self.cfp_list:
                 self.show_msg("CFP name not found", f"Check step {num}")
                 return False
@@ -2610,7 +2620,7 @@ class Update_UI(QMainWindow, SystemPara):
         highlighted_num = self.ui.avail_method_lw.currentRow()
         if highlighted_method:
             chosen_method = highlighted_method.text()
-            if chosen_method in self.list_methods.keys():
+            if chosen_method in self.list_methods:
                 delete_item = True
                 for key, seq in self.list_sequences.items():
                     for line in seq:
@@ -2834,7 +2844,7 @@ class Update_UI(QMainWindow, SystemPara):
                 runlist.append([])
                 seqlist.append([])
                 cycle_num = int(self.ui.run_times.text())
-                for x in range((self.ui.sequence_step_lw.count())):
+                for x in range(self.ui.sequence_step_lw.count()):
                     method_name = (
                         self.ui.sequence_step_lw.item(x).text().split(" ")
                     )
@@ -2844,7 +2854,7 @@ class Update_UI(QMainWindow, SystemPara):
                     else:
                         method_run_times.append(1)
                     runlist[count_num].append(method)
-                    if method not in self.list_methods.keys():
+                    if method not in self.list_methods:
                         QMessageBox.information(
                             self,
                             "Method Error",
@@ -3129,7 +3139,7 @@ class Update_UI(QMainWindow, SystemPara):
         highlighted_num = self.ui.avail_method_lw.currentRow()
         if highlighted_method:
             chosen_method = highlighted_method.text()
-            if chosen_method in self.list_methods.keys():
+            if chosen_method in self.list_methods:
                 delete_item = True
                 for key, seq in self.list_sequences.items():
                     for line in seq:
@@ -3197,7 +3207,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         if im_method:
             for name, steps in im_method.items():
-                if name not in self.list_methods.keys():
+                if name not in self.list_methods:
                     self.list_methods.update({name: steps})
             self.save_method_json()
             self.update_method()

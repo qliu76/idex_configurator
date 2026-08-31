@@ -1,10 +1,13 @@
 import logging
+
 import pyqtgraph as pg
 import PySide6.QtCore as qtc
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QFrame
 
 log = logging.getLogger(__name__)
+
+# ruff: noqa: B006
 
 
 class widget_plot(pg.PlotWidget):
@@ -51,7 +54,7 @@ class Pyqtfig:
             y2label (str, optional): y2 axis label. Defaults to "".
             with_legend (bool, optional): w/wo legend. Defaults to True.
         """
-        super(Pyqtfig, self).__init__()
+        super().__init__()
         self.colors = [
             "#1f77b4",
             "#ff7f0e",
@@ -181,7 +184,7 @@ class VLine(QFrame):
     """
 
     def __init__(self) -> None:
-        super(VLine, self).__init__()
+        super().__init__()
         self.setFrameShape(QFrame.VLine)
         self.setFrameShadow(QFrame.Sunken)
 
@@ -201,7 +204,7 @@ class Plot_fig:
         y1_list (list): pressure name list..
         y2_list (list/): uv name list.
         """
-        super(Plot_fig, self).__init__()
+        super().__init__()
         self.rt_plot_fig = Pyqtfig(
             background="w",
             y1_list=y1_list,

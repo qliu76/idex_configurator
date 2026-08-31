@@ -1,14 +1,12 @@
-from PySide6.QtWidgets import (
-    QWidget,
-    QFileDialog,
-    QToolTip
-)
-from PySide6.QtGui import QCursor
-import PySide6.QtCore as qtc
 import json
 
-from .import_list_ui_ui import Ui_Form
+import PySide6.QtCore as qtc
+from PySide6.QtGui import QCursor
+from PySide6.QtWidgets import QFileDialog, QToolTip, QWidget
+
 from model import SystemPara
+
+from .import_list_ui_ui import Ui_Form
 
 
 class import_method_w(SystemPara, QWidget, Ui_Form):

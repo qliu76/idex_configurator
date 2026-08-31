@@ -1,20 +1,21 @@
-import logging
-import numpy as np
-from datetime import datetime, timedelta
 import csv
+import logging
 import math
 import time
+from datetime import datetime, timedelta, timezone
 
+import numpy as np
 import PySide6.QtCore as qtc
-from PySide6.QtWidgets import QMessageBox, QCheckBox
+from PySide6.QtWidgets import QCheckBox, QMessageBox
 
 from model import WorkFlow
 from shared import Worker
 
 from .update_UI import Update_UI
 
-
 log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001, RUF015
 
 pressure_unit_list: dict = {
     "PSI": 1.0,
@@ -30,7 +31,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
     """
 
     def __init__(self) -> None:
-        super(IdexConfigurator, self).__init__()
+        super().__init__()
 
         log.info("start IdexConfigurator class")
         self.data_list = {}
@@ -197,8 +198,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.i2c_window.close()
                 self.uvs_window.close()
                 self.cfp_window.close()
-            except Exception:
-                pass
+            except Exception as e:
+                log.error(e)
             # for vac_pump in self.running_degassers.values():
             #     self.stop_vacuum_pump(vac_pump)
             for cfp in self.running_cfps.values():
@@ -247,15 +248,15 @@ class IdexConfigurator(Update_UI, WorkFlow):
             try:
                 self.i2c_window.close()
                 self.history_plot_window.close()
-            except Exception:
-                pass
+            except Exception as e:
+                log.error(e)
             if self.Conn_Flag:
                 try:
                     self.live_plot_window.close()
                     self.uvs_window.close()
                     self.cfp_window.close()
-                except Exception:
-                    pass
+                except Exception as e:
+                    log.error(e)
                 self.disconnect_system(True)
                 self.stop_run = True
                 # for vac_pump in self.running_degassers.values():
@@ -317,7 +318,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if len(signal_list) > 0:
                     self.ui.live_plot_chb.setVisible(True)
                     self.status1.show()
-                    self.vline1.show
+                    self.vline1.show()
                 else:
                     self.ui.live_plot_chb.setVisible(False)
                 self.btn_status_ready()
@@ -498,7 +499,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     target = self.valve_pos[i]
                     if pos == self.valve_pos[i]:
                         self.items[valve_name].set_status(f"At Position {pos}")
-                    elif pos == np.nan:
+                    elif np.isnan(pos):
                         self.items[valve_name].set_status("Valve disconnected")
                     else:
                         self.move_valve(
@@ -891,7 +892,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.is_stand_alone[uv_name] = True
             uv_type = [3]
         if sig == "Start":
-            if uv_name in self.logging_uv.keys():
+            if uv_name in self.logging_uv:
                 QMessageBox.information(
                     self,
                     "Already logging",
@@ -906,7 +907,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
                 self.suv_fast_log[uv_name] = True
-                self.data_list[uv_name][0].append(datetime.now())
+                self.data_list[uv_name][0].append(datetime.now(timezone.utc))
                 uv_detector.ring_buffer_timer_set(50)
                 uv_detector.ring_buffer_set_enable(1)
                 uv_detector.uv_ring_buffer_enable(1)
@@ -914,9 +915,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     self.status2.setText("Fast logging now...")
                     self.status2.setStyleSheet("border: 0; color: red;")
                 return
-            if uv_type[0] == 2:
-                if not self.uv_status[uv_index]:
-                    self.set_uv_state(uv_name, 1)
+            if uv_type[0] == 2 and not self.uv_status[uv_index]:
+                self.set_uv_state(uv_name, 1)
             if len(self.logging_uv.keys()) == 1:
                 self.status2.setText("Fast logging now...")
                 self.status2.setStyleSheet("border: 0; color: red;")
@@ -974,13 +974,13 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         """
         if self.stop_run:
-            for uv_name in self.logging_uv.keys():
+            for uv_name in self.logging_uv:
                 log.error(f"Stopping {uv_name} logging")
                 self.uv_high_logging(uv_name, "End")
             self.start_fast_log_sig.emit(4, False)
             return
-        time_stamp = datetime.now()
-        for uv_name in self.logging_uv.keys():
+        time_stamp = datetime.now(timezone.utc)
+        for uv_name in self.logging_uv:
             if uv_name in self.PS200_list:
                 ps200_obj = self.running_ps200s[uv_name]
                 ps200_com_num = self.components_com[ps200_obj]
@@ -1232,22 +1232,22 @@ class IdexConfigurator(Update_UI, WorkFlow):
         system logging
         """
         to_save_data = {}
-        data = [datetime.now(), self.time_save[-1]]
+        data = [datetime.now(timezone.utc), self.time_save[-1]]
         for pressure in self.pressure_data:
             raw_data = pressure[-1]
-            if raw_data == np.nan:
+            if np.isnan(raw_data):
                 raw_data = ""
             data.append(raw_data)
         for uv_sig in self.uv_data:
             data.append(uv_sig[-1])
         for vac_level in self.vacuum_level_data:
             raw_data = vac_level[-1]
-            if raw_data == np.nan:
+            if np.isnan(raw_data):
                 raw_data = ""
             data.append(raw_data)
         for vac_rpm in self.vacuum_rpm_data:
             raw_data = vac_rpm[-1]
-            if raw_data == np.nan:
+            if np.isnan(raw_data):
                 raw_data = ""
             data.append(raw_data)
         for suv_sig in self.suv_data:
@@ -1465,6 +1465,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         )
         self.pressure_conversion = pressure_unit_list[self.p_unit]
         self.conversion_change = True
+        if not self.live_plot_window.isVisible():
+            return
         self.live_plot_window.item_list[1] = f"Pressure ({self.p_unit})"
         self.live_plot_window.ui.left_y_cb.setItemText(
             1, f"Pressure ({self.p_unit})"

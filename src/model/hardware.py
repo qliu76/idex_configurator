@@ -1,15 +1,17 @@
 import logging
 import time
+import typing
 
 import nidaqmx
+import numpy as np
+import PySide6.QtCore as qtc
 
 from .hardware_connect import SystemHardware
 from .system_para import SystemPara
-import PySide6.QtCore as qtc
-import numpy as np
-import typing
 
 log = logging.getLogger("instrument")
+
+# ruff: noqa: BLE001
 
 
 class Hardware(SystemHardware, SystemPara):
@@ -60,7 +62,7 @@ class Hardware(SystemHardware, SystemPara):
     uv_status_change = qtc.Signal()
 
     def __init__(self) -> None:
-        super(Hardware, self).__init__()
+        super().__init__()
         log.info("start Hardware module")
         self.valve_moved: bool = False
         self.pump_moving: bool = False
@@ -407,10 +409,7 @@ class Hardware(SystemHardware, SystemPara):
                 pos = self.queue_function(
                     com_port_num, liquid_pump.get_pump_status, False
                 )[2]
-                if pos == 0:
-                    return True
-                else:
-                    return False
+                return pos == 0
             else:
                 return None
         except Exception as e:
@@ -605,7 +604,7 @@ class Hardware(SystemHardware, SystemPara):
                 self.valve_pos[num] = position
                 if (
                     "Wait for valve move"
-                    not in self.valves[self.valve_list[num]].keys()
+                    not in self.valves[self.valve_list[num]]
                 ):
                     self.valves[self.valve_list[num]][
                         "Wait for valve move"

@@ -1,22 +1,21 @@
-import serial.tools.list_ports as ps
-from PySide6.QtWidgets import (
-    QWidget,
-    QApplication,
-    QMessageBox
-)
-import sys
 import logging
+import sys
 
-from .i2c_search_ui import Ui_Form
-from ihslibrary.rheolink import RheoPump, RheoValve
-from ihslibrary.usbi2c import PS200, AdapterBase, SIB
+import serial.tools.list_ports as ps
 from ihslibrary.cc import DPP
 from ihslibrary.idex import IdexDegasser, IdexUV
+from ihslibrary.rheolink import RheoPump, RheoValve
+from ihslibrary.usbi2c import PS200, SIB, AdapterBase
+from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+
+from .i2c_search_ui import Ui_Form
 
 logging.getLogger("ihslibrary.rheolink.rheovalve").setLevel(logging.CRITICAL)
 logging.getLogger("ihslibrary.usbi2c.ps200").setLevel(logging.CRITICAL)
 
 log = logging.getLogger("i2c search")
+
+# ruff: noqa: BLE001
 
 
 class search_i2c(QWidget, Ui_Form):

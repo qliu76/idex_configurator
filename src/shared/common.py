@@ -1,12 +1,8 @@
-import PySide6.QtCore as qtc
 import logging
 
-from PySide6.QtWidgets import (
-    QGraphicsPixmapItem,
-    QGraphicsTextItem
-)
-from PySide6.QtGui import QPixmap, QFont, QColor
-
+import PySide6.QtCore as qtc
+from PySide6.QtGui import QColor, QFont, QPixmap
+from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsTextItem
 
 log = logging.getLogger(__name__)
 
@@ -17,7 +13,7 @@ class Worker(qtc.QRunnable):
     """
 
     def __init__(self, function, *args, **kwargs):
-        super(Worker, self).__init__()
+        super().__init__()
         self.function = function
         self.args = args
         self.kwargs = kwargs

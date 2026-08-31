@@ -1,18 +1,21 @@
+import csv
 import json
 import logging
 import os
 
 # import shutil
 import sys
-import csv
 import time
-import numpy as np
 from math import factorial
+
+import numpy as np
 
 # from datetime import datetime
 import PySide6.QtCore as qtc
 
 log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001
 
 
 class SystemPara:
@@ -24,7 +27,7 @@ class SystemPara:
     log_name = qtc.Signal(str)
 
     def __init__(self) -> None:
-        super(SystemPara, self).__init__()
+        super().__init__()
         self.threadpool = qtc.QThreadPool()  # thread setting
         log.info("start SystemPara")
         self.create_file_path()
@@ -178,7 +181,7 @@ class SystemPara:
                 self.degasser_list,
                 self.suv_list,
                 self.scale_list,
-                self.ai_list
+                self.ai_list,
             ]
             self.signal_name_list = []
             self.project_name: str = configure["project name"]
@@ -186,8 +189,8 @@ class SystemPara:
                 if "Post-wait(sec)" not in self.liquid_pumps[item]:
                     self.liquid_pumps[item]["Post-wait(sec)"] = 1
                 if str(self.liquid_pumps[item]["Steps"])[0] not in ["+", "-"]:
-                    self.liquid_pumps[item]["Steps"] = (
-                        "-" + str(self.liquid_pumps[item]["Steps"])
+                    self.liquid_pumps[item]["Steps"] = "-" + str(
+                        self.liquid_pumps[item]["Steps"]
                     )
             for item in self.PS200_list:
                 if "Limit" not in self.PS200s[item]:
@@ -345,8 +348,9 @@ class SystemPara:
             if filelist not in self.folder_filelist:
                 self.folder_filelist[filelist] = int(filename_list[1])
             else:
-                if int(filename_list[1]) > self.folder_filelist[filelist]:
-                    self.folder_filelist[filelist] = int(filename_list[1])
+                self.folder_filelist[filelist] = max(
+                    self.folder_filelist[filelist], int(filename_list[1])
+                )
 
     def set_baseline(self, xvalue: list, yvalue: list, num_count: int) -> list:
         """

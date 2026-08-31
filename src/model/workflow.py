@@ -1,11 +1,12 @@
 import logging
 import time
 
-# from datetime import datetime
-
-from .instrument import Instrument
 import PySide6.QtCore as qtc
+
 from shared import Worker
+
+# from datetime import datetime
+from .instrument import Instrument
 
 log = logging.getLogger(__name__)
 
@@ -14,7 +15,7 @@ class WorkFlow(Instrument):
     sequence_num = qtc.Signal(list)
 
     def __init__(self) -> None:
-        super(WorkFlow, self).__init__()
+        super().__init__()
         log.info("start workflow module")
         self.running = False
 
@@ -59,7 +60,7 @@ class WorkFlow(Instrument):
             self.func.append([])
             self.vari.append([])
 
-            for method_number, method in enumerate(list1[sample_num]):
+            for method_number, method in enumerate(current_method):
                 self.func[sample_num].append([])
                 self.vari[sample_num].append([])
 
@@ -266,6 +267,8 @@ class WorkFlow(Instrument):
                 self.filed_saved = False
                 for method_num, method in enumerate(self.func[sample_num]):
                     for num in range(method_times[method_num]):
+                        if self.stop_run:
+                            break
                         self.data_converted = False
                         self.run_status.emit(True)
                         self.delete_vline.emit(True)
@@ -278,8 +281,6 @@ class WorkFlow(Instrument):
                                 + f"_{list1[sample_num][method_num]}"
                             )
                             self.filename_generate(self.file_name)
-                        if self.stop_run:
-                            break
                         for step in range(
                             len(self.func[sample_num][method_num])
                         ):

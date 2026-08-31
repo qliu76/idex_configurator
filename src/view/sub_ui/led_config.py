@@ -1,9 +1,11 @@
-from PySide6.QtWidgets import QWidget, QApplication
-import sys
 import logging
+import sys
+
+from PySide6.QtWidgets import QApplication, QWidget
+
+from model import Hardware
 
 from .led_config_ui import Ui_Form
-from model import Hardware
 
 log = logging.getLogger(__name__)
 

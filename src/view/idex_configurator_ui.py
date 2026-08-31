@@ -2956,7 +2956,7 @@ class Ui_MainWindow(object):
 
         self.pressure_unit_fr = QFrame(self.frame_24)
         self.pressure_unit_fr.setObjectName(u"pressure_unit_fr")
-        self.pressure_unit_fr.setMinimumSize(QSize(0, 30))
+        self.pressure_unit_fr.setMinimumSize(QSize(0, 40))
         self.pressure_unit_fr.setFrameShape(QFrame.StyledPanel)
         self.pressure_unit_fr.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_69 = QHBoxLayout(self.pressure_unit_fr)

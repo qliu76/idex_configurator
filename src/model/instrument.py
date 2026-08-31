@@ -1,15 +1,18 @@
 # import csv
 import logging
+import math
 import time
 from collections import deque
-from datetime import datetime
-import math
+from datetime import datetime, timezone
 
 import numpy as np
 import PySide6.QtCore as qtc
+
 from .hardware import Hardware
 
 log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001
 point_num = 720
 
 logging.getLogger("ihslibrary.IdexDegasser").setLevel(logging.FATAL)
@@ -28,7 +31,7 @@ class Instrument(Hardware):
     """
 
     def __init__(self) -> None:
-        super(Instrument, self).__init__()
+        super().__init__()
         log.info("start instrument")
         log.info("instantiate an instrument class")
 
@@ -83,7 +86,7 @@ class Instrument(Hardware):
         it sends data to plot module for real time plotting
         """
         data_set = self.get_data()
-        new_data = [datetime.now(), time.time(), *data_set]
+        new_data = [datetime.now(timezone.utc), time.time(), *data_set]
         self.data_send.emit(new_data)
 
     @qtc.Slot(list)
@@ -124,9 +127,8 @@ class Instrument(Hardware):
             )
         for i, uv_data in enumerate(self.uv_data):
             uv_raw_data = data_list[3][i]
-            if uv_raw_data is not np.nan:
-                if uv_raw_data < self.black_uv[i] + 10:
-                    uv_raw_data = self.black_uv[i] + 10
+            if not np.isnan(uv_raw_data):
+                uv_raw_data = max(uv_raw_data, self.black_uv[i] + 10)
                 uv_data.append(
                     round(
                         1000
@@ -147,9 +149,8 @@ class Instrument(Hardware):
             vac_rpm.append(data_list[5][i])
         for i, suv_data in enumerate(self.suv_data):
             suv_raw_data = data_list[6][i]
-            if suv_raw_data is not np.nan:
-                if suv_raw_data < self.black_suv[i] + 10:
-                    suv_raw_data = self.black_suv[i] + 10
+            if not np.isnan(suv_raw_data):
+                suv_raw_data = max(suv_raw_data, self.black_suv[i] + 10)
                 suv_data.append(
                     round(
                         1000

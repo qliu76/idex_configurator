@@ -1,25 +1,29 @@
+import csv
+import fnmatch
+import logging
+import os
+from datetime import datetime
+
+import numpy as np
+import pyqtgraph as pg
+import PySide6.QtCore as qtc
 from PySide6.QtGui import QClipboard
 from PySide6.QtWidgets import (
-    QWidget,
     QFileDialog,
     QHeaderView,
     QMessageBox,
     QTableWidgetItem,
+    QWidget,
 )
-import PySide6.QtCore as qtc
-import os
-import csv
-from datetime import datetime
+
+from model import SystemPara
+from shared import Pyqtfig
 
 from .history_data_plot_ui import Ui_Form
-from shared import Pyqtfig
-from model import SystemPara
-import fnmatch
-import pyqtgraph as pg
-import numpy as np
-import logging
 
 log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001
 
 
 class plot_history_data(SystemPara, QWidget, Ui_Form):
@@ -34,7 +38,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         """
         initialization of the class
         """
-        super(plot_history_data, self).__init__()
+        super().__init__()
         self.ui = Ui_Form()
         self.ui.setupUi(self)
         self.setWindowTitle("History Data Plot")
@@ -504,7 +508,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         file = self.selected_item[i]
         fullname = os.path.normpath(os.path.join(self.folder_path, file))
         (
-            auc,
+            _,
             peak,
             lBound,
             rBound,
@@ -693,8 +697,8 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                         pen=pg.mkPen(color=color, width=2),
                     )
                     self.legend.addItem(line, file)
-            except Exception:
-                pass
+            except Exception as e:
+                log.error(e)
         if self.ui.peak_cal_chb.isChecked() and "mAu" in self.y_label:
             Y_value_int = []
             X_value_int = []
@@ -720,7 +724,9 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
             self.ui.cal_frame.setHidden(True)
 
     def plot_smoothed_data(self, i, file) -> None:
-        """ """
+        """
+        plot smoothed data
+        """
 
         if i < 11:
             color = self.colors[-i - 1]
@@ -735,7 +741,9 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         self.legend.addItem(smooth_line, file + " smoothed")
 
     def plot_dev_data(self, i, file) -> None:
-        """ """
+        """
+        plot derivative data
+        """
 
         if self.ui.manual_rb.isChecked():
             return
@@ -782,7 +790,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         try:
             if flag:
                 (
-                    auc,
+                    _,
                     peak,
                     lBound,
                     rBound,
@@ -797,7 +805,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
                 )
             else:
                 (
-                    auc,
+                    _,
                     peak,
                     lBound,
                     rBound,
@@ -914,13 +922,7 @@ class plot_history_data(SystemPara, QWidget, Ui_Form):
         """
         toggle integration method
         """
-        if self.ui.idex_rb.isChecked():
-            self.ui.inte_para_btn.setText("Set")
-            self.ui.frame_51.setHidden(False)
-            self.ui.frame_10.setHidden(False)
-            self.ui.frame_11.setHidden(False)
-            self.ui.derivative_cb.setDisabled(False)
-        elif self.ui.scipy_rb.isChecked():
+        if self.ui.idex_rb.isChecked() or self.ui.scipy_rb.isChecked():
             self.ui.inte_para_btn.setText("Set")
             self.ui.frame_51.setHidden(False)
             self.ui.frame_10.setHidden(False)

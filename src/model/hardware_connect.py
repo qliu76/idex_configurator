@@ -2,15 +2,17 @@
 
 import logging
 
-from ihslibrary.idex import IdexDegasser, IdexSVM, IdexUV
-from ihslibrary.usbi2c import PS200, ADS1115, AdapterBase, SIB
 from ihslibrary.cc import DPP
+from ihslibrary.idex import IdexDegasser, IdexPressure, IdexSVM, IdexUV
 from ihslibrary.rheolink import RheoPump, RheoValve
-from ihslibrary.thirdparty import relay, mt_ag
+from ihslibrary.thirdparty import mt_ag, relay
+from ihslibrary.usbi2c import ADS1115, PS200, SIB, AdapterBase
 
 from .system_para import SystemPara
 
 log = logging.getLogger("instrument")
+
+# ruff: noqa: BLE001
 
 
 class SystemHardware(SystemPara):
@@ -23,7 +25,7 @@ class SystemHardware(SystemPara):
 
     def __init__(self) -> None:
         log.info("start SystemHardware")
-        super(SystemHardware, self).__init__()
+        super().__init__()
         self.data_flag: list = []
         self.suv_fast_log: dict = {}
 
@@ -84,7 +86,7 @@ class SystemHardware(SystemPara):
             self.running_ps200s,
             self.PS200s,
             self.PS200_list,
-            PS200,
+            [PS200, IdexPressure],
             [],
         ]
         suv_comp = [
@@ -128,7 +130,8 @@ class SystemHardware(SystemPara):
             pump_comp,
             degasser_comp,
             suv_comp,
-            svm_comp,]
+            svm_comp,
+        ]
         for comp in dual_connect:
             for j, component in enumerate(comp[2]):
                 try:
@@ -169,7 +172,7 @@ class SystemHardware(SystemPara):
         for suv in self.suv_list:
             self.suv_fast_log[suv] = False
             self.suv_status.append(False)
-            if "Wait for Trigger 1" not in self.suvs[suv].keys():
+            if "Wait for Trigger 1" not in self.suvs[suv]:
                 self.suvs[suv]["Wait for Trigger 1"] = False
                 self.save_json()
             if self.suvs[suv]["Wait for Trigger 1"]:
@@ -190,10 +193,14 @@ class SystemHardware(SystemPara):
                         serial_main_1 = AdapterBase(port=com_name)
                     if i2c:
                         if index == 0:
-                            comp_obj = comp[3](
+                            if comp[1][component]["is PS200"]:
+                                module = comp[3][0]
+                            else:
+                                module = comp[3][1]
+                            comp_obj = module(
                                 serial_controller=serial_main_1,
                                 device_address=comp[1][component]["Address"],
-                                pressure_unit="psi"
+                                pressure_unit="psi",
                             )
                             self.zero_pressure.append(0)
                         else:
@@ -245,7 +252,7 @@ class SystemHardware(SystemPara):
         self.cali_param_ais = []
         for i, analog_input in enumerate(self.ai_list):
             try:
-                if "Address" in self.ais[analog_input].keys():
+                if "Address" in self.ais[analog_input]:
                     i2c = True
                     com_name = self.ais[analog_input]["COM"]
                     if com_name in avail_com:
@@ -256,9 +263,7 @@ class SystemHardware(SystemPara):
                 if i2c:
                     analog_obj = ADS1115(
                         serial_main=serial_main_1,
-                        device_address=self.ais[analog_input][
-                            "Address"
-                        ],
+                        device_address=self.ais[analog_input]["Address"],
                     )
                     self.i2c_com.append(analog_obj)
                     self.components_com[analog_obj] = (
@@ -267,7 +272,7 @@ class SystemHardware(SystemPara):
                 else:
                     analog_obj = analog_input
                 self.analog_unit.append(
-                    analog_input + f" [{self.ais[analog_input]["Status"]}]"
+                    analog_input + f" [{self.ais[analog_input]['Status']}]"
                 )
                 self.cali_param_ais.append(
                     [

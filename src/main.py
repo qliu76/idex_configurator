@@ -3,15 +3,19 @@ main module to start the application. It also define the log file location
 """
 
 import logging
-from logging.handlers import RotatingFileHandler
-import sys
 import os
+import sys
+from logging.handlers import RotatingFileHandler
 
-from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
-from PySide6.QtGui import QIcon, QAction
 from PySide6.QtCore import QLockFile
+from PySide6.QtGui import QAction, QIcon
+from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from view import IdexConfigurator
+
+log = logging.getLogger(__name__)
+
+# ruff: noqa: BLE001
 
 if getattr(sys, "frozen", False):
     # we are running in executable mode
@@ -54,13 +58,13 @@ if __name__ == "__main__":
         datefmt="%y-%m-%d %H:%M:%S ",
         handlers=[rfh],
     )
-    logging.getLogger("ihslibrary").setLevel(logging.ERROR)
-    logging.info("--------------------------------")
-    logging.info("Program starts!")
+    logging.getLogger("ihslibrary").setLevel(logging.CRITICAL)
+    log.info("--------------------------------")
+    log.info("Program starts!")
 
     lockfile = QLockFile(lock_flie)
     if not lockfile.tryLock(100):
-        logging.info("Another instance of the program is running")
+        log.info("Another instance of the program is running")
         raise SystemExit("Another instance of the program is running")
     # start program
     try:
@@ -91,7 +95,7 @@ if __name__ == "__main__":
         if getattr(sys, 'frozen', False):
             pyi_splash.close()
     except Exception as e:
-        logging.error(e)
+        log.error(e)
         raise SystemExit("Cannot start program, terminate code")
 
     sys.exit(app.exec())
