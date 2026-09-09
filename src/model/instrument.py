@@ -58,7 +58,9 @@ class Instrument(Hardware):
         self.time_save: deque = deque(np.array([]), maxlen=point_num)
         self.pressure_data: list = []
         self.uv_data: list = []
+        self.uv_raw_data: list = []
         self.suv_data: list = []
+        self.suv_raw_data: list = []
         self.vacuum_level_data: list = []
         self.vacuum_rpm_data: list = []
         self.scale_data: list = []
@@ -66,8 +68,10 @@ class Instrument(Hardware):
         for _ in range(pressure_length):
             self.pressure_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(uv_length):
+            self.uv_raw_data.append(deque(np.array([]), maxlen=point_num))
             self.uv_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(suv_length):
+            self.suv_raw_data.append(deque(np.array([]), maxlen=point_num))
             self.suv_data.append(deque(np.array([]), maxlen=point_num))
         for _ in range(scale_length):
             self.scale_data.append(deque(np.array([]), maxlen=point_num))
@@ -129,6 +133,7 @@ class Instrument(Hardware):
             uv_raw_data = data_list[3][i]
             if not np.isnan(uv_raw_data):
                 uv_raw_data = max(uv_raw_data, self.black_uv[i] + 10)
+                self.uv_raw_data[i].append(uv_raw_data)
                 uv_data.append(
                     round(
                         1000
@@ -142,6 +147,7 @@ class Instrument(Hardware):
                     )
                 )
             else:
+                self.uv_raw_data[i].append(np.nan)
                 uv_data.append(np.nan)
         for i, vac_level in enumerate(self.vacuum_level_data):
             vac_level.append(data_list[4][i])
@@ -151,6 +157,7 @@ class Instrument(Hardware):
             suv_raw_data = data_list[6][i]
             if not np.isnan(suv_raw_data):
                 suv_raw_data = max(suv_raw_data, self.black_suv[i] + 10)
+                self.suv_raw_data[i].append(suv_raw_data)
                 suv_data.append(
                     round(
                         1000
@@ -164,6 +171,7 @@ class Instrument(Hardware):
                     )
                 )
             else:
+                self.suv_raw_data[i].append(np.nan)
                 suv_data.append(np.nan)
         for i, scale_data in enumerate(self.scale_data):
             if len(scale_data) > 0:

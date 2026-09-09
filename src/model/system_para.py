@@ -327,7 +327,7 @@ class SystemPara:
             num = 1
         self.run_filename = f"{file_name}-{num:03}" + "-data.csv"
         self.filename_last = f"-{num:03}" + "-data.csv"
-        file_name = file_name.rsplit("_", 1)[0]
+        # file_name = file_name.rsplit("_", 1)[0]
         self.log_name.emit(file_name)
         self.DATA_PATH = os.path.join(self.RESULTS_PATH, self.run_filename)
 

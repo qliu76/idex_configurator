@@ -197,7 +197,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.live_plot_window.close()
                 self.i2c_window.close()
                 self.uvs_window.close()
-                self.cfp_window.close()
+                if self.cfp_list is not None:
+                    self.cfp_window.close()
             except Exception as e:
                 log.error(e)
             # for vac_pump in self.running_degassers.values():
@@ -208,6 +209,12 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for svm_boards in self.running_svms.values():
                 com_port_num = self.components_com[svm_boards]
                 self.queue_function(com_port_num, svm_boards.solenoid_open, 0)
+            for uv in self.running_uvs.values():
+                com_port_num = self.components_com[uv]
+                self.queue_function(com_port_num, uv.set_led_state, 0)
+            for suv in self.running_suvs.values():
+                com_port_num = self.components_com[suv]
+                self.queue_function(com_port_num, suv.set_led_state, 0)
             self.threadpool.clear()
             for num in self.running_timer_list:
                 self.timer_sig_list[num].emit(num, False)
@@ -254,7 +261,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 try:
                     self.live_plot_window.close()
                     self.uvs_window.close()
-                    self.cfp_window.close()
+                    if self.cfp_list is not None:
+                        self.cfp_window.close()
                 except Exception as e:
                     log.error(e)
                 self.disconnect_system(True)
@@ -934,7 +942,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 time.sleep(1)
                 uv_detector.uv_ring_buffer_enable(0)
                 uv_detector.ring_buffer_set_enable(0)
-                self.suv_fast_log = False
+                self.suv_fast_log[uv_name] = False
             if uv_name not in (self.PS200_list + self.ai_list):
                 self.set_uv_state(uv_name, 0)
             if not self.stop_run:
@@ -1012,7 +1020,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 except Exception as e:
                     log.error(e)
                     uv_sig = 0
-            elif uv_name in self.running_uvs:
+            elif uv_name in self.uv_list:
                 uv_sig = self.queue_function(
                     self.components_com[self.running_uvs[uv_name]],
                     self.logging_uv[uv_name].get_high_res_adc,
@@ -1184,12 +1192,14 @@ class IdexConfigurator(Update_UI, WorkFlow):
             for name in self.PS200_list:
                 self.fieldname.append(f"{name} [{self.p_unit}]")
             for name in self.uv_list:
+                self.fieldname.append(f"{name} raw [counts]")
                 self.fieldname.append(f"{name} [mAu]")
             for name in self.degasser_list:
                 self.fieldname.append(f"{name} [mmHg]")
             for name in self.degasser_list:
                 self.fieldname.append(f"{name} [RPM]")
             for name in self.suv_list:
+                self.fieldname.append(f"{name} raw [counts]")
                 self.fieldname.append(f"{name} [mAu]")
             for name in self.scale_list:
                 self.fieldname.append(f"{name} [gram]")
@@ -1238,6 +1248,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if np.isnan(raw_data):
                 raw_data = ""
             data.append(raw_data)
+        for uv_raw_sig in self.uv_raw_data:
+            data.append(uv_raw_sig[-1])
         for uv_sig in self.uv_data:
             data.append(uv_sig[-1])
         for vac_level in self.vacuum_level_data:
@@ -1250,6 +1262,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
             if np.isnan(raw_data):
                 raw_data = ""
             data.append(raw_data)
+        for suv_raw_sig in self.suv_raw_data:
+            data.append(suv_raw_sig[-1])
         for suv_sig in self.suv_data:
             data.append(suv_sig[-1])
         for weight in self.scale_data:

@@ -221,6 +221,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.ui.statusBar.showMessage("Choose what to do")
         self.i2c_window = search_i2c()
         self.uvs_window = led_config([])
+        self.cfp_window = cfp_config(None)
 
         self.y1_chb_list = []
         self.y2_chb_list = []

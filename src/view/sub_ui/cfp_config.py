@@ -15,19 +15,19 @@ class cfp_config(Hardware, QWidget, Ui_Continuous_flow):
     class to setup UV detector
     """
 
-    def __init__(self, cfp: str) -> None:
+    def __init__(self, cfp: str | None) -> None:
         super().__init__()
         self.ui = Ui_Continuous_flow()
         self.ui.setupUi(self)
         self.setWindowTitle("Configurate Continuous Flow Pump setting")
+        if cfp is not None:
+            self.ui.cfp_list_cb.addItems(self.cfp_list)
+            self.ui.cfp_list_cb.setCurrentText(cfp)
+            self.cfp_pump = self.running_cfps[cfp]
 
-        self.ui.cfp_list_cb.addItems(self.cfp_list)
-        self.ui.cfp_list_cb.setCurrentText(cfp)
-        self.cfp_pump = self.running_cfps[cfp]
-
-        self.ui.cfp_list_cb.currentIndexChanged.connect(self.show_setting)
-        self.ui.get_setting_btn.connect(self.show_setting)
-        self.ui.set_setting_btn.connect(self.set_setting)
+            self.ui.cfp_list_cb.currentIndexChanged.connect(self.show_setting)
+            self.ui.get_setting_btn.connect(self.show_setting)
+            self.ui.set_setting_btn.connect(self.set_setting)
 
     def show_setting(self):
         cfp = self.ui.cfp_list_cb.currentText()
