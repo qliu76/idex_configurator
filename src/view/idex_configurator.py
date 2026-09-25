@@ -6,11 +6,12 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import PySide6.QtCore as qtc
-from PySide6.QtWidgets import QCheckBox, QMessageBox
+from PySide6.QtWidgets import QCheckBox, QMenu, QMessageBox
 
 from model import WorkFlow
 from shared import Worker
 
+from .sub_ui.cfp_config import cfp_config
 from .update_UI import Update_UI
 
 log = logging.getLogger(__name__)
@@ -195,9 +196,10 @@ class IdexConfigurator(Update_UI, WorkFlow):
             self.stop_run = True
             try:
                 self.live_plot_window.close()
-                self.i2c_window.close()
+                if hasattr(IdexConfigurator, "i2c_window"):
+                    self.i2c_window.close()
                 self.uvs_window.close()
-                if self.cfp_list is not None:
+                if hasattr(IdexConfigurator, "cfp_window"):
                     self.cfp_window.close()
             except Exception as e:
                 log.error(e)
@@ -253,7 +255,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
 
         if close == QMessageBox.Yes:
             try:
-                self.i2c_window.close()
+                if hasattr(IdexConfigurator, "i2c_window"):
+                    self.i2c_window.close()
                 self.history_plot_window.close()
             except Exception as e:
                 log.error(e)
@@ -261,7 +264,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 try:
                     self.live_plot_window.close()
                     self.uvs_window.close()
-                    if self.cfp_list is not None:
+                    if hasattr(IdexConfigurator, "cfp_window"):
                         self.cfp_window.close()
                 except Exception as e:
                     log.error(e)
@@ -298,6 +301,8 @@ class IdexConfigurator(Update_UI, WorkFlow):
         """
         log.info("Connecting hardware")
         for i, com_name in enumerate(self.com_ports_list):
+            if i > 2:
+                break
             self.com_ports[com_name]["COM_port"] = self.comboxes[
                 i
             ].currentText()
@@ -1489,3 +1494,107 @@ class IdexConfigurator(Update_UI, WorkFlow):
             1, f"Pressure ({self.p_unit})"
         )
         self.set_live_plot_config()
+
+    def show_pump_context_menu(self, pos):
+        # if not self.Conn_Flag:
+        #     return
+        try:
+            menu = QMenu()
+            pos1 = self.ui.system_view.mapToScene(pos)
+            number_per_row = (self.ui.system_view.width() - 10) // 220
+            row = pos1.y() // 220
+            column = pos1.x() // 220
+            part_index = int(row * number_per_row + column)
+            part_name = self.item_list[part_index]
+            if part_name in self.cfp_list:
+                action1 = menu.addAction("Change pumps setting")
+                action1.triggered.connect(
+                    lambda: self.config_cfp_pump(part_name)
+                )
+                menu.exec(self.ui.system_view.mapToGlobal(pos))
+            # elif part_name in self.liquid_pump_list:
+            #     action1 = menu.addAction("Change pump setting")
+            #     action1.triggered.connect(
+            #         lambda: self.config_liquid_pump(part_name)
+            #     )
+            #     menu.exec(self.ui.system_view.mapToGlobal(pos))
+        except Exception as e:
+            log.error(e)
+
+    def config_liquid_pump(self, pump_name):
+
+        pass
+
+    def config_cfp_pump(self, pump_name):
+        log.info("start cfp config window")
+        try:
+            self.cfp_window = cfp_config(pump_name)
+            self.cfp_window.show()
+            self.cfp_window.activateWindow()
+            # self.cfp_window.raise_()
+            self.cfp_window.ui.cfp_list_cb.addItems(self.cfp_list)
+            self.cfp_window.ui.cfp_list_cb.currentIndexChanged.connect(
+                self.show_cfp_setting
+            )
+            self.cfp_window.ui.cfp_list_cb.setCurrentText(pump_name)
+            self.cfp_window.ui.get_setting_btn.clicked.connect(
+                self.show_cfp_setting
+            )
+            self.cfp_window.ui.set_setting_btn.clicked.connect(
+                self.set_cfp_setting
+            )
+            self.show_cfp_setting()
+        except Exception as e:
+            log.error(e)
+
+    def show_cfp_setting(self):
+        try:
+            cfp = self.cfp_window.ui.cfp_list_cb.currentText()
+            cfp_pump = self.running_cfps[cfp]
+            com_port_num = self.components_com[cfp_pump]
+            fast_speed = self.queue_function(
+                com_port_num, cfp_pump.get_pump_fast_speed
+            )
+            pump1_overlap = self.queue_function(
+                com_port_num, cfp_pump.get_pump_overlap1
+            )
+            pump2_overlap = self.queue_function(
+                com_port_num, cfp_pump.get_pump_overlap2
+            )
+
+            self.cfp_window.ui.fast_speed_lbl.setText(str(fast_speed))
+            self.cfp_window.ui.pump1_overlap_lbl.setText(str(pump1_overlap))
+            self.cfp_window.ui.pump2_overlap_lbl.setText(str(pump2_overlap))
+        except Exception as e:
+            log.errir(e)
+
+    def set_cfp_setting(self):
+        try:
+            cfp = self.cfp_window.ui.cfp_list_cb.currentText()
+            cfp_pump = self.running_cfps[cfp]
+            com_port_num = self.components_com[cfp_pump]
+            new_fast_speed = self.cfp_window.ui.fast_speed_le.text()
+            pump_overlap1 = self.cfp_window.ui.pump1_overlap_le.text()
+            pump_overlap2 = self.cfp_window.ui.pump2_overlap_le.text()
+            if new_fast_speed != "":
+                self.queue_function(
+                    com_port_num,
+                    cfp_pump.set_pump_fast_speed,
+                    int(new_fast_speed),
+                )
+            if pump_overlap1 != "":
+                self.queue_function(
+                    com_port_num,
+                    cfp_pump.set_pump_overlap1,
+                    int(pump_overlap1),
+                )
+            if pump_overlap2 != "":
+                self.queue_function(
+                    com_port_num,
+                    cfp_pump.set_pump_overlap2,
+                    int(pump_overlap2),
+                )
+            time.sleep(1)
+            self.show_cfp_setting()
+        except Exception as e:
+            log.error(e)

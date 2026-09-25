@@ -24,7 +24,6 @@ from model import SystemPara
 from shared import VLine, idex_item
 
 from .idex_configurator_ui import Ui_MainWindow
-from .sub_ui.cfp_config import cfp_config
 from .sub_ui.history_data_plot import plot_history_data
 from .sub_ui.i2c_search import search_i2c
 from .sub_ui.import_list import import_method_w
@@ -219,9 +218,7 @@ class Update_UI(QMainWindow, SystemPara):
         )
 
         self.ui.statusBar.showMessage("Choose what to do")
-        self.i2c_window = search_i2c()
         self.uvs_window = led_config([])
-        self.cfp_window = cfp_config(None)
 
         self.y1_chb_list = []
         self.y2_chb_list = []
@@ -275,6 +272,7 @@ class Update_UI(QMainWindow, SystemPara):
         """
         to open the search i2c window
         """
+        self.i2c_window = search_i2c()
         self.i2c_window.show()
 
     def clear_method_lw(self) -> None:
@@ -1060,12 +1058,12 @@ class Update_UI(QMainWindow, SystemPara):
         """
         add a com port
         """
-        if len(self.com_ports_list) > 3:
-            self.show_msg(
-                "Only 3 COM ports allowed",
-                "Change COM in Config file directly",
-            )
-            return
+        # if len(self.com_ports_list) > 3:
+        #     self.show_msg(
+        #         "Only 3 COM ports allowed",
+        #         "Change COM in Config file directly",
+        #     )
+        #     return
         missing_info = True
         name = self.ui.com_port_name_le.text()
         if name:
@@ -1768,18 +1766,23 @@ class Update_UI(QMainWindow, SystemPara):
         scan com port and generate com port list
 
         """
-        self.get_com_ports = []
-        ports = ps.comports()
-        for port, desc, hwid in sorted(ports):
-            self.get_com_ports.append(port)
-        for i, com_name in enumerate(self.com_ports_list):
-            self.comboxes[i].clear()
-            self.comboxes[i].addItems(self.get_com_ports)
-            if self.com_ports[com_name]["COM_port"] not in self.get_com_ports:
-                self.com_ports[com_name]["COM_port"] = self.get_com_ports[0]
-            self.comboxes[i].setCurrentText(
-                self.com_ports[com_name]["COM_port"]
-            )
+        try:
+            self.get_com_ports = []
+            ports = ps.comports()
+            for port, desc, hwid in sorted(ports):
+                self.get_com_ports.append(port)
+            for i, com_name in enumerate(self.com_ports_list):
+                if i > 2: 
+                    return
+                self.comboxes[i].clear()
+                self.comboxes[i].addItems(self.get_com_ports)
+                if self.com_ports[com_name]["COM_port"] not in self.get_com_ports:
+                    self.com_ports[com_name]["COM_port"] = self.get_com_ports[0]
+                self.comboxes[i].setCurrentText(
+                    self.com_ports[com_name]["COM_port"]
+                )
+        except Exception as e:
+            log.error(e)
 
     def get_com_port(self) -> None:
         """
@@ -1800,12 +1803,17 @@ class Update_UI(QMainWindow, SystemPara):
             self.ui.label_11,
             self.ui.label_16,
         ]
-        self.scan_com_port()
-        for frame in frames:
-            frame.setVisible(False)
-        for i, com_name in enumerate(self.com_ports_list):
-            frames[i].setVisible(True)
-            lables[i].setText(com_name)
+        try:
+            self.scan_com_port()
+            for frame in frames:
+                frame.setVisible(False)
+            for i, com_name in enumerate(self.com_ports_list):
+                if i > 2:
+                    break
+                frames[i].setVisible(True)
+                lables[i].setText(com_name)
+        except Exception as e:
+            log.error(e)
 
     @qtc.Slot(str, str)
     def show_msg(self, title: str, msg: str) -> None:
@@ -3288,35 +3296,3 @@ class Update_UI(QMainWindow, SystemPara):
             insert_item.setText(item.text())
             self.ui.method_step_Lw.insertItem(current_row, insert_item)
             current_row += 1
-
-    def show_pump_context_menu(self, pos):
-        # if not self.Conn_Flag:
-        #     return
-        menu = QMenu()
-        pos1 = self.ui.system_view.mapToScene(pos)
-        number_per_row = (self.ui.system_view.width() - 10) // 220
-        row = pos1.y() // 220
-        column = pos1.x() // 220
-        part_index = int(row * number_per_row + column)
-        part_name = self.item_list[part_index]
-        if part_name in self.cfp_list:
-            action1 = menu.addAction("Change pumps setting")
-            action1.triggered.connect(lambda: self.config_cfp_pump(part_name))
-            menu.exec(self.ui.system_view.mapToGlobal(pos))
-        # elif part_name in self.liquid_pump_list:
-        #     action1 = menu.addAction("Change pump setting")
-        #     action1.triggered.connect(
-        #         lambda: self.config_liquid_pump(part_name)
-        #     )
-        #     menu.exec(self.ui.system_view.mapToGlobal(pos))
-
-    def config_liquid_pump(self, pump_name):
-
-        pass
-
-    def config_cfp_pump(self, pump_name):
-
-        self.cfp_window = cfp_config(pump_name)
-        self.cfp_window.show()
-        self.cfp_window.activateWindow()
-        self.cfp_window.raise_()
