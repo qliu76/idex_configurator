@@ -34,7 +34,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='idex_configurator -V2.12',
+    name='idex_configurator -V2.13',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

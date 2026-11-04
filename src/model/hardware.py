@@ -725,16 +725,15 @@ class Hardware(SystemHardware, SystemPara):
         """
         try:
             if vac_pump:
-                com_port_num = self.components_com[vac_pump]
-                status = self.queue_function(
-                    com_port_num, vac_pump.get_system_state
-                )
+                rpm = self.get_vacuum_rpm(vac_pump)
+                vacuum = self.get_vacuum_level(vac_pump)
+                if rpm <= 1 and vacuum > 500:
+                    status = 0
+                else:
+                    status = 1
             else:
                 status = None
-            if status:
-                return status[0]
-            else:
-                return None
+            return status
         except Exception as e:
             log.error(e)
             return None
@@ -866,8 +865,8 @@ class Hardware(SystemHardware, SystemPara):
                 else:
                     black = uv_level[1]
                 self.black_suv.append(black)
-                log.info(f"stand alone black suv is {self.black_suv[-1]}")
-                return 1
+                log.info(f"stand alone {suv} black uv is {self.black_suv[-1]}")
+            return 1
         except Exception as e:
             log.error(e)
             return 0

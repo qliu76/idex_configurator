@@ -79,7 +79,7 @@ class Update_UI(QMainWindow, SystemPara):
         self.setWindowFlags(self.windowFlags() | qtc.Qt.CustomizeWindowHint)
         self.setWindowFlag(qtc.Qt.WindowMaximizeButtonHint, True)
         self.setWindowIcon(QIcon(self.icon_file_path))
-        self.setWindowTitle("IDEX Configurator -V2.10")
+        self.setWindowTitle("IDEX Configurator -V2.13")
         self.ui.tabWidget.setTabVisible(1, False)
         self.ui.tabWidget.setTabVisible(2, False)
         self.ui.tabWidget.setTabVisible(3, False)

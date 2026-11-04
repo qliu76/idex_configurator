@@ -2,7 +2,7 @@ import csv
 import logging
 import math
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 import numpy as np
 import PySide6.QtCore as qtc
@@ -16,7 +16,7 @@ from .update_UI import Update_UI
 
 log = logging.getLogger(__name__)
 
-# ruff: noqa: BLE001, RUF015
+# ruff: noqa: BLE001, RUF015, DTZ005
 
 pressure_unit_list: dict = {
     "PSI": 1.0,
@@ -920,7 +920,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 if not self.suv_status[uv_index]:
                     self.set_uv_state(uv_name, 1)
                 self.suv_fast_log[uv_name] = True
-                self.data_list[uv_name][0].append(datetime.now(timezone.utc))
+                self.data_list[uv_name][0].append(datetime.now())
                 uv_detector.ring_buffer_timer_set(50)
                 uv_detector.ring_buffer_set_enable(1)
                 uv_detector.uv_ring_buffer_enable(1)
@@ -992,7 +992,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
                 self.uv_high_logging(uv_name, "End")
             self.start_fast_log_sig.emit(4, False)
             return
-        time_stamp = datetime.now(timezone.utc)
+        time_stamp = datetime.now()
         for uv_name in self.logging_uv:
             if uv_name in self.PS200_list:
                 ps200_obj = self.running_ps200s[uv_name]
@@ -1247,7 +1247,7 @@ class IdexConfigurator(Update_UI, WorkFlow):
         system logging
         """
         to_save_data = {}
-        data = [datetime.now(timezone.utc), self.time_save[-1]]
+        data = [datetime.now(), self.time_save[-1]]
         for pressure in self.pressure_data:
             raw_data = pressure[-1]
             if np.isnan(raw_data):

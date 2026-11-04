@@ -3,7 +3,7 @@ import logging
 import math
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import datetime
 
 import numpy as np
 import PySide6.QtCore as qtc
@@ -12,7 +12,7 @@ from .hardware import Hardware
 
 log = logging.getLogger(__name__)
 
-# ruff: noqa: BLE001
+# ruff: noqa: BLE001, DTZ005
 point_num = 720
 
 logging.getLogger("ihslibrary.IdexDegasser").setLevel(logging.FATAL)
@@ -90,7 +90,7 @@ class Instrument(Hardware):
         it sends data to plot module for real time plotting
         """
         data_set = self.get_data()
-        new_data = [datetime.now(timezone.utc), time.time(), *data_set]
+        new_data = [datetime.now(), time.time(), *data_set]
         self.data_send.emit(new_data)
 
     @qtc.Slot(list)
