@@ -12,11 +12,12 @@ from model import WorkFlow
 from shared import Worker
 
 from .sub_ui.cfp_config import cfp_config
+from .sub_ui.rheopump_cfg import rheopump_config
 from .update_UI import Update_UI
 
 log = logging.getLogger(__name__)
 
-# ruff: noqa: BLE001, RUF015, DTZ005
+# ruff: noqa: BLE001, RUF015
 
 pressure_unit_list: dict = {
     "PSI": 1.0,
@@ -1512,18 +1513,91 @@ class IdexConfigurator(Update_UI, WorkFlow):
                     lambda: self.config_cfp_pump(part_name)
                 )
                 menu.exec(self.ui.system_view.mapToGlobal(pos))
-            # elif part_name in self.liquid_pump_list:
-            #     action1 = menu.addAction("Change pump setting")
-            #     action1.triggered.connect(
-            #         lambda: self.config_liquid_pump(part_name)
-            #     )
-            #     menu.exec(self.ui.system_view.mapToGlobal(pos))
+            elif part_name in self.liquid_pump_list:
+                action1 = menu.addAction("Change pump setting")
+                action1.triggered.connect(self.config_liquid_pump)
+                menu.exec(self.ui.system_view.mapToGlobal(pos))
         except Exception as e:
             log.error(e)
 
-    def config_liquid_pump(self, pump_name):
+    def config_liquid_pump(self):
 
-        pass
+        log.info("start pump config window")
+        try:
+            self.rheopump_window = rheopump_config()
+            self.rheopump_window.setWindowFlags(
+                self.rheopump_window.windowFlags()
+                | qtc.Qt.WindowType.WindowStaysOnTopHint
+            )
+            self.rheopump_window.show()
+            self.rheopump_window.activateWindow()
+            self.rheopump_window.raise_()
+            self.rheopump_window.ui.pump_list_cb.addItems(
+                self.liquid_pump_list
+            )
+            self.rheopump_window.ui.pump_list_cb.currentIndexChanged.connect(
+                self.get_and_show_current_settings
+            )
+            self.rheopump_window.ui.get_setting_btn.clicked.connect(
+                self.get_and_show_current_settings
+            )
+            self.rheopump_window.ui.pump_list_cb.setCurrentText(
+                self.liquid_pump_list[0]
+            )
+            self.rheopump_window.ui.set_setting_btn.clicked.connect(
+                self.set_pump_setting
+            )
+            self.rheopump_window.show_setting(self.get_pump_setting())
+        except Exception as e:
+            log.error(e)
+
+    def get_and_show_current_settings(self) -> None:
+
+        self.rheopump_window.show_setting(self.get_pump_setting())
+
+    def get_pump_setting(self):
+        try:
+            pump_current_setting = []
+            pump_select = self.rheopump_window.ui.pump_list_cb.currentText()
+            rheo_pump = self.running_pumps[pump_select]
+            com_port_num = self.components_com[rheo_pump]
+            pump_current_setting.append(
+                self.queue_function(com_port_num, rheo_pump.get_pump_volume)
+            )
+            pump_current_setting.append(
+                self.queue_function(com_port_num, rheo_pump.get_pump_stroke)
+            )
+            pump_current_setting += self.queue_function(
+                com_port_num, rheo_pump.get_pump_setting
+            )
+            return pump_current_setting
+        except Exception as e:
+            log.error(e)
+
+    def set_pump_setting(self):
+        try:
+            old_setting = self.get_pump_setting()
+            new_setting = self.rheopump_window.get_new_setting()
+            pump_select = self.rheopump_window.ui.pump_list_cb.currentText()
+            rheo_pump = self.running_pumps[pump_select]
+            com_port_num = self.components_com[rheo_pump]
+            function_list = [
+                rheo_pump.set_pump_volume,
+                rheo_pump.set_pump_stroke,
+                rheo_pump.set_sensor_position,
+                rheo_pump.set_pump_current,
+                rheo_pump.set_pump_step_mode,
+            ]
+            for i, value in enumerate(new_setting):
+                if value == 0:
+                    continue
+                if i == 2:
+                    value -= 1
+                if old_setting[i] == value:
+                    continue
+                self.queue_function(com_port_num, function_list[i], value)
+        except Exception as e:
+            log.error(e)
 
     def config_cfp_pump(self, pump_name):
         log.info("start cfp config window")
